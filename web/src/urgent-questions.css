@@ -1,0 +1,8 @@
+.urgent-questions{padding:var(--g-8) var(--g-16);background:var(--wash);color:var(--ink);border-bottom:var(--w-line) solid var(--edge);font-size:var(--t-body);flex-shrink:0}
+.urgent-questions h2{font-size:var(--t-body);margin:0 0 var(--g-4)}
+.urgent-questions ul{margin:0;padding:0 0 0 var(--g-16)}
+.urgent-questions li{overflow-wrap:anywhere}
+.urgent-questions a{display:inline-block;min-height:44px;padding:var(--g-8) 0;font-weight:600;color:var(--accent-ink)}
+.urgent-questions p{margin:var(--g-4) 0 0;color:var(--ink)}
+.urgent-questions button{margin-left:var(--g-8);color:inherit;background:transparent;border-color:var(--edge)}
+.urgent-questions button:hover{background:var(--field)}

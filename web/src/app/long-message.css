@@ -1,0 +1,2 @@
+.message-more{align-self:flex-start;justify-self:start;min-height:32px;padding:var(--g-4) var(--g-12);border:var(--w-line) solid color-mix(in srgb,currentColor 45%,transparent);border-radius:var(--r-8);background:transparent;color:inherit;font:inherit;font-size:var(--t-body);cursor:pointer}
+.message-more:hover{background:color-mix(in srgb,currentColor 12%,transparent)}

@@ -1,0 +1,7 @@
+/* At the foot of the notes of a task an agent has (tell-notes.ts). */
+.tell-notes{display:inline-flex;align-items:center;gap:var(--g-4);min-height:32px;margin:var(--g-8) 0 0;padding:0 var(--g-12);border:var(--w-line) solid var(--edge);border-radius:var(--r-full);background:transparent;color:var(--ink);font-size:var(--t-body)}
+.tell-notes[hidden]{display:none}
+.tell-notes:hover{background:var(--field)}
+.tell-notes[data-told=true]{border-color:transparent;padding-left:0;background:transparent;color:var(--soft);cursor:default}
+.tell-notes svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+@media(max-width:759px),(pointer:coarse){.tell-notes{min-height:44px}}

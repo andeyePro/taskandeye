@@ -1,0 +1,74 @@
+body[data-profile=beta] .review-list{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--g-12);padding:var(--g-4) var(--g-4) var(--g-12)}
+body[data-profile=beta] .review-head{display:flex;align-items:center;gap:var(--g-8);padding:0 var(--g-4) 0 var(--g-8)}
+/* The first group's Select all stays clear of the view menu and its count, which float over the pane's top right. */
+body[data-profile=beta] .review-group:first-of-type>.review-head{padding-right:76px}
+body[data-profile=beta] .review-head>h3{flex:1;margin:0;font-size:var(--t-small);font-weight:600;color:var(--soft);text-transform:none}
+body[data-profile=beta] .review-all{min-height:24px;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:transparent;color:var(--accent-ink);font-size:var(--t-small)}
+body[data-profile=beta] .review-all:hover{background:var(--field)}
+body[data-profile=beta] .review-group>ul{margin:0;padding:0;list-style:none}
+body[data-profile=beta] .review-line{display:flex;align-items:flex-start;gap:var(--g-8);padding:var(--g-4) var(--g-8) var(--g-4) var(--g-2);border-radius:var(--r-8)}
+body[data-profile=beta] .review-line.bulk-selected{background:var(--wash)}
+body[data-profile=beta] .review-pick{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;min-height:20px;margin:0 var(--g-2);padding:0;border:var(--w-ring) solid var(--edge);border-radius:var(--r-8);background:transparent;color:var(--on-accent)}
+body[data-profile=beta] .review-line.bulk-selected>.review-pick{border-color:transparent;background:var(--accent)}
+body[data-profile=beta] .review-pick svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] .review-line>.avatar{display:inline-grid;margin-top:var(--g-2);place-items:center;flex:none;width:20px;height:20px;border-radius:var(--r-full);background:var(--field)}
+body[data-profile=beta] .review-line>.avatar[data-colour]{background:var(--pc);color:var(--pc-on,var(--on-accent));font-size:var(--t-small);font-weight:600}
+body[data-profile=beta] .review-line>.avatar svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] .review-text{display:grid;flex:1;min-width:0}
+body[data-profile=beta] .review-top{display:flex;align-items:baseline;gap:var(--g-8);min-width:0}
+body[data-profile=beta] .review-verb{flex:none;font-size:var(--t-small);color:var(--soft)}
+body[data-profile=beta] .review-title{min-width:0;overflow:hidden;color:var(--ink);text-decoration:none;text-overflow:ellipsis;white-space:nowrap}
+body[data-profile=beta] .review-title:hover{text-decoration:underline}
+body[data-profile=beta] .review-summary{display:block;min-width:0;min-height:0;padding:0;border:0;background:transparent;color:var(--soft);font:inherit;font-size:var(--t-small);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+body[data-profile=beta] .review-summary[aria-expanded=true]{white-space:normal;overflow-wrap:anywhere}
+body[data-profile=beta] .review-empty{margin:var(--g-16) var(--g-8);color:var(--soft)}
+/* The bar's verbs are words with their counts, not icons. */
+body[data-profile=beta] .bulk-bar>.bulk-actions>button.review-verb-button{width:auto;padding:0 var(--g-12);font-weight:600}
+body[data-profile=beta] .bulk-bar>.bulk-actions>button.review-verb-button:disabled{color:var(--soft);font-weight:400}
+body[data-profile=beta] .outline-filter .review-count,body[data-profile=beta] .review-badge{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:16px;height:16px;padding:0 var(--g-4);border-radius:var(--r-full);background:var(--accent);color:var(--on-accent);font-size:var(--t-small);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+body[data-profile=beta] .outline-filter .review-count{margin-left:auto}
+body[data-profile=beta] .outline-head{position:relative}
+body[data-profile=beta] .review-badge{position:absolute;top:var(--g-2);left:calc(100% - 18px);z-index:4;margin:0;min-height:0;border:0;box-shadow:0 0 0 2px var(--side)}
+body[data-profile=beta] .review-badge[data-long]{left:calc(100% - var(--g-24))}
+body[data-profile=beta] .review-badge::before{content:"";position:absolute;inset:calc(-1*var(--g-8)) calc(-1*var(--g-8)) 0 0}
+@media(max-width:759px){
+ body[data-profile=beta] .review-pick{width:28px;height:28px;min-height:28px}
+ body[data-profile=beta] .bulk-bar>.bulk-actions>button.review-verb-button{grid-column:span 2;width:auto}
+}
+/* A grouped ask: the app's question, the agent's case under it, its button and Show me, and the offer to allow it from
+   now on. Its items, under it once shown, are indented. */
+body[data-profile=beta] .review-ask-title{font-weight:600}
+body[data-profile=beta] .review-ask-actions{display:flex;flex-wrap:wrap;gap:var(--g-8);margin-top:var(--g-8)}
+body[data-profile=beta] .review-ask-actions>button{min-height:28px;padding:0 var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-full);background:transparent;color:var(--ink);font-size:var(--t-body)}
+body[data-profile=beta] .review-ask-actions>.review-ask-all{border-color:transparent;background:var(--accent);color:var(--on-accent);font-weight:600}
+body[data-profile=beta] .review-ask-actions>button:hover{filter:brightness(1.05)}
+body[data-profile=beta] .review-allow{display:flex;align-items:center;gap:var(--g-8);margin-top:var(--g-8);font-size:var(--t-small)}
+body[data-profile=beta] .review-allow-words{padding-left:var(--g-24);color:var(--soft);font-size:var(--t-small)}
+body[data-profile=beta] .review-line.review-item{padding-left:var(--g-24)}
+@media(max-width:759px){body[data-profile=beta] .review-ask-actions>button{min-height:44px}body[data-profile=beta] .review-allow{min-height:44px}}
+@media(max-width:759px),(pointer:coarse){body[data-profile=beta] .review-badge{top:10px;left:calc(100% - var(--g-24))}}
+/* Approve all, one row per agent and per branch with more than one line, over the groups. */
+body[data-profile=beta] .review-bulk{display:grid;gap:var(--g-2);margin:0;padding:0;list-style:none}
+body[data-profile=beta] .review-bulk-row{display:flex;align-items:center;gap:var(--g-8);min-width:0;padding:var(--g-2) var(--g-4) var(--g-2) var(--g-8)}
+body[data-profile=beta] .review-bulk-row>.avatar{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:var(--r-full);background:var(--field)}
+body[data-profile=beta] .review-bulk-row>.avatar[data-colour]{background:var(--pc);color:var(--pc-on,var(--on-accent));font-size:var(--t-small);font-weight:600}
+body[data-profile=beta] .review-bulk-row>.avatar svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] .review-bulk-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body)}
+body[data-profile=beta] .review-bulk-count{flex:none;color:var(--soft);font-size:var(--t-small);font-variant-numeric:tabular-nums}
+/* A secondary button, as Show me is: outlined, small, so it does not outweigh the lines it approves. On a touch screen an
+   invisible margin keeps it a thumb's target. */
+body[data-profile=beta] .review-approve-all{position:relative;flex:none;margin-left:auto;min-height:24px;padding:0 var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-full);background:transparent;color:var(--ink);font-size:var(--t-small)}
+body[data-profile=beta] .review-approve-all:hover{background:var(--field)}
+body[data-profile=beta] .review-done{margin:0 var(--g-4)}
+body[data-profile=beta] .review-done>summary{display:flex;align-items:center;gap:var(--g-8);min-height:24px;padding:0 var(--g-2);color:var(--soft);font-size:var(--t-small);font-weight:600;cursor:pointer}
+body[data-profile=beta] .review-done>ul{margin:var(--g-4) 0 0;padding:0;list-style:none}
+body[data-profile=beta] .review-done-summary{min-width:0;overflow:hidden;color:var(--soft);font-size:var(--t-small);text-overflow:ellipsis;white-space:nowrap}
+body[data-profile=beta] .review-done-undo{flex:none;min-height:24px;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:transparent;color:var(--accent-ink);font-size:var(--t-small)}
+body[data-profile=beta] .review-done-undo:hover{background:var(--field)}
+@media(max-width:759px){body[data-profile=beta] .review-badge::before{right:0}body[data-profile=beta] .review-approve-all{min-height:28px}body[data-profile=beta] .review-approve-all::before{content:"";position:absolute;inset:-8px -4px}body[data-profile=beta] .review-done-undo,body[data-profile=beta] .review-done>summary{min-height:44px}}
+body[data-profile=beta] .review-flag{display:block;min-width:0;color:var(--warn);font-size:var(--t-small);font-weight:600;overflow-wrap:anywhere}
+body[data-profile=beta] .review-applied{display:block;min-width:0;color:var(--soft);font-size:var(--t-small)}
+/* Close or Keep under an agent's last word on a task it has finished (app/finished.ts). */
+.post-finished{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-4) var(--g-8);margin-top:var(--g-8)}
+.post-finished>p{flex-basis:100%;margin:0;color:var(--soft);font-size:var(--t-small)}
+@media(max-width:759px){.post-finished>button{min-height:var(--h-touch)}}

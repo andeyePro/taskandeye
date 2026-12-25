@@ -1,0 +1,86 @@
+/* Settings: a header, the search field and the tree, one row per setting: its name, a line saying what it does and where it is
+   saved, then its control or an arrow. On a phone the page fills the visual viewport, so the field stays above the keyboard. */
+html body[data-profile=beta] #settings-dialog.settings-dialog{width:640px;height:min(720px,calc(100dvh - 68px))}
+#settings-dialog.settings-dialog[open]{grid-template-rows:auto auto minmax(0,1fr) auto}
+#settings-dialog .settings-head{display:flex;justify-content:flex-start;gap:var(--g-4);padding:var(--g-4) var(--g-8) var(--g-4) var(--g-16)}
+#settings-dialog .settings-head h2{flex:1}
+#settings-dialog #settings-title:focus{outline:none}
+#settings-dialog .settings-head:has(#settings-back:not([hidden])){padding-left:var(--g-4)}
+#settings-dialog .settings-icon{display:grid;place-items:center;width:32px;height:32px;min-width:0;min-height:0;padding:0;border:0;border-radius:var(--r-full);background:transparent;color:var(--soft)}
+#settings-dialog .settings-icon:hover{background:var(--field);color:var(--ink)}
+#settings-dialog .settings-icon[hidden]{display:none}
+#settings-dialog .sheet-icon{width:var(--i-16);height:var(--i-16);flex:none;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+#settings-dialog .settings-search{position:relative;padding:var(--g-12) var(--g-16) var(--g-4)}
+#settings-dialog .settings-search>.sheet-icon{position:absolute;left:30px;top:50%;margin-top:calc(-1*var(--g-4));color:var(--soft);pointer-events:none}
+#settings-dialog #settings-search{min-height:36px;padding:var(--g-8) var(--g-8) var(--g-8) var(--g-32);border-radius:var(--r-8);font-size:var(--t-body)}
+#settings-dialog .settings-body{display:block;padding:var(--g-4) var(--g-16) var(--g-24)}
+#settings-dialog .settings-group{margin:var(--g-8) 0 0}
+#settings-dialog .settings-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--g-12);margin:0 0 var(--g-2)}
+#settings-dialog .settings-group h3{flex:1;margin:0;font-size:var(--t-body);font-weight:600}
+#settings-dialog .settings-used-in{display:inline-flex;align-items:center;gap:var(--g-2);min-height:0;padding:var(--g-2) var(--g-4);border:0;background:transparent;color:var(--accent-ink);font-size:var(--t-body)}
+#settings-dialog .settings-used-in .sheet-icon{width:14px;height:14px}
+#settings-dialog .settings-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--g-8) var(--g-16);padding:var(--g-8) var(--g-4);border-top:var(--w-line) solid var(--line);border-radius:0;outline-offset:calc(-1*var(--w-focus));transition:background-color .3s}
+#settings-dialog .settings-rows>.settings-row:first-child{border-top:0}
+#settings-dialog .settings-row[data-marked]{background:var(--field)}
+#settings-dialog .settings-row:focus-visible{outline:var(--w-focus) solid var(--accent-ink)}
+#settings-dialog .settings-text{display:grid;gap:var(--g-2);min-width:0}
+#settings-dialog .settings-name{font-size:var(--t-body);color:var(--ink)}
+#settings-dialog .settings-explain{font-size:var(--t-body);line-height:1.35;color:var(--soft)}
+#settings-dialog .settings-scope,#settings-dialog .settings-crumb{font-size:var(--t-small);color:var(--soft);letter-spacing:.01em}
+#settings-dialog .settings-crumb{font-weight:600}
+#settings-dialog .settings-control{display:flex;align-items:center;justify-content:flex-end;min-width:0}
+/* A strategy row's choices take the row's width under its words; its rules and hours follow. */
+#settings-dialog .settings-row[data-kind=strategy]{grid-template-columns:minmax(0,1fr)}
+#settings-dialog .settings-row[data-kind=strategy] .settings-control{justify-content:flex-start}
+/* Working hours and Schedule: their add button at the end of the row, their list under it. */
+#settings-dialog .settings-row:is([data-strategy=hours],[data-strategy=schedule]){grid-template-columns:minmax(0,1fr) auto}
+#settings-dialog .settings-row>:is(ul,p){grid-column:1/-1;margin:0}
+#settings-dialog .settings-status{font-size:var(--t-body);color:var(--soft)}
+#settings-dialog .strategy-budget{margin:0;gap:var(--g-8) var(--g-16)}
+#settings-dialog .strategy-budget label{margin:0}
+/* An arrow row opens its sheet from anywhere on the row. */
+#settings-dialog .settings-row:is([data-kind=sheet],[data-kind=link]){position:relative;cursor:pointer}
+/* A finger leaves its hover behind, on whatever row then stands there, which looked chosen. */
+@media(hover:hover){#settings-dialog .settings-row:is([data-kind=sheet],[data-kind=link]):hover{background:var(--field)}}
+#settings-dialog .settings-open{display:grid;place-items:center;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:var(--r-full);background:transparent;color:var(--soft)}
+#settings-dialog .settings-open::after{content:'';position:absolute;inset:0}
+/* A second control in such a row stands above the arrow's reach, which would take its press. */
+#settings-dialog .settings-control:has(>.settings-open)>.settings-action{position:relative;z-index:1;margin-right:var(--g-8)}
+#settings-dialog .settings-action{min-height:var(--h);padding:0 var(--g-12);border-radius:var(--r-8)}
+#settings-dialog .settings-none,#settings-dialog .settings-lead{margin:var(--g-12) var(--g-4);font-size:var(--t-body);color:var(--soft)}
+#settings-dialog .settings-categories{display:grid}
+#settings-dialog .settings-category{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--g-12);min-height:56px;padding:var(--g-8) var(--g-4);border:0;border-top:var(--w-line) solid var(--line);border-radius:0;background:transparent;color:inherit;text-align:left}
+#settings-dialog .settings-category:first-child{border-top:0}
+#settings-dialog .settings-category>span{display:grid;gap:var(--g-2)}
+#settings-dialog .settings-category strong{font-size:var(--t-read);font-weight:400}
+#settings-dialog .settings-category small{font-size:var(--t-body);color:var(--soft)}
+#settings-dialog .settings-category>.sheet-icon{color:var(--soft)}
+/* An on and off switch. */
+.b-switch{position:relative;display:inline-block;flex:none;width:42px;height:26px;margin:0;border-radius:var(--r-full);background:var(--edge);transition:background-color .15s}
+.b-switch:has(:checked){background:var(--accent)}
+.b-switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:var(--r-full);background:var(--on-accent);box-shadow:var(--lift-low);transition:transform .15s;pointer-events:none}
+.b-switch:has(:checked)::after{transform:translateX(16px)}
+.b-switch>input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+@media(max-width:759px){.b-switch>input{inset:-9px 0;height:44px}}
+.b-switch:has(:focus-visible){outline:var(--w-focus) solid var(--accent-ink);outline-offset:var(--g-2)}
+@media(prefers-reduced-motion:reduce){.b-switch,.b-switch::after,#settings-dialog .settings-row{transition:none}}
+/* Press and hold on a marked element opens Settings, so the phone shows no callout or selection for it. */
+@media(pointer:coarse){[data-setting]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}[data-setting] :is(input,textarea){-webkit-user-select:text;user-select:text}}
+@media(max-width:759px){
+ html body[data-profile=beta] #settings-dialog.settings-dialog{inset:var(--settings-top,0px) 0 auto;width:100%;height:var(--settings-height,100dvh);max-height:var(--settings-height,100dvh);border-radius:0}
+ #settings-dialog .settings-head{padding:var(--g-4) var(--g-4) var(--g-4) var(--g-16)}
+ #settings-dialog .settings-icon{width:44px;height:44px}
+ #settings-dialog .settings-search{padding:var(--g-8) var(--g-16) var(--g-4)}
+ #settings-dialog .settings-search>.sheet-icon{left:26px}
+ #settings-dialog #settings-search{min-height:44px;font-size:var(--t-read)}
+ #settings-dialog .settings-body{padding:0 var(--g-16) calc(var(--g-24) + env(safe-area-inset-bottom))}
+ #settings-dialog .settings-name{font-size:var(--t-read)}
+ #settings-dialog .settings-explain{font-size:var(--t-body)}
+ #settings-dialog .settings-row{padding:var(--g-12) 0}
+ #settings-dialog .settings-open{width:44px;height:44px}
+ #settings-dialog .settings-row[data-kind=strategy] .b-segments{flex:1;flex-wrap:nowrap;gap:var(--g-4)}
+ #settings-dialog .settings-row[data-kind=strategy] .b-segments>label{flex:1 1 0;min-width:0;padding:0 var(--g-4)}
+ #settings-dialog .settings-action{min-height:44px}
+}
+#settings-dialog .settings-editor{grid-column:1/-1}
+#settings-dialog .settings-editor[data-editor=time-and-i]{padding:0}#settings-dialog .settings-editor[data-editor=time-and-i]>.device-row:last-of-type{border-bottom:0}#settings-dialog .settings-editor[data-editor=time-and-i] strong{white-space:normal}

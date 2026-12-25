@@ -1,0 +1,455 @@
+/* Task details, Help, completion and backup panels. Selectors carry an element or
+   attribute so they win over the base rules in style.css whatever the bundle order. */
+label:has(>input[type=checkbox]){display:flex;align-items:center;gap:var(--g-8)}
+label>input[type=checkbox]{width:auto;min-height:0;margin:0;flex:none}
+@media(max-width:759px){label:not(.b-switch):has(>input[type=checkbox]){min-height:44px}}
+
+details.more-details{margin:var(--g-16) 0 var(--g-8);padding-top:var(--g-8);border-top:var(--w-line) solid var(--line)}
+details.more-details>summary{font-weight:600;cursor:pointer;padding:var(--g-8) 0}
+details.more-details>section,details.more-details>details{margin:var(--g-12) 0}
+details.more-details h3{font-size:var(--t-body);margin:0 0 var(--g-8)}
+details.more-details dl{display:grid;grid-template-columns:max-content 1fr;gap:var(--g-4) var(--g-12);margin:0 0 var(--g-8)}
+details.more-details dd{margin:0}
+
+dialog#completion-dialog{min-height:0}
+
+dialog.task-help{height:auto}
+dialog.task-help::backdrop{background:var(--scrim)}
+dialog.task-help .task-help-content:focus{outline:none}
+dialog.task-help #close-task-help{border:0;background:transparent;color:var(--accent-ink);min-width:0;padding:var(--g-4) var(--g-8)}
+dialog.task-help #close-task-help:hover{color:var(--accent-ink)}
+.task-help-steps{margin:0 0 var(--g-24);padding-left:var(--g-16);line-height:1.4}
+.task-help-steps li{margin:0 0 var(--g-8)}
+
+section.backup-group{margin:var(--g-16) 0}
+section.backup-group h3,details.backup-advanced h3{font-size:var(--t-body);font-weight:600;margin:0 0 var(--g-4)}
+details.backup-advanced{margin:var(--g-16) 0 var(--g-8)}
+details.backup-advanced>summary{font-weight:600;cursor:pointer}
+details.backup-advanced>section{margin:var(--g-12) 0}
+.repeat{border-top:var(--w-line) solid var(--line);padding-top:var(--g-12)}.repeat form{display:grid;gap:var(--g-12);margin-top:var(--g-8)}.repeat-weekdays{display:flex;flex-wrap:wrap;gap:var(--g-8) var(--g-12);min-width:0;border:var(--w-line) solid var(--line);border-radius:var(--r-8);padding:var(--g-8) var(--g-12)}.repeat-weekdays label{display:flex;align-items:center;gap:var(--g-4)}.repeat-weekdays input{width:auto;min-height:0}.repeat button{margin-right:var(--g-8)}
+/* Over the estimate: noticeable, not alarming. */
+.timer .muted.over-estimate{color:var(--warn)}
+.deadline-field{display:grid;gap:var(--g-8)}
+
+details.detail-group{margin:var(--g-2) 0 var(--g-2) var(--g-12);border-left:var(--w-line) solid var(--line);padding-left:var(--g-8)}
+details.detail-group>summary{display:flex;align-items:center;gap:var(--g-8);padding:var(--g-8) 0;font-weight:600;cursor:pointer}
+details.detail-group>summary svg.detail-icon{width:var(--i-16);height:var(--i-16);flex:none;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+button:is(.info-tip,.property-status){display:inline-block;width:auto;min-width:24px;min-height:24px;margin:calc(-1*var(--g-4)) 0 calc(-1*var(--g-4)) var(--g-2);padding:0;border:0;background:none;color:inherit;font:inherit;cursor:help;anchor-name:--info-tip}
+button:is(.info-tip,.property-status):focus-visible{outline:var(--w-focus) solid var(--accent-ink);outline-offset:var(--g-2)}
+.info-tip-text{height:fit-content;max-width:min(320px,calc(100vw - 32px));margin:auto;padding:var(--g-8) var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-8);background:var(--page);color:var(--ink);box-shadow:var(--lift);font-size:var(--t-body);line-height:1.4;font-weight:normal}
+@supports(top:anchor(bottom)){.info-tip-text{position-anchor:--info-tip;inset:auto;top:anchor(bottom);left:anchor(left);margin:var(--g-8) 0 0;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline}}
+
+/* Beta task card: chips for the properties a task has, "+" for the rest, ⋯ for rare actions (Jobs/Ive slice A). */
+body[data-profile=beta] .focus>.task-properties{position:relative;z-index:3;flex-shrink:0;margin:0 0 var(--g-8);padding-inline:var(--g-4)}
+body[data-profile=beta] .property-chips{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin-inline:calc(-1*var(--g-8))}
+body[data-profile=beta] .property-chips>.needs-first{display:contents}
+body[data-profile=beta] .property-chips>.needs-first>li{display:inline-flex;vertical-align:top;max-width:calc(100% - var(--g-16))}
+/* How long an agent has been waited for is a smaller pill, on the middle of the line. */
+body[data-profile=beta] .task-properties>.property-chips>.awaiting-badge{margin-block:var(--g-4);line-height:20px;vertical-align:top}
+/* Two of them and their count share a line. */
+body[data-profile=beta] .property-chips>.needs-first>li:not(:only-child){max-width:calc(50% - var(--g-24))}
+body[data-profile=beta] .property-chips [hidden]{display:none!important}
+body[data-profile=beta] .task-heading .title-probe{position:absolute;visibility:hidden;min-height:0;margin:0}
+body[data-profile=beta] .task-heading[data-title-size="24"]{--t-title:var(--t-title-24)}
+body[data-profile=beta] .task-heading[data-title-size="21"]{--t-title:var(--t-title-21)}
+body[data-profile=beta] .property-chips>button.property-more{display:inline-block;min-height:28px;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:transparent;color:var(--soft);font-size:var(--t-small);font-weight:600;line-height:28px;white-space:nowrap}
+body[data-profile=beta] .property-chips>button.property-more:hover{color:var(--ink)}
+body[data-profile=beta] .task-why-line>button.quiet{margin-left:calc(-1*var(--g-8))}
+/* However much a task is set to, the row keeps to part of a window whose panels scroll by themselves, and scrolls past that, so it can never
+   take the room of the notes under it. */
+@media(min-width:760px){body[data-profile=beta] .property-chips{max-height:max(72px,30vh);margin-block:calc(-1*var(--g-4));padding-block:var(--g-4);overflow-y:auto}}
+body[data-profile=beta] .task-heading button.property-icon svg{width:var(--i-20);height:var(--i-20);flex:none;fill:none;stroke:currentColor;stroke-width:var(--stroke-20);stroke-linecap:round;stroke-linejoin:round}
+body[data-profile=beta] .property-chips svg,body[data-profile=beta] .property-popover :is(.property-foot,.property-segments,.own-devices,.pin-toggle,.tag-editor,.date-field,.picker-search,.repeat) svg,body[data-profile=beta] .task-row-meta .due-chip svg,body[data-profile=beta] :is(.property-menu,.property-details,.heading-folded) svg,body[data-profile=beta] .task-essentials .timer svg{width:var(--i-16);height:var(--i-16);flex:none;fill:none;stroke:currentColor;--stroke:var(--stroke-16);stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
+body[data-profile=beta] .property-chips :is(button.property-chip,span.property-chip,a.property-chip){display:inline-block;overflow:hidden;text-overflow:ellipsis;line-height:28px;text-align:left;min-height:28px;max-width:100%;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:transparent;color:var(--ink);font-size:var(--t-small);white-space:nowrap}
+body[data-profile=beta] .property-chips :is(button.property-chip,span.property-chip,a.property-chip)>:is(svg,button){vertical-align:middle}
+body[data-profile=beta] .property-chips :is(button.property-chip,span.property-chip,a.property-chip)>*+*{margin-left:var(--g-4)}
+body[data-profile=beta] .property-chips button.property-chip:hover,body[data-profile=beta] .property-chips button.property-chip[aria-expanded=true]{background:var(--field)}
+body[data-profile=beta] .property-chips a.property-chip{color:var(--accent-ink);text-decoration:none}
+body[data-profile=beta] .property-chips a.property-chip:hover{background:var(--field)}
+body[data-profile=beta] .property-chips button.property-chip.accent{color:var(--accent-ink)}
+body[data-profile=beta] .property-chips button.property-chip.overdue{color:var(--danger);font-weight:600}
+body[data-profile=beta] .property-chips button.property-chip.overdue>.order-glyph{width:12px;margin-left:var(--g-2);fill:currentColor}
+body[data-profile=beta] .property-chips span.property-chip{padding-right:var(--g-2);color:var(--soft)}
+body[data-profile=beta] .property-chips span.property-chip>button{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;min-height:24px;padding:0;border:0;border-radius:var(--r-full);background:transparent;color:inherit}
+body[data-profile=beta] .property-chips span.property-chip>button:hover{background:var(--field);color:var(--ink)}
+body[data-profile=beta] :is(.property-chips,.task-heading,.task-essentials .timer) button.property-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-height:28px;padding:0;border:0;border-radius:var(--r-full);background:transparent;color:var(--soft)}
+body[data-profile=beta] :is(.property-chips,.task-heading,.task-essentials .timer) button.property-icon:hover,body[data-profile=beta] :is(.property-chips,.task-heading) button.property-icon[aria-expanded=true]{background:var(--field);color:var(--ink)}
+/* ⋯ is pinned to the end of the first chip row, so it never wraps onto a line of its own, and its dots are solid. */
+/* The row keeps the height of ⋯ even with no chip, so ⋯ never overlaps what follows. */
+body[data-profile=beta] .task-heading>button#task-more{color:var(--ink)}
+body[data-profile=beta] .task-heading>button#task-more svg{stroke-width:3}
+/* ⋯'s details, drawn as the title bar menus' items are, above its rare actions. */
+body[data-profile=beta] :is(.property-details,.heading-folded:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:var(--g-4);margin-bottom:var(--g-4);border-bottom:var(--w-line) solid var(--line)}
+body[data-profile=beta] :is(.property-details>button,.heading-folded>button:not([hidden])){display:flex;align-items:center;gap:var(--g-8);width:100%;min-height:34px;padding:var(--g-8) var(--g-8);border:0;border-radius:var(--r-8);background:none;text-align:left}
+body[data-profile=beta] :is(.property-details,.heading-folded)>button:is(:hover,:focus-visible){background:var(--field)}
+body[data-profile=beta] :is(.property-details,.heading-folded)>button>small{margin-left:auto;padding-left:var(--g-16);color:var(--soft);font-size:var(--t-small);white-space:nowrap}
+/* A long value (eight tags) gives way, cut short with its whole text in the tooltip, so the name and every other row stay on screen. */
+body[data-profile=beta] :is(.property-details,.heading-folded,.property-menu)>button>span{flex:none}
+body[data-profile=beta] :is(.property-details,.heading-folded,.property-menu)>button>small{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body[data-profile=beta] .property-chips button.property-status{display:inline-flex;margin:0;color:var(--soft);border-radius:var(--r-8);opacity:1}
+
+body[data-profile=beta] :is(.task-properties,.row-edit)>.property-popover{position:absolute;top:calc(100% + 4px);left:4px;z-index:20;width:min(360px,calc(100% - 8px));max-height:min(60vh,480px);overflow:auto;padding:var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:var(--raised);box-shadow:var(--lift)}
+body[data-profile=beta] :is(.task-properties,.row-edit)>.property-popover[hidden]{display:none}
+body[data-profile=beta] .row-edit>.property-popover{position:fixed;top:0;left:0;z-index:30;width:360px}
+body[data-profile=beta] .outline-row [data-row-edit]{cursor:pointer;border-radius:var(--r-4)}
+body[data-profile=beta] .outline-row [data-row-edit]:hover{background:var(--field)}
+body[data-profile=beta] .outline-row [data-row-edit]:focus-visible{outline:var(--w-bold) solid currentColor;outline-offset:1px}
+body[data-profile=beta] .task-properties>.property-overflow{left:auto;right:4px;padding:var(--g-8)}
+body[data-profile=beta] .task-properties>.property-menu{width:max-content;min-width:200px;max-width:calc(100vw - 16px);padding:var(--g-8)}
+@media(min-width:760px){body[data-profile=beta] .task-properties>.property-menu{left:auto;right:4px}}
+body[data-profile=beta] .property-menu>button{display:flex;align-items:center;gap:var(--g-8);width:100%;min-height:34px;padding:var(--g-8) var(--g-8);border:0;border-radius:var(--r-8);background:none;text-align:left}
+body[data-profile=beta] .property-menu>button:hover,body[data-profile=beta] .property-menu>button:focus-visible{background:var(--field)}
+body[data-profile=beta] .property-menu>button>small{margin-left:auto;padding-left:var(--g-16);color:var(--soft);font-size:var(--t-small);white-space:nowrap}
+/* Removing is a trash at the foot, never ×; Escape or a press outside closes (Jobs/Ive round 3). */
+body[data-profile=beta] .property-popover>.property-foot{display:flex;margin:var(--g-8) calc(-1*var(--g-4)) calc(-1*var(--g-4))}
+body[data-profile=beta] .property-popover button.property-remove{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:var(--r-full);background:transparent;color:var(--soft)}
+body[data-profile=beta] .property-popover button.property-remove:hover{background:var(--field);color:var(--danger)}
+body[data-profile=beta] .property-popover label{display:grid;gap:var(--g-4)}
+body[data-profile=beta] .property-popover label:not(.pin-toggle):has(>input[type=checkbox]){display:flex;align-items:center;gap:var(--g-8)}
+body[data-profile=beta] .property-popover form{display:grid;gap:var(--g-8)}
+body[data-profile=beta] .property-popover .task-overflow{margin:0}
+body[data-profile=beta] .property-popover .repeat{border:0;padding:0}
+body[data-profile=beta] .property-popover :is(input[type=datetime-local],#metadata-promise){width:100%}
+body[data-profile=beta] .property-popover .estimate-duration{margin-top:var(--g-8)}
+/* Segments save on press: Priority's flags, Estimate's minutes and Planned start's days. */
+body[data-profile=beta] .property-segments,body[data-profile=beta] .plan-days{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-8)}
+body[data-profile=beta] .property-segments+.property-segments{margin-top:var(--g-12)}
+body[data-profile=beta] .plan-days{margin-top:var(--g-8)}
+body[data-profile=beta] :is(.property-segments,.plan-days)>button{display:inline-flex;align-items:center;justify-content:center;gap:var(--g-8);min-width:32px;min-height:32px;padding:0 var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-full);background:transparent;color:var(--ink);font-size:var(--t-body)}
+body[data-profile=beta] .plan-days>button{width:32px;padding:0}
+body[data-profile=beta] :is(.property-segments,.plan-days)>button:hover{background:var(--field)}
+body[data-profile=beta] :is(.property-segments,.plan-days)>button[aria-pressed=true]{border-color:transparent;background:var(--accent);color:var(--on-accent)}
+body[data-profile=beta] .property-segments>input#edit-estimate{width:72px;min-height:32px;padding:0 var(--g-8);border-radius:var(--r-full);text-align:center;-moz-appearance:textfield;appearance:textfield}
+body[data-profile=beta] .property-segments>input#edit-estimate::-webkit-inner-spin-button,body[data-profile=beta] .property-segments>input#edit-estimate::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+body[data-profile=beta] .property-segments>select#edit-estimate-unit{width:auto;min-width:84px;min-height:32px;padding:0 var(--g-8);border-radius:var(--r-full)}
+/* What similar tasks took, with one press to use it (task-properties.ts similarLine). */
+body[data-profile=beta] .estimate-similar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--g-4) var(--g-12);margin:var(--g-12) 0 0;font-size:var(--t-small);line-height:1.4;color:var(--soft)}
+body[data-profile=beta] .estimate-similar>span{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+body[data-profile=beta] .estimate-similar>button{min-height:32px;padding:0 var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-full);background:transparent;color:var(--ink);font-size:var(--t-body)}
+body[data-profile=beta] .estimate-similar>button:hover{background:var(--field)}
+body[data-profile=beta] .property-segments>input#edit-priority{width:160px;min-height:32px;padding:0 var(--g-8);border-radius:var(--r-full)}
+body[data-profile=beta] .property-segments>label[for=edit-priority]{display:flex;align-items:center;padding:0 var(--g-4);font-weight:600}
+body[data-profile=beta] .property-segments.own-devices>button{min-width:5em;max-width:100%}
+body[data-profile=beta] .property-segments.own-devices>button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-profile=beta] .property-segments>button.device-edit{border-style:dashed;color:var(--soft)}
+body[data-profile=beta] .property-segments>button.device-edit:hover{color:var(--ink)}
+body[data-profile=beta] .property-segments>button.unlinked{border-color:var(--danger);color:var(--danger)}
+body[data-profile=beta] .property-segments>button.unlinked>small{font-size:var(--t-small);white-space:nowrap}
+body[data-profile=beta] .property-segments>button.unlinked[aria-pressed=true]{border-color:transparent;background:var(--danger);color:var(--page)}
+body[data-profile=beta] .property-chips>button.property-chip.unlinked,body[data-profile=beta] .outline-row .task-row-need.unlinked{color:var(--danger)}
+/* A device need taken from a task above is greyed, as the line in its Device list says where it is set; Done, which closes the
+   list after choosing several, is only for a touch screen, where each press adds or takes off one. */
+body[data-profile=beta] .property-chips>button.property-chip.inherited{color:var(--soft)}
+body[data-profile=beta] .property-chips>button.property-chip.inherited{max-width:min(100%,18em)}
+body[data-profile=beta] .device-inherited{display:flex;align-items:center;gap:var(--g-4);margin:0 0 var(--g-8);color:var(--soft);font-size:var(--t-small)}
+body[data-profile=beta] .device-inherited>button{min-width:0;min-height:32px;padding:0 var(--g-8);border:0;border-radius:var(--r-8);background:none;color:var(--accent-ink);font-size:var(--t-small);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-profile=beta] .property-popover>button.device-done{display:none}
+@media(pointer:coarse){body[data-profile=beta] .property-popover>button.device-done{display:block;margin:var(--g-8) 0 0 auto;min-height:44px;padding:0 var(--g-16);border:0;border-radius:var(--r-full);background:var(--accent);color:var(--on-accent);font-weight:600}}
+/* Held to open Settings › Devices: no callout and no text selection on the way. */
+body[data-profile=beta] [data-setting]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* Repeat: Daily/Weekly/Monthly, the day circles, one time, then "…" for the rest; each saves on choice (Jobs/Ive round 4). */
+body[data-profile=beta] .property-popover #repeat-form{justify-items:start}
+body[data-profile=beta] .property-popover .repeat button{margin:0}
+body[data-profile=beta] .property-popover #repeat-form>.plan-days{margin:0}
+body[data-profile=beta] .property-popover #repeat-form>.repeat-more{justify-self:stretch}
+body[data-profile=beta] .property-popover :is(.repeat-more,.date-more)>summary{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;padding:0 var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-full);color:var(--soft);cursor:pointer;list-style:none}
+body[data-profile=beta] .property-popover :is(.repeat-more,.date-more)>summary::-webkit-details-marker{display:none}
+body[data-profile=beta] .property-popover :is(.repeat-more,.date-more)>summary:hover{background:var(--field);color:var(--ink)}
+body[data-profile=beta] .property-popover .repeat-more-body{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-8);margin-top:var(--g-8)}
+body[data-profile=beta] .property-popover .repeat-every{display:inline-flex;align-items:center;gap:var(--g-8);color:var(--soft)}
+body[data-profile=beta] .property-popover #repeat-every{width:64px}
+body[data-profile=beta] .property-popover #repeat-zone{flex:1 1 140px;min-width:0}
+body[data-profile=beta] .property-popover .repeat-occurrence{margin:0 0 var(--g-8);color:var(--soft)}
+body[data-profile=beta] .property-popover button#repeat-skip{display:inline-flex;align-items:center;justify-content:center;gap:var(--g-8);width:auto;min-height:32px;margin-top:var(--g-8);padding:0 var(--g-12) 0 var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-full);background:transparent;color:var(--soft);font:inherit;font-size:var(--t-body);white-space:nowrap}
+body[data-profile=beta] .property-popover button#repeat-skip svg{flex:none;width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] .property-popover button#repeat-skip:hover{background:var(--field);color:var(--ink)}
+@media(max-width:759px){body[data-profile=beta] .property-popover button#repeat-skip{min-height:44px;padding:0 var(--g-16) 0 var(--g-12);font-size:var(--t-read)}}
+/* Dates: quick choices, with "…" at the row's end revealing the field behind the property's glyph. */
+body[data-profile=beta] .date-pick{position:relative}
+body[data-profile=beta] .date-pick>.property-segments{padding-right:var(--h-touch)}
+body[data-profile=beta] .date-pick>.date-more>summary{position:absolute;top:0;right:0}
+body[data-profile=beta] .date-more>.date-field{display:flex;align-items:center;gap:var(--g-8);margin-top:var(--g-8);color:var(--soft)}
+body[data-profile=beta] .date-field>:is(input,.deadline-field){flex:1;min-width:0;color:var(--ink)}
+/* Safari marks only the part being typed, which is easy to miss. */
+body[data-profile=beta] .date-field input[type=datetime-local]:focus{outline:var(--w-focus) solid var(--accent-ink);outline-offset:1px}
+/* Blocked by task and Move to: a round search field, then rows to press (Jobs/Ive round 4). */
+body[data-profile=beta] .property-popover .prerequisites{border:0;border-radius:0;padding:0}
+body[data-profile=beta] .picker-search{display:flex;align-items:center;gap:var(--g-8);padding:0 var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-full);color:var(--soft)}
+body[data-profile=beta] .picker-search:focus-within{outline:var(--w-focus) solid var(--accent-ink);outline-offset:1px}
+body[data-profile=beta] .picker-search>input{flex:1;min-width:0;min-height:32px;padding:0;border:0;background:transparent;color:var(--ink);outline:none}
+/* All of them, one line each, scrolling by themselves above the search. */
+body[data-profile=beta] .property-popover .needs-first{display:grid;gap:0;max-height:min(30vh,220px);margin:0 0 var(--g-8);padding:var(--g-4);overflow-y:auto}
+body[data-profile=beta] .property-popover .needs-first li{min-height:36px;padding:0 0 0 var(--g-4);border:0;border-radius:var(--r-8)}
+body[data-profile=beta] .property-popover .needs-first li:hover{background:var(--field)}
+body[data-profile=beta] .property-popover .needs-first a{flex:1 1 auto;line-height:36px}
+body[data-profile=beta] .property-popover .needs-first li[data-ended]{color:var(--soft)}
+body[data-profile=beta] .property-popover .needs-first li[data-ended]>svg{visibility:hidden}
+@media(max-width:759px){body[data-profile=beta] .property-popover .needs-first a{line-height:44px}}
+body[data-profile=beta] .prerequisites-picker .prerequisite-list{gap:0;margin-top:var(--g-8)}
+body[data-profile=beta] .prerequisites-picker label.prerequisite-row{min-height:36px;padding:0 var(--g-4);gap:var(--g-8);border-radius:var(--r-8);cursor:pointer}
+body[data-profile=beta] .prerequisites-picker label.prerequisite-row:hover{background:var(--field)}
+body[data-profile=beta] .prerequisites-picker .prerequisite-row>input{appearance:none;-webkit-appearance:none;width:18px;height:18px;min-height:0;border:var(--w-ring) solid var(--soft);border-radius:var(--r-full);background:transparent;cursor:pointer}
+body[data-profile=beta] .prerequisites-picker .prerequisite-row>input:checked{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--raised)}
+body[data-profile=beta] .task-overflow .task-picker{gap:var(--g-8)}
+body[data-profile=beta] .parent-list{display:grid;max-height:240px;overflow:auto}
+body[data-profile=beta] .parent-list>button{display:flex;align-items:center;gap:var(--g-8);min-height:34px;padding:0 var(--g-8);border:0;border-radius:var(--r-8);background:none;color:var(--ink);text-align:left;overflow-wrap:anywhere}
+body[data-profile=beta] .parent-list>button:hover{background:var(--field)}
+body[data-profile=beta] .parent-list>button[aria-pressed=true]{color:var(--accent-ink);font-weight:600;cursor:default}
+body[data-profile=beta] .parent-list>button[aria-pressed=true]::after{content:"✓";margin-left:auto}
+/* A finished task's check sits on the page with no square behind it; a blocked task's circle and sidebar dot are one orange ⊘. */
+body[data-profile=beta] .task-heading button#done,body[data-profile=beta] .task-heading button#done:hover{background:transparent}
+body[data-profile=beta] .task-heading .completion-circle.blocked{border-color:var(--warn);color:var(--warn)}
+body[data-profile=beta] .row-completion .state-dot.blocked{background:transparent;border-color:var(--warn);color:var(--warn);font-size:var(--t-small)}
+body[data-profile=beta] .outline-row.selected .row-completion .state-dot.blocked{border-color:currentColor;color:var(--on-accent)}
+/* The sidebar's deadline: a quiet calendar glyph and the date; the words are in its tooltip. */
+body[data-profile=beta] .outline-row .due-chip{display:inline-flex;align-items:center;gap:var(--g-4);padding:0;border-radius:0;background:none;box-shadow:none;color:inherit;min-height:24px;margin-block:calc(-1*var(--g-4));font-weight:400}
+body[data-profile=beta] .outline-row .due-chip svg{width:var(--i-16);height:var(--i-16);--stroke:var(--stroke-16)}
+body[data-profile=beta] .outline-row .due-chip.overdue{color:var(--danger);font-weight:700}
+/* Late shows without its colour too; the tooltip says it, so a screen reader hears it once. */
+body[data-profile=beta] .outline-row .due-chip.overdue::before{content:"!";content:"!"/""}
+/* Fixed deadline is a pin beside the date: a checkbox drawn as a round toggle. */
+body[data-profile=beta] .property-popover .deadline-field{display:flex;align-items:center;gap:var(--g-8)}
+body[data-profile=beta] .property-popover .deadline-field>#edit-due{flex:1;min-width:0}
+body[data-profile=beta] .property-popover label.pin-toggle{display:inline-grid;flex:none;width:32px;height:32px;cursor:pointer}
+body[data-profile=beta] label.pin-toggle>input{grid-area:1/1;appearance:none;-webkit-appearance:none;width:100%;height:100%;min-height:0;margin:0;border:var(--w-line) solid var(--line);border-radius:var(--r-full);background:transparent;cursor:pointer}
+body[data-profile=beta] label.pin-toggle>input:checked{border-color:transparent;background:var(--accent)}
+body[data-profile=beta] label.pin-toggle>svg{grid-area:1/1;place-self:center;pointer-events:none;color:var(--soft)}
+body[data-profile=beta] label.pin-toggle>input:checked+svg{color:var(--on-accent)}
+body[data-profile=beta] .property-popover label.assign-steps{margin-top:var(--g-8)}
+/* Tags are chips; the field adds one on Enter. */
+body[data-profile=beta] .tag-editor{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-8)}
+body[data-profile=beta] .tag-editor>.tag-chip{display:inline-flex;align-items:center;gap:var(--g-2);min-height:28px;max-width:100%;padding:0 var(--g-2) 0 var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-full);font-size:var(--t-small)}
+body[data-profile=beta] .tag-editor>.tag-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-profile=beta] .tag-editor>.tag-chip>button{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;min-height:24px;padding:0;border:0;border-radius:var(--r-full);background:transparent;color:var(--soft)}
+body[data-profile=beta] .tag-editor>.tag-chip>button:hover{background:var(--field);color:var(--danger)}
+body[data-profile=beta] .tag-editor>#metadata-add{flex:1;min-width:120px}
+/* ⋯: Show in outline has its glyph; a confirmation replaces the menu, Cancel plain and the verb filled. */
+body[data-profile=beta] .task-overflow>button#reveal-task{padding-left:var(--g-8)}
+body[data-profile=beta] .task-overflow>.task-lifecycle>.overflow-item[hidden]{display:none}
+body[data-profile=beta] .task-overflow>.task-lifecycle>.lifecycle-choice{margin:var(--g-4) var(--g-8)}
+body[data-profile=beta] .lifecycle-choice>p{margin:0 0 var(--g-8)}
+body[data-profile=beta] :is(.lifecycle-buttons,.completion-buttons){display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--g-8);margin-top:var(--g-12)}
+body[data-profile=beta] :is(.lifecycle-buttons,.completion-buttons)>button{margin:0}
+body[data-profile=beta] :is(.lifecycle-buttons,.completion-buttons)>button.plain{border-color:transparent;background:transparent;color:var(--accent-ink)}
+body[data-profile=beta] .lifecycle-buttons>button.destructive-fill{border-color:transparent;background:var(--danger-fill);color:var(--on-accent)}
+body[data-profile=beta] .lifecycle-buttons>button.destructive-fill:hover{background:var(--danger-fill)}
+/* Complete all?: the circles, then the buttons; the dialog is as tall as its content. */
+body[data-profile=beta] dialog#completion-dialog{min-height:0;min-width:0;width:min(440px,calc(100vw - 32px))}
+body[data-profile=beta] #completion-dialog h2{margin:0;font-size:var(--t-read)}
+body[data-profile=beta] #completion-dialog .completion-list{margin:var(--g-12) 0 0}
+body[data-profile=beta] #completion-dialog .completion-descendant{gap:0}
+body[data-profile=beta] #completion-dialog .completion-descendant>[data-completion-child]{display:flex;align-items:center;justify-content:flex-end;width:34px;flex:0 0 34px;margin-left:calc(-1*var(--g-8));padding:0 var(--g-8) 0 0}
+body[data-profile=beta] #completion-dialog .completion-descendant>[data-completion-open]{padding-left:0}
+
+body[data-profile=beta] .task-essentials{display:flow-root}
+body[data-profile=beta] .task-essentials>.child-steps:has(>li:only-child){float:left;margin:var(--g-8) var(--g-16) 0 0}
+/* Under open steps the time stands on the + row, as it does beside the + of a task with none. */
+body[data-profile=beta] .task-essentials>.child-steps:has(>li+li>#add-step)+.timer{width:max-content;margin:calc(var(--g-2) - var(--h) - var(--g-12)) 0 0 calc(var(--g-24) + var(--g-4))}
+body[data-profile=beta] .task-essentials .timer{margin-left:calc(-1*var(--g-8));display:flex;align-items:center;gap:var(--g-8);flex-wrap:wrap}
+body[data-profile=beta] .task-essentials .timer>button#timer.timer-pill{display:inline-flex;align-items:center;gap:var(--g-4);min-height:28px;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:transparent;color:var(--ink)}
+body[data-profile=beta] .task-essentials .timer>button#timer.timer-pill:hover{background:var(--field)}
+body[data-profile=beta] .task-essentials .timer>button#timer.running{color:var(--accent-ink)}
+body[data-profile=beta] .task-essentials .timer>button#timer svg{fill:currentColor;stroke:none}
+body[data-profile=beta] .task-essentials .timer>button#timer output{font-size:var(--t-body);font-variant-numeric:tabular-nums}
+body[data-profile=beta] .task-essentials .timer>button#timer svg{width:var(--i-16);height:var(--i-16);--stroke:var(--stroke-16)}
+body[data-profile=beta] .task-essentials .timer>button#timer .counting-dot{fill:currentColor;stroke:none}
+body[data-profile=beta] .task-essentials .timer>button#timer:not(.running) svg{fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;color:var(--soft)}
+body[data-profile=beta] .task-essentials .timer>button#timer.off{color:var(--soft)}
+body[data-profile=beta] .task-essentials .timer>button#timer.focused svg{color:var(--accent-ink)}
+body[data-profile=beta] .task-essentials .timer>button#timer.focused .counting-dot{animation:counting-pulse 2s ease-in-out infinite}
+@keyframes counting-pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){body[data-profile=beta] .task-essentials .timer>button#timer.focused .counting-dot{animation:none}}
+body[data-profile=beta] .task-essentials .timer>button#later{display:inline-flex;align-items:center;justify-content:center;width:32px;min-height:28px;padding:0;border:0;border-radius:var(--r-full);background:transparent;color:var(--soft);font-size:var(--t-body)}
+body[data-profile=beta] .task-essentials .timer>button#later:hover{background:var(--field);color:var(--ink)}
+@media(min-width:760px){body[data-profile=beta] .property-chips>.needs-first li{min-height:28px;font-size:var(--t-small)}}
+body[data-profile=beta] .task-essentials .timer>#logged-summary{margin:0;flex-basis:100%}
+
+/* What blocks a row, opened from it: what it is with the press that ends it, and what else does, each opening its own. */
+.blocker-panel>p{margin:0 0 var(--g-12);font-size:var(--t-body);overflow-wrap:anywhere}
+.blocker-others{display:grid;margin-top:var(--g-12);padding-top:var(--g-8);border-top:var(--w-line) solid var(--line)}
+.blocker-title{margin:0}.blocker-title,.blocker-others>p{font-size:var(--t-small);font-weight:600;color:var(--soft)}
+.blocker-others>p{margin:0 0 var(--g-4)}
+.blocker-others>button{display:flex;align-items:center;gap:var(--g-8);min-height:36px;padding:0 var(--g-4);border:0;border-radius:var(--r-8);background:none;color:inherit;font-size:var(--t-body);text-align:left}
+.blocker-others>button:hover{background:var(--field)}
+.blocker-others svg{flex:none;width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke-16);stroke-linecap:round;stroke-linejoin:round}
+
+/* Dark popovers are lifted off the page, as the Account sheet is. */
+@media(prefers-color-scheme:dark){body[data-profile=beta] :is(.task-properties,.row-edit)>.property-popover{background:var(--raised);box-shadow:var(--lift)}}
+
+@media(max-width:759px){body[data-profile=beta] .task-essentials>.child-steps:has(>li:only-child) a{min-height:44px}}
+@media(max-width:759px){
+ body[data-profile=beta] .property-chips :is(button.property-chip,span.property-chip,a.property-chip),body[data-profile=beta] :is(.property-chips,.task-heading,.task-essentials .timer) button.property-icon,body[data-profile=beta] .task-essentials .timer>button#timer.timer-pill{min-height:44px;border-radius:var(--r-full)}
+ body[data-profile=beta] .property-chips :is(button.property-chip,span.property-chip,a.property-chip){line-height:44px}
+ body[data-profile=beta] :is(.property-chips,.task-heading,.task-essentials .timer) button.property-icon{width:44px;height:44px}
+ /* Pills narrower than 44 px take a press 2.5 px beyond each side: the gaps beside them are 6 px or more, so the reaches never meet. */
+ body[data-profile=beta] :is(.property-segments>button[data-estimate-quick],.task-essentials .timer>button#timer.timer-pill){position:relative}
+ body[data-profile=beta] :is(.property-segments>button[data-estimate-quick],.task-essentials .timer>button#timer.timer-pill)::after{content:'';position:absolute;inset:0 -3.5px}
+ body[data-profile=beta] .task-essentials .timer>button#later{width:44px;min-height:44px;border-radius:var(--r-full)}
+ body[data-profile=beta] .property-chips span.property-chip>button,body[data-profile=beta] .property-popover button.property-remove,body[data-profile=beta] .property-popover label.pin-toggle,body[data-profile=beta] .plan-days>button{width:44px;height:44px;min-height:44px;border-radius:var(--r-full)}
+ body[data-profile=beta] :is(.property-segments,.plan-days)>button,body[data-profile=beta] .property-segments>input#edit-estimate,body[data-profile=beta] .property-segments>select#edit-estimate-unit,body[data-profile=beta] .property-segments>input#edit-priority,body[data-profile=beta] .lifecycle-buttons>button,body[data-profile=beta] .completion-buttons>button,body[data-profile=beta] .parent-guidance>button{min-height:44px;border-radius:var(--r-full)}
+body[data-profile=beta] .parent-guidance>.done-steps{flex:1 0 100%;margin:0;padding:0;list-style:none;font-size:var(--t-small)}
+body[data-profile=beta] .done-steps a{display:block;min-height:32px;line-height:32px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-profile=beta] .done-steps a>span{color:var(--soft)}
+body[data-profile=beta] .done-steps-more{line-height:28px;color:var(--soft)}
+body[data-profile=beta] .parent-guidance>button{min-height:44px;border-radius:var(--r-full)}
+ body[data-profile=beta] .tag-editor>.tag-chip{min-height:44px;border-radius:var(--r-full)}body[data-profile=beta] .tag-editor>.tag-chip>button{width:40px;height:40px;min-height:40px;border-radius:var(--r-full)}
+ body[data-profile=beta] :is(.property-menu,.property-details,.heading-folded)>button,body[data-profile=beta] .property-popover label.assign-steps{min-height:44px}
+ body[data-profile=beta] .property-popover :is(.repeat-more,.date-more)>summary{min-width:44px;min-height:44px;border-radius:var(--r-full)}
+ body[data-profile=beta] .date-pick>.property-segments{padding-right:var(--g-48)}
+ body[data-profile=beta] .property-popover :is(.date-field,.repeat-more-body,#repeat-form)>:is(input,select),body[data-profile=beta] .picker-search>input{min-height:44px}
+ body[data-profile=beta] .prerequisites-picker label.prerequisite-row,body[data-profile=beta] .parent-list>button{min-height:44px}
+ body[data-profile=beta] #completion-dialog .completion-descendant>[data-completion-child]{min-height:44px}
+ /* Popovers become bottom sheets over a dimmed page on a phone. */
+ body[data-profile=beta] :is(.task-properties,.row-edit)>.property-popover{position:fixed;top:auto;left:0;right:0;bottom:var(--kb-inset,0px);width:auto;min-width:0;max-width:none;max-height:min(75dvh,calc(var(--kb-vvh,100dvh) - 8px));padding:var(--g-16) var(--g-16) calc(var(--g-16) + env(safe-area-inset-bottom));border-radius:var(--r-12) var(--r-12) 0 0;box-shadow:0 0 0 2000px var(--scrim),var(--lift)}
+}
+@media(forced-colors:active){body[data-profile=beta] :is(.task-properties,.row-edit)>.property-popover{border:var(--w-line) solid CanvasText}}
+/* Round 5 P6: as in the date sheet, Repeat's "…" sits at the top right, so a phone keeps the segments on one line. */
+body[data-profile=beta] .property-popover #repeat-form{position:relative}
+body[data-profile=beta] .property-popover #repeat-form>.property-segments{padding-right:var(--h-touch)}
+body[data-profile=beta] .property-popover #repeat-form>.repeat-more>summary{position:absolute;top:0;right:0}
+body[data-profile=beta] #add-step{min-width:24px}
+body[data-profile=beta] :is(.message-source-details,.manual-time-zone)>summary{min-height:24px}
+@media(max-width:759px){body[data-profile=beta] #add-step{min-height:44px;min-width:44px}}
+body[data-profile=beta] .task-essentials #edit-context[data-search-hit]{background:var(--mark);box-shadow:0 0 0 4px var(--mark)}
+body[data-profile=beta] .task-navigation .review-parent{color:var(--accent-ink)}
+body[data-profile=beta] .review-parent>svg{width:var(--i-16);height:var(--i-16);margin-right:var(--g-4);vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+/* Round 8 P7: an abandoned task shows the outline row's ⊘ under its title, not the word. */
+body[data-profile=beta] .selected-completion-status .row-glyph{display:block;width:16px;height:16px}
+body[data-profile=beta] .parent-guidance{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-8);margin:0 0 var(--g-16)}
+body[data-profile=beta] .parent-guidance>p{margin:0 var(--g-4) 0 0}
+body[data-profile=beta] .parent-guidance>button{max-width:100%;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-profile=beta] .task-avatars{display:inline-flex;flex:none;align-items:center;gap:var(--g-2);color:var(--soft)}
+body[data-profile=beta] .task-avatars .avatar{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:var(--r-full);background:var(--field);color:var(--ink);font-size:var(--t-small);font-weight:600}
+body[data-profile=beta] .task-avatars .avatar[data-avatar=owner]{background:var(--accent);color:var(--on-accent)}
+body[data-profile=beta] .task-avatars .avatar[data-colour]{background:var(--pc);color:var(--pc-on,var(--on-accent))}
+body[data-profile=beta] .task-avatars .avatar:has(>img){overflow:hidden}
+body[data-profile=beta] .task-avatars .avatar svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] .task-avatars .avatar-arrow{font-size:var(--t-small);line-height:1}
+body[data-profile=beta] button.task-avatars{min-height:28px;padding:0 var(--g-4);border:0;border-radius:var(--r-full);background:transparent}
+body[data-profile=beta] button.task-avatars:hover,body[data-profile=beta] button.task-avatars[aria-expanded=true]{background:var(--field)}
+body[data-profile=beta] button.task-avatars.empty{justify-content:center;width:28px;padding:0;color:var(--soft)}
+body[data-profile=beta] button.task-avatars.empty>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-profile=beta] button.task-avatars.empty:hover,body[data-profile=beta] button.task-avatars.empty[aria-expanded=true]{color:var(--ink)}
+body[data-profile=beta] button.task-avatars.empty>svg{width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-20)}
+@media(max-width:759px){body[data-profile=beta] button.task-avatars{min-width:44px;min-height:44px;justify-content:center;border-radius:var(--r-full)}}
+.assignee-mark svg{width:1em;height:1em;vertical-align:-.12em;margin-right:var(--g-4);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
+.agent-working-row{display:flex;align-items:center;gap:var(--g-8);padding:var(--g-4) 0;color:var(--soft);font-size:var(--t-small)}.agent-working-row.stopped{color:var(--ink)}
+/* The title breaks between words, inside one only when that word alone is wider than the line. */
+body[data-profile=beta] .task-heading .task-title{overflow-wrap:break-word;word-break:normal}
+@media(max-width:480px){
+body[data-profile=beta] .task-heading{gap:var(--g-8)}
+}
+@media(max-width:480px){
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading{flex-wrap:wrap;gap:0;justify-content:flex-end}
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading>.task-heading-editor{flex:1 1 100%}body[data-profile=beta] .focus:not([data-scrolled])>.task-heading>:is(#done,.step-task)~.task-heading-editor{flex-basis:calc(100% - 56px)}body[data-profile=beta] .focus:not([data-scrolled])>.task-heading>.step-task~.step-task~.task-heading-editor{flex-basis:calc(100% - 112px)}
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading>.task-heading-editor+*{margin-left:0}
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading>.step-task{margin-right:var(--g-8)}
+body[data-profile=beta] .focus:not([data-scrolled])>:is(.task-why,.selected-completion-status,.task-properties){--bar:128px}
+body[data-profile=beta] .focus:not([data-scrolled]):has(>.task-heading>:is(#task-assignee,.task-avatars):not([data-folded]))>:is(.task-why,.selected-completion-status,.task-properties){--bar:176px}
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading+:is(.task-why,.selected-completion-status,.task-properties){position:sticky;top:calc(var(--task-head,0px) - var(--h-touch));z-index:5;max-width:calc(100% - var(--bar));min-height:var(--h-touch);margin:calc(-1*var(--h-touch)) 0 var(--g-8);align-items:center}
+/* Why, with Not until… beside it, has a row of its own under the icons, and goes up with the page. */
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading+.task-why[data-crowded]{position:static;flex:none;max-width:none;margin-top:0}
+/* What it is set to runs beside the icons and then under them, the whole width: the icons' room is kept by a float, and a press between
+   two of them goes to whatever is behind. */
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading+.task-properties{max-width:none;margin-bottom:0;pointer-events:none}
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading+.task-properties>*,body[data-profile=beta] .focus:not([data-scrolled])>.task-heading+.task-properties>.property-chips>*{pointer-events:auto}
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading+.task-properties>.property-chips{pointer-events:none}
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading+.task-properties>.property-chips::before{content:"";float:right;width:var(--bar);height:var(--h)}
+}
+/* The flag: the task's Priority, and the panel of all that makes it (task-properties.ts flagPanel). */
+/* On a phone the line of icons under the title ends where the words do: at the last dot, not its 44 px. */
+@media(max-width:759px){body[data-profile=beta] .focus:not([data-scrolled])>.task-heading>#task-more{margin-right:calc(-1*var(--g-12))}}
+body[data-profile=beta] .task-heading>button#heading-priority{color:var(--ink)}
+body[data-profile=beta] .task-heading>button#heading-priority svg{width:24px;height:24px;stroke-width:1.8}
+body[data-profile=beta] .task-properties>.flag-panel{left:auto;right:4px;width:min(400px,calc(100% - 8px));max-height:min(80vh,680px);padding:var(--g-8) var(--g-8) var(--g-8)}
+.flag-panel h3{display:flex;align-items:center;margin:0;padding:var(--g-8) var(--g-8) var(--g-2);font-size:var(--t-small);font-weight:600;color:var(--soft)}
+.flag-panel section+section{margin-top:var(--g-4);padding-top:var(--g-4);border-top:var(--w-line) solid var(--line)}
+.flag-trail{display:flex;flex-wrap:wrap;align-items:center;margin:0;padding:var(--g-4) var(--g-8) var(--g-8);list-style:none;font-size:var(--t-body)}
+.flag-trail li{min-width:0;max-width:100%;overflow-wrap:anywhere}
+:is(.task-navigation,.flag-trail).crumb-edits.flag-trail li:last-child{display:block}
+.flag-trail li:last-child>.crumb-name{font-weight:600}
+.flag-trail .crumb-total{margin-left:var(--g-4);font-weight:600;color:var(--ink)}
+.flag-panel .flag-row{display:flex;align-items:center;gap:var(--g-8);width:100%;min-height:34px;padding:var(--g-8) var(--g-8);border:0;border-radius:var(--r-8);background:none;text-align:left}
+.flag-panel .flag-row:is(:hover,:focus-visible){background:var(--field)}
+.flag-panel .flag-row>span{flex:none}
+.flag-panel .flag-row>small{min-width:0;margin-left:auto;padding-left:var(--g-16);overflow:hidden;color:var(--soft);font-size:var(--t-small);white-space:nowrap;text-overflow:ellipsis}
+/* Small print beside larger words, both centred, stands a pixel high: this puts them on one line. */
+:is(.flag-panel .flag-row>small,.flag-trail li:not(:last-child)>.crumb-importance){transform:translateY(var(--w-line))}
+.flag-panel svg{flex:none;width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+/* A need, and what a press on its mark says. One not met is bold with a solid mark, so it shows without its colour. */
+.flag-need{display:flex;align-items:center}
+.flag-need>.flag-row{flex:1 1 0;min-width:0}
+.flag-need>button.flag-met{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;min-height:34px;padding:0;border:0;border-radius:var(--r-8);background:none;color:var(--soft);cursor:help;anchor-name:--info-tip}
+.flag-need>.flag-met:hover{background:var(--field)}
+.flag-need>.flag-met>svg{width:var(--i-16);height:var(--i-16);stroke-width:var(--stroke);--stroke:var(--stroke-16)}
+.flag-need[data-met=false]>.flag-row,.flag-panel .flag-need[data-met=false]>.flag-row>small{color:var(--ink);font-weight:600}
+.flag-panel .flag-need[data-met=false]>.flag-met{color:var(--danger)}
+.flag-panel button[popovertarget]:not(:has(+:popover-open)){anchor-name:none}
+.flag-score{display:flex;align-items:center;gap:var(--g-8);margin:0;padding:var(--g-8) var(--g-8);font-size:var(--t-body);font-weight:600}
+.flag-score>.info-tip{margin:0}
+.flag-score>strong{margin-left:auto;font-variant-numeric:tabular-nums}
+.flag-panel h3>.order-glyph{margin-right:var(--g-8)}
+.flag-panel .order-glyph{fill:currentColor}
+.flag-panel .flag-row>small+.command-keys{margin-left:var(--g-12)}
+.flag-priority{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--g-4) var(--g-8);margin:var(--g-4) 0 0;padding:var(--g-8) var(--g-8);border-top:var(--w-line) solid var(--line);font-variant-numeric:tabular-nums}
+.flag-priority span[title]{display:inline-flex;align-items:center;gap:var(--g-4)}
+.flag-priority>strong{font-size:var(--t-title);line-height:1.1}
+.flag-panel .flag-priority>strong svg{width:var(--i-24);height:var(--i-24);--stroke:var(--stroke-24)}
+.flag-panel .flag-priority+section{margin-top:0}
+body[data-profile=beta] :is(.flag-back,.flag-back-name){display:none}
+/* Opened from the flag, it says which it is beside the way back. */
+body[data-profile=beta] [data-from-flag]>.flag-back-name{display:inline-block;height:32px;margin:calc(-1*var(--g-8)) 0 var(--g-8);line-height:32px;vertical-align:top;font-size:var(--t-body);font-weight:600}
+body[data-profile=beta] [data-from-flag]>.flag-back{display:inline-flex;vertical-align:top;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;margin:calc(-1*var(--g-8)) 0 var(--g-8) calc(-1*var(--g-8));padding:0;border:0;border-radius:var(--r-full);background:none;color:var(--soft)}
+body[data-profile=beta] .flag-back:hover{background:var(--field);color:var(--ink)}
+.flag-back>svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+@media(max-width:759px){.flag-panel .flag-row{min-height:44px}.flag-need>button.flag-met{width:44px;height:44px}body[data-profile=beta] [data-from-flag]>.flag-back{width:44px;height:44px}body[data-profile=beta] [data-from-flag]>.flag-back-name{height:44px;line-height:44px;font-size:var(--t-read)}}
+/* An icon the title needs the room of is in ⋯ instead, with its name (ui.ts fitHeading). Notes is in the ⋯ list of commands while its
+   own button is out of view, so only one of the two shows. */
+body[data-profile=beta] .task-heading>[data-folded]{display:none!important}
+body[data-profile=beta] .task-properties:has([data-unfold=jump-notes]:not([hidden])) .command-item:has(>[data-command=notes]),body[data-profile=beta] .task-properties:has([data-unfold=jump-messages]:not([hidden])) .command-item:has(>[data-command=messages]){display:none}
+/* Scrolled on a phone, a long title takes up to three lines beside them. */
+@media(max-width:759px){
+body[data-profile=beta] .focus[data-scrolled]>.task-heading .task-heading-editor:not(:focus-within) .task-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal}
+}
+.flag-waits{display:flex;align-items:center;gap:var(--g-8);margin:0;padding:var(--g-4) var(--g-8);font-size:var(--t-body)}
+.flag-blocks{margin:0;padding:var(--g-8);font-size:var(--t-body);overflow-wrap:anywhere}
+.blocked-word{flex:none;margin-right:var(--g-4);color:var(--soft)}@media(max-width:759px){.blocked-word>span{display:none}}
+:is(.flag-waits,.flag-blocks) a{color:var(--accent-ink)}
+.flag-waits>span{flex:1;min-width:0;overflow-wrap:anywhere}.flag-waits>button{flex:none;min-height:var(--h)}
+@media(max-width:759px){.flag-waits>button{min-height:var(--h-touch)}}
+@media(max-width:759px){body[data-profile=beta] .estimate-similar>button{min-height:44px;padding:0 var(--g-16);font-size:var(--t-read)}}
+/* The title of the task being opened, over the last one's until the page is drawn (app/show-first.ts). */
+body[data-profile=beta] .task-title[data-opening]{position:relative;color:transparent}
+body[data-profile=beta] .task-title[data-opening]::after{content:attr(data-opening);position:absolute;inset:0;color:var(--ink)}
+@media(max-width:759px){
+body[data-profile=beta] .focus>.task-navigation:not(:has(a),[data-scores-open],:has(input)){display:none}
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading .task-title{margin-block:var(--g-4)}
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading .title-input{min-height:0;padding-block:var(--g-4)}
+body[data-profile=beta] .focus:not([data-scrolled])>.task-heading:first-child,body[data-profile=beta] .focus:not([data-scrolled])>.task-navigation:not(:has(a),[data-scores-open],:has(input))+.task-heading{padding-top:var(--g-8)}
+body[data-profile=beta] .focus>.task-why{margin-bottom:0}
+body[data-profile=beta] .task-why[data-crowded]>.task-why-line:not([data-whole]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body[data-profile=beta] .task-essentials{margin:var(--g-8) 0 0}
+body[data-profile=beta] .task-essentials>.context{margin:0}
+body[data-profile=beta] .task-essentials>.child-steps:has(>li+li){margin:0}
+body[data-profile=beta] .task-essentials>.child-steps:has(>li:only-child){width:var(--h-touch);margin:0 var(--g-12) 0 0}
+body[data-profile=beta] .task-essentials:has(#edit-context:placeholder-shown):has(>.child-steps>li:only-child){display:flex;flex-wrap:wrap;align-items:flex-start}
+body[data-profile=beta] .task-essentials>*{flex:1 1 100%;min-width:0}
+body[data-profile=beta] .task-essentials:has(#edit-context:placeholder-shown)>.child-steps:has(>li:only-child){float:none;flex:0 0 var(--h-touch);margin:0}
+body[data-profile=beta] .task-essentials:has(#edit-context:placeholder-shown)>.child-steps:has(>li:only-child)~.timer{flex:0 0 auto;margin:0}
+body[data-profile=beta] .task-essentials:has(>.child-steps>li:only-child)>.context:has(#edit-context:placeholder-shown:not(:focus)){flex:1 1 var(--h-touch);height:var(--h-touch)}
+body[data-profile=beta] .task-essentials>.context #edit-context:placeholder-shown:not(:focus){height:var(--h-touch);padding-block:calc(var(--g-8) + var(--g-2))}
+body[data-profile=beta] .task-essentials .timer{margin-top:0}
+body[data-profile=beta] .task-essentials>.child-steps:has(>li+li>#add-step)+.timer{margin:calc(-1*var(--h-touch)) 0 0 calc(var(--h-touch) - var(--g-8))}
+body[data-profile=beta] .focus>.conversation{margin-top:var(--g-4);padding-top:0}
+body[data-profile=beta] .focus>.conversation .message-list>.message-day:first-child{margin-top:var(--g-8)}
+/* Its rows are 32 px apart. Each chip is still 44 px tall and reaches over the gap above or below, to where the next row's reach starts. */
+body[data-profile=beta] .task-properties>.property-chips{display:block;padding-block:calc((var(--h-touch) - var(--h))/2)}
+body[data-profile=beta] .task-properties>.property-chips>*,body[data-profile=beta] .task-properties>.property-chips>.needs-first>li{margin-block:calc((var(--h) - var(--h-touch))/2);vertical-align:top}
+body[data-profile=beta] .property-chips>button.property-more{min-height:var(--h-touch);line-height:var(--h-touch)}
+body[data-profile=beta] .task-properties>.property-chips>button.property-status{width:var(--h);min-height:var(--h-touch);align-items:center;justify-content:center}
+body[data-profile=beta] .task-properties>.property-chips>.awaiting-badge{margin-block:calc((var(--h) - var(--i-20))/2)}
+body[data-profile=beta] .task-properties>.property-chips [data-row=first]:not(:focus-visible,:focus-within){clip-path:inset(0 0 calc((var(--h-touch) - var(--h))/2))}
+body[data-profile=beta] .task-properties>.property-chips [data-row=mid]:not(:focus-visible,:focus-within){clip-path:inset(calc((var(--h-touch) - var(--h))/2) 0)}
+body[data-profile=beta] .task-properties>.property-chips [data-row=last]:not(:focus-visible,:focus-within){clip-path:inset(calc((var(--h-touch) - var(--h))/2) 0 0)}
+body[data-profile=beta] .task-properties>.property-chips [data-under]:not(:focus-visible,:focus-within){clip-path:inset(var(--g-12) 0 0)}
+}

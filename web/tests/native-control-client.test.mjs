@@ -1,0 +1,22 @@
+import test from'node:test';
+import assert from'node:assert/strict';
+import{build}from'esbuild';
+const {outputFiles}=await build({entryPoints:['src/native-control.ts'],bundle:true,write:false,format:'esm',platform:'node',plugins:[{name:'mock-private-store',setup(b){b.onResolve({filter:/^\.\/storage$/},()=>({path:'store',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:`export async function readNativeControlRecord(){return structuredClone(globalThis.controls??null)};export async function writeNativeControlRecord(scope,value,generation,binding){binding.check();if(globalThis.failMetadata)throw Error('metadata failure');if((globalThis.controls?.generation??0)!==generation)throw Error('CAS conflict');globalThis.controls={...structuredClone(value),generation:generation+1};return generation+1;}export async function readNativeOwnerRecord(){return null};export async function writeNativeOwnerRecord(){throw Error('formal journal untouched')}`}));}}]});
+const client=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
+const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),a={accountId:'invented-control-owner',workspaceId:id(1)},scope=JSON.stringify(['account',a.accountId,a.workspaceId]),epoch='a'.repeat(64),c={workspaceId:a.workspaceId,view:'invented-view',epoch,sourceSHA256:epoch,version:1,history:[epoch]},request=()=>({operationId:id(2),baseVersion:1,sourceSHA256:epoch,method:'create',fields:{title:'Invented é',body:'Raw\r\nnotes',parent:null,captureID:id(3)}});
+test('mock transport: persist exact capture identity before dispatch, reload recovery never resends',async()=>{
+ globalThis.controls=null;const posts=[];globalThis.fetch=async(url,o)=>{const body=JSON.parse(o.body);posts.push(body);assert.equal(o.headers['X-Taskandeye-Scope'],scope);if(body.action==='control-execute'){assert.equal(globalThis.controls.pending.state,'dispatched');throw Error('lost HTTP reply');}return new Response(JSON.stringify({scope,result:{operationId:id(2),stage:'review-required'}}));};
+ const r=request(),p=await client.prepareNativeControl(a,c,r,{raw:'e\u0301\r\n',captureID:r.fields.captureID},()=>{});r.fields.title='newer';assert.equal(p.request.fields.title,'Invented é');
+ await assert.rejects(client.dispatchNativeControl(p,a,c,()=>{}),/lost/);await assert.rejects(client.dispatchNativeControl(p,a,c,()=>{}),/already attempted/);assert.equal(posts.length,1);
+ await client.reconcileNativeControl(globalThis.controls.pending,a,{...c,view:'reloaded'},'recover',()=>{});assert.equal(posts[1].action,'control-recover');assert.equal(globalThis.controls.pending.request.fields.captureID,id(3));
+ const review={reviewId:id(4),sourceSHA256:'b'.repeat(64),accountVersion:2};await client.reconcileNativeControl(globalThis.controls.pending,a,c,'resolve',()=>{},review);assert.deepEqual(posts[2],{action:'control-resolve',request:{operationId:id(2),...review}});
+ assert.equal(globalThis.controls.pending.original.raw,'e\u0301\r\n');
+});
+test('mock metadata failure prevents POST; cancellation cannot clear concurrently dispatched control',async()=>{
+ globalThis.controls=null;globalThis.failMetadata=true;let posts=0;globalThis.fetch=async()=>{posts++;throw Error('unexpected POST')};await assert.rejects(client.prepareNativeControl(a,c,request(),{},()=>{}),/metadata/);assert.equal(posts,0);globalThis.failMetadata=false;
+ const p=await client.prepareNativeControl(a,c,request(),{},()=>{});globalThis.controls.pending.state='dispatched';await assert.rejects(client.reconcileNativeControl(p,a,c,'cancel',()=>{}),/attempted/);assert.equal(globalThis.controls.pending.state,'dispatched');assert.equal(posts,0);
+});
+test('raw unsupported Unicode, invalid placement and stale account fail without preparing',async()=>{
+ for(const fields of [{...request().fields,title:'e\u0301'},{...request().fields,parent:'invented-invalid-id'},{...request().fields,body:'\ud800'}]){globalThis.controls=null;await assert.rejects(client.prepareNativeControl(a,c,{...request(),fields},{raw:fields},()=>{}),/review/);assert.equal(globalThis.controls,null);}
+ globalThis.controls=null;const p=await client.prepareNativeControl(a,c,request(),{},()=>{});await assert.rejects(client.dispatchNativeControl(p,a,{...c,version:2},()=>{}),/source changed/);await assert.rejects(client.dispatchNativeControl(p,a,c,()=>{throw Error('view replaced')}),/view replaced/);assert.equal(globalThis.controls.pending.state,'prepared');
+});

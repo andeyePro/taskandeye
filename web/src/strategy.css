@@ -1,0 +1,63 @@
+.strategy-dialog .task-help-content>p{color:var(--soft);line-height:1.4;margin:0}
+.strategy-dialog section>label,.strategy-budget label{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-8);margin:var(--g-8) 0 0;font-size:var(--t-body)}
+.strategy-dialog select,.strategy-dialog input[type=number]{width:auto;max-width:100%}
+.strategy-dialog input[type=number]{width:5em}
+.strategy-dialog input[type=checkbox]{min-height:0;width:auto}
+.strategy-rules{list-style:none;margin:var(--g-12) 0;padding:0}
+.strategy-rules li,.strategy-hours li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-8) var(--g-16);margin:0 0 var(--g-8);padding:var(--g-8) var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-8);font-size:var(--t-body)}
+.strategy-rules label{display:flex;align-items:center;gap:var(--g-8);margin:0}
+.rule-days{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-4) var(--g-8);margin:0;padding:0;border:0;flex-basis:100%}
+.rule-days legend{float:left;padding:0;margin-right:var(--g-4)}
+/* Walk-through 2: each day box is a 24 px target at least. */
+.strategy-dialog .rule-days input[type=checkbox]{width:24px;height:24px;margin:0}
+.rule-problem{flex-basis:100%;margin:0;color:var(--warn)}
+.strategy-budget{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-4) var(--g-16);margin-top:var(--g-4)}
+.strategy-budget span{font-size:var(--t-body);color:var(--soft);margin-top:var(--g-8)}
+/* One wrapper per setting, so Settings and the sheet share its controls; the sheet lays out its row and list as before. */
+.strategy-setting{display:contents}
+/* Beta: one 52 px row per setting, a glyph and its name then segments, with a line under them saying what the row does; a rule is one
+   wrapping row. On a computer the sheet is as wide as its rows; on a phone the name sits above its segments. */
+body[data-profile=beta] .strategy-row{display:flex;align-items:center;gap:var(--g-12);min-height:52px;margin:0;cursor:default}
+body[data-profile=beta] .strategy-name{display:flex;align-items:center;gap:var(--g-8);flex:none;width:128px;font-size:var(--t-body);white-space:nowrap}
+/* What a row does, quieter than its name, then More for the longer explanation. */
+body[data-profile=beta] #strategy-dialog .strategy-explain{margin:calc(-1*var(--g-8)) 0 var(--g-8) var(--g-32);font-size:var(--t-small);line-height:1.4;color:var(--soft)}
+body[data-profile=beta] #strategy-dialog .strategy-more-text{margin:0 0 var(--g-8) var(--g-32);font-size:var(--t-small);line-height:1.4;color:var(--soft)}
+/* What a row has to say now, under it. */
+body[data-profile=beta] .strategy-says{margin:var(--g-4) 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink)}
+body[data-profile=beta] #strategy-dialog .strategy-says{margin:0 0 var(--g-8) var(--g-32)}
+body[data-profile=beta] .strategy-more{display:inline-block;min-height:24px;padding:0;border:0;background:none;color:var(--accent-ink);font:inherit;text-decoration:underline;text-underline-offset:2px}
+body[data-profile=beta] .strategy-name .sheet-icon{width:20px;height:20px;color:var(--soft)}
+/* Each row as tall as its content, so a sheet longer than the screen scrolls instead of squeezing rows together. */
+body[data-profile=beta] #strategy-dialog .task-help-content{grid-auto-rows:max-content}
+@media(min-width:760px){html body[data-profile=beta] #strategy-dialog.task-help{width:fit-content;min-width:360px;max-width:min(640px,calc(100vw - 32px))}}
+body[data-profile=beta] :is(#strategy-add-rule,#strategy-add-hours){display:grid;place-items:center;width:var(--h);height:var(--h);min-height:0;padding:0;border:var(--w-line) solid var(--line);border-radius:var(--r-full);background:transparent;color:var(--ink)}
+body[data-profile=beta] :is(#strategy-add-rule,#strategy-add-hours):hover:not(:disabled){background:var(--field)}
+body[data-profile=beta] .strategy-rules{display:grid;gap:var(--g-8);margin:var(--g-4) 0 0}
+body[data-profile=beta] .strategy-hours{display:grid;gap:var(--g-8);margin:var(--g-4) 0 0;padding:0;list-style:none}
+body[data-profile=beta] :is(.strategy-rules li,.strategy-hours li){gap:var(--g-8);margin:0;padding:var(--g-8);border-radius:var(--r-8)}
+/* Working hours: the hours, then the days under them, so the card never widens the sheet. */
+body[data-profile=beta] .strategy-hours li{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+body[data-profile=beta] .strategy-hours .rule-days{flex-basis:auto}
+body[data-profile=beta] .hours-line{display:flex;align-items:center;gap:var(--g-8)}
+body[data-profile=beta] :is(.strategy-rules,.strategy-hours) select{width:auto;min-height:var(--h);border-radius:var(--r-8)}
+body[data-profile=beta] .strategy-rules .rule-task{flex:1 1 140px;min-width:0}
+body[data-profile=beta] .rule-hours{display:inline-flex;align-items:center;gap:var(--g-4);color:var(--soft)}
+body[data-profile=beta] .rule-days{gap:var(--g-4);flex-basis:100%}
+body[data-profile=beta] .rule-days label{position:relative;display:grid;place-items:center;width:var(--h);height:var(--h);border:var(--w-line) solid var(--line);border-radius:var(--r-full);font-size:var(--t-small);cursor:pointer}
+body[data-profile=beta] .strategy-dialog .rule-days input[type=checkbox]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+body[data-profile=beta] .rule-days label:hover{background:var(--field)}
+body[data-profile=beta] .rule-days label:has(:checked){border-color:transparent;background:var(--accent);color:var(--on-accent);font-weight:600}
+body[data-profile=beta] .rule-days label:has(:focus-visible){outline:var(--w-focus) solid var(--accent-ink);outline-offset:var(--g-2)}
+body[data-profile=beta] .rule-remove{display:grid;place-items:center;width:var(--h);height:var(--h);min-height:0;margin-left:auto;padding:0;border:0;border-radius:var(--r-full);background:transparent;color:var(--soft)}
+body[data-profile=beta] .rule-remove:hover{background:var(--field);color:var(--danger)}
+@media(max-width:759px){
+ body[data-profile=beta] .strategy-row{flex-wrap:wrap;gap:var(--g-8) var(--g-12);min-height:0;padding:var(--g-8) 0}
+ body[data-profile=beta] .strategy-row:has(>.b-segments)>.strategy-name{flex-basis:100%}
+ body[data-profile=beta] .strategy-name{width:auto;min-height:32px;font-size:var(--t-read)}
+ body[data-profile=beta] .strategy-row .b-segments{flex:1;flex-wrap:nowrap;gap:var(--g-4)}
+ body[data-profile=beta] .strategy-row .b-segments>label{flex:1 1 0;min-width:0;padding:0 var(--g-4)}
+ body[data-profile=beta] :is(.strategy-rules,.strategy-hours) select,body[data-profile=beta] :is(#strategy-add-rule,#strategy-add-hours,.rule-remove){min-height:44px;height:44px}
+ body[data-profile=beta] :is(#strategy-add-rule,#strategy-add-hours,.rule-remove){width:44px}
+ body[data-profile=beta] .rule-days{justify-content:space-between}
+ body[data-profile=beta] .rule-days label{width:40px;height:40px}
+}

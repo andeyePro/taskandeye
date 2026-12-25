@@ -1,0 +1,35 @@
+/* Move in from another app: the footer stays in reach while the list scrolls. */
+/* Safari stretches a sheet held at both ends, or laid out as a grid, down the window: this one is as tall as what is in it. */
+#move-in{inset:0 0 auto;height:fit-content;width:520px}
+#move-in[open]{display:flex;flex-direction:column}
+#move-in>header{flex:none}
+/* Focused by the app so that it is read out; it is not a control. */
+#move-in-title{outline:0}
+#move-in .task-help-content{display:grid;align-content:start;gap:var(--g-12);padding:var(--g-16) var(--g-24)}
+#move-in .move-ways{display:grid;gap:var(--g-8)}
+#move-in .move-ways>button{display:grid;gap:var(--g-4);padding:var(--g-16);border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:transparent;color:var(--ink);text-align:left}
+#move-in .move-ways>button:hover{background:var(--field)}
+#move-in .move-ways span{color:var(--soft)}
+#move-in .move-apps{display:flex;flex-wrap:wrap;gap:var(--g-8)}
+#move-in .move-apps>button[aria-pressed=true]{border-color:transparent;background:var(--accent);color:var(--on-accent)}
+#move-in ol{display:grid;gap:var(--g-8);margin:0;padding-left:var(--g-24);line-height:1.4}
+#move-in .move-path{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-8);margin:var(--g-8) 0}
+#move-in code{min-width:0;overflow-wrap:anywhere;user-select:all}
+#move-in pre{max-height:240px;overflow:auto;margin:var(--g-8) 0 0;padding:var(--g-12);border-radius:var(--r-8);background:var(--field);white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--t-small)}
+#move-in textarea{display:block;width:100%;margin-top:var(--g-8);padding:var(--g-8);border:var(--w-line) solid var(--edge);border-radius:var(--r-8);background:var(--page);color:var(--ink);resize:vertical}
+#move-in .move-problem{color:var(--danger);white-space:pre-line;overflow-wrap:anywhere}
+#move-in .move-problem:empty{display:none}
+#move-in footer{position:sticky;bottom:calc(-1*var(--g-16));display:flex;justify-content:space-between;gap:var(--g-8);margin:0 0 calc(-1*var(--g-16));padding:var(--g-12) 0 var(--g-16);background:var(--page)}
+/* Safari lays a file field's own button and words out past the field's 1px, and the sheet then scrolls sideways: the label clips them. */
+#move-in .file-button{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:var(--h);padding:0 var(--g-16);border-color:transparent;border-radius:var(--r-full);background:var(--accent);color:var(--on-accent);font-weight:600}
+#move-in .file-button:has(input:focus-visible){outline:var(--w-focus) solid var(--accent-ink);outline-offset:var(--g-2)}
+#move-in .file-button:hover{background:var(--accent-deep)}
+#move-in .move-finished{display:flex;align-items:center;gap:var(--g-8)}
+#move-in .move-list{max-height:50vh;overflow:auto;padding:var(--g-8) var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-8);overflow-wrap:anywhere}
+#move-in .move-list ul{margin:0;padding:0;list-style:none}
+#move-in .move-list ul ul{padding-left:var(--g-16)}
+#move-in .move-list li{padding:var(--g-4) 0}
+#move-in .move-list small{display:block;color:var(--soft)}
+#move-in .move-list details p{padding:var(--g-4) 0 var(--g-4) var(--g-12);white-space:pre-wrap}
+#move-in summary{color:var(--soft);font-size:var(--t-small)}
+@media(max-width:759px){#move-in .file-button{min-height:var(--h-touch)}#move-in .task-help-content{padding:var(--g-16)}#move-in summary{padding:var(--g-12) 0}}

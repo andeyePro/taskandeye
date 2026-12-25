@@ -1,0 +1,62 @@
+.command-pins{display:inline-flex;align-items:center;gap:var(--g-8);flex:none}
+.command-pins:empty{display:none}
+.command-pinned{min-height:28px;padding:var(--g-4) var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-full);background:var(--page);color:inherit;font:inherit;font-size:var(--t-small);white-space:nowrap}
+.command-pinned:hover{background:var(--field)}
+.command-more{display:inline-grid;place-items:center;width:28px;height:28px;padding:var(--g-4);border:0;border-radius:var(--r-full);background:transparent;color:var(--soft)}
+.command-more:hover{background:var(--field);color:inherit}
+.command-more svg{width:var(--i-16);height:var(--i-16);fill:currentColor;--stroke:var(--stroke-16)}
+.command-menu{position:fixed;margin:0;inset:56px 12px auto auto;max-height:70dvh;overflow:auto;padding:var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-8);background:var(--page);color:var(--ink);box-shadow:var(--lift)}
+.command-pins[data-place=message] .command-menu{inset:auto 12px 96px auto}
+/* The menu opens under its ⋯, or above it where there is no room below (the message box). */
+.command-pins[data-place=app] .command-more{anchor-name:--command-more-app}.command-pins[data-place=task] .command-more{anchor-name:--command-more-task}.command-pins[data-place=message] .command-more{anchor-name:--command-more-message}
+@supports(top:anchor(bottom)){.command-pins[data-place=app] .command-menu{position-anchor:--command-more-app}.command-pins[data-place=task] .command-menu{position-anchor:--command-more-task}.command-pins[data-place=message] .command-menu{position-anchor:--command-more-message}.command-pins .command-menu{inset:auto;top:calc(anchor(bottom) + 6px);right:anchor(right);position-try-fallbacks:flip-block}}
+.command-list{display:grid;gap:var(--g-2);min-width:240px}
+:is(#native-toolbar-overflow,#property-overflow)>.command-list,.task-overflow>.command-list{border-top:var(--w-line) solid var(--line);margin-top:var(--g-4);padding-top:var(--g-4)}
+.command-item{display:flex;align-items:center;gap:var(--g-2)}
+.command-run{flex:1;display:flex;align-items:center;gap:var(--g-12);min-height:32px;padding:var(--g-4) var(--g-8);border:0;border-radius:var(--r-8);background:transparent;color:inherit;font:inherit;text-align:left}
+/* In a task's ⋯ these follow rows with a picture: same height, and the words start on the same line down. */
+body[data-profile=beta] .task-overflow .command-run,body[data-profile=beta] #property-overflow .command-run{min-height:36px}
+body[data-profile=beta] :is(.task-overflow,#property-overflow) .command-run>span:first-child:not(:has(svg)){padding-left:var(--g-24)}
+.command-run:hover:not(:disabled),.command-pin:hover{background:var(--field)}
+.command-run:disabled{color:var(--soft);cursor:default}
+.command-keys{margin-left:auto;display:inline-flex;gap:var(--g-2);flex:none;color:var(--soft)}
+.command-keys kbd,.command-palette kbd,.command-key kbd{margin:0;min-width:20px;height:20px;padding:0 var(--g-4);border:var(--w-line) solid var(--line);border-bottom-width:var(--w-bold);border-radius:var(--r-8);font:inherit;font-size:var(--t-small);line-height:17px;text-align:center;color:var(--soft)}
+.command-pin{display:inline-grid;place-items:center;width:30px;height:30px;padding:var(--g-8);border:0;border-radius:var(--r-8);background:transparent;color:var(--soft)}
+/* A command whose own control is in the menu (Settings, Move to, Abandon …) is not listed again: its pin sits at the end of that control's row. */
+body[data-profile=beta] :is(.task-overflow,.task-lifecycle,.native-toolbar-overflow[popover]:popover-open):has(>.command-pin){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--g-2)}
+body[data-profile=beta] :is(.task-overflow,.task-lifecycle,.native-toolbar-overflow[popover])>*{grid-column:1/-1}
+body[data-profile=beta] :is(.task-overflow,.task-lifecycle,.native-toolbar-overflow[popover])>:has(+.command-pin){grid-column:1;min-width:0}
+body[data-profile=beta] :is(.task-overflow,.task-lifecycle,.native-toolbar-overflow)>.command-pin{grid-column:2;align-self:start;display:inline-grid;width:30px;height:30px;min-width:0;min-height:0;margin:var(--g-4) 0 0;padding:var(--g-8);color:var(--soft)}
+body[data-profile=beta] :is(.task-overflow,.task-lifecycle,.native-toolbar-overflow)>.command-pin[aria-pressed=true]{color:var(--accent-ink)}
+body[data-profile=beta] .native-toolbar-overflow:not([popover])>.command-pin{display:none}
+@media(max-width:759px),(pointer:coarse){body[data-profile=beta] :is(.task-overflow,.task-lifecycle,.native-toolbar-overflow)>.command-pin{width:44px;height:44px;margin:0;padding:var(--g-12)}body[data-profile=beta] .command-run{min-height:var(--h-touch)}body[data-profile=beta] :is(.task-overflow,#property-overflow) .command-item>.command-pin{width:44px;height:44px;padding:var(--g-12)}}
+/* A question about the task stands alone: the other commands come back when it is answered. */
+body[data-profile=beta] .property-overflow[data-confirming]>.task-overflow>:not(.task-lifecycle),body[data-profile=beta] .property-overflow[data-confirming]>:not(.task-overflow){display:none}
+.command-pin svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linejoin:round;--stroke:var(--stroke-16)}
+.command-pin[aria-pressed=true]{color:var(--accent-ink)}
+.command-pin[aria-pressed=true] svg{fill:currentColor}
+.command-palette{width:min(560px,calc(100vw - 24px));max-height:min(520px,80dvh);margin:12vh auto auto;padding:0;border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:var(--page);color:var(--ink);box-shadow:var(--lift);display:none;flex-direction:column}
+.command-palette[open]{display:flex}
+.command-palette::backdrop{background:var(--scrim)}
+.command-palette input{margin:0;padding:var(--g-12) var(--g-16);border:0;border-bottom:var(--w-line) solid var(--line);border-radius:0;font-size:var(--t-read);background:transparent;color:inherit;outline:0}
+.command-palette ul{list-style:none;margin:0;padding:var(--g-8);overflow:auto;flex:0 1 auto;min-height:0}
+.command-palette li{display:flex;align-items:center;gap:var(--g-8);min-height:36px;padding:var(--g-4) var(--g-8);border-radius:var(--r-8);cursor:pointer}
+.command-palette li small{color:var(--soft)}
+.command-palette li[aria-selected=true]{background:var(--field)}
+.command-palette li[aria-disabled=true]{color:var(--soft);cursor:default}
+.command-palette .command-none{color:var(--soft);cursor:default}
+.command-palette-foot{margin:0;padding:var(--g-8) var(--g-8);border-top:var(--w-line) solid var(--line);text-align:right}
+.command-palette-foot button{border:0;background:transparent;color:var(--accent-ink);font:inherit;font-size:var(--t-small)}
+.command-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--g-4) var(--g-12);align-items:center;padding:var(--g-8) 0;border-top:var(--w-line) solid var(--line)}
+.command-key-cell{display:inline-flex;gap:var(--g-8);align-items:center;justify-self:end}
+.command-key{display:inline-flex;gap:var(--g-2);align-items:center;min-height:28px;padding:var(--g-2) var(--g-8);border:var(--w-line) solid transparent;border-radius:var(--r-8);background:transparent;color:inherit;font:inherit}
+button.command-key:hover,.command-key.listening{border-color:var(--line);background:var(--field)}
+.command-key .command-none{color:var(--soft);font-size:var(--t-small)}
+.command-pin-choice{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--g-4) var(--g-12);font-size:var(--t-small);color:var(--soft)}
+.command-pin-choice label{display:inline-flex;align-items:center;gap:var(--g-4)}
+.command-status:empty{display:none}
+.about-all-commands{min-height:0;margin:0;padding:0;border:0;background:none;color:var(--accent-ink);font:inherit;cursor:pointer}
+/* A touch screen with no keyboard shows no keys, in All commands, the ⋯ menus or the outline's menu; a key only a keyboard has shows them again (app/commands.ts). */
+@media(pointer:coarse) and (hover:none){html:not([data-keys]) :is(.command-keys,#collapse-all kbd){display:none}}
+body[data-profile=beta] .focus>#message-form>.message-form-actions>.command-pins{grid-row:3;grid-column:3/5;justify-self:end;margin-top:var(--g-8)}
+:is(.command-name,.command-run>span)>.order-glyph{width:16px;height:16px;margin-right:var(--g-8);vertical-align:-3px}

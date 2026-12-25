@@ -1,0 +1,9 @@
+/* A section heading in Settings and the cloud icon's sheet: the outline's triangle (style.css) and the heading's words, the
+   whole line pressable. A search hides what does not match and marks the words that do. */
+.sheet-fold{display:flex;align-items:center;gap:var(--g-4);width:100%;min-height:32px;margin:0;padding:0;border:0;border-radius:var(--r-8);background:transparent;color:inherit;font:inherit;text-align:left}
+.sheet-fold:hover{background:var(--field)}
+.sheet-fold:focus-visible{outline:var(--w-focus) solid var(--accent-ink);outline-offset:calc(-1*var(--w-focus))}
+.sheet-fold>svg{flex:none;color:var(--soft)}
+[data-unfound]{display:none!important}
+mark.sheet-found{background:var(--mark);color:var(--ink);border-radius:var(--r-4)}
+@media(max-width:759px),(pointer:coarse){.sheet-fold{min-height:44px}}

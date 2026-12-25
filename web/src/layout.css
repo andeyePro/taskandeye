@@ -1,0 +1,93 @@
+.task-pane{display:contents}
+/* Where the task pane is 820 px wide or more, a window of 1100 px or so with the list at its usual width, the task is on the left and its
+   conversation on the right, each scrolling by itself, with the message box always under the conversation. Narrower, all of it is
+   one column and one scroll. Which box scrolls is read from here by ui.ts conversationPane. */
+@media(min-width:760px){
+ body[data-profile=beta] .task-pane{display:block;min-width:0;min-height:0;container:task/inline-size}
+ body[data-profile=beta] .task-pane>.focus{height:100%}
+ body[data-profile=beta] .focus>.conversation,body[data-profile=beta] .focus:not(:has(>.conversation:not(.conversation-empty)))>.detail-scroll{flex:1 0 auto}
+ body[data-profile=beta] :is(.task-title,.title-input){font-size:var(--t-title)}
+ body[data-profile=beta] :is(.task-essentials #edit-context,.timer output){font-size:var(--t-read)}
+}
+body[data-profile=beta] .focus>.conversation{padding-inline:var(--g-4)}
+/* Its rows are max-content, not auto: an auto row whose box has a min-height of its own (the chips, why this task) shrinks to that when
+   the window is short, and the box then ran down over the notes. */
+@container task (min-width:820px){
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form){display:grid;grid-template-columns:var(--panels,minmax(0,1fr) minmax(0,1.12fr));grid-template-rows:repeat(8,max-content) minmax(0,1fr) auto;padding:0;overflow:hidden}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)::after{content:"";grid-column:2;grid-row:1/-1;background:var(--side-fill)}
+ body[data-profile=beta] :where([data-show=both]) .focus:where([data-composer]):not(#_)>:not([popover]){grid-column:1;padding-inline:var(--g-24)}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>#welcome{margin-left:var(--g-24);padding-inline:var(--g-8) var(--g-2)}
+ /* The room its icons take on that row: three of them, or four with who has it. */
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>.task-heading>:is(#task-assignee,.task-avatars):not([data-folded])){--bar:200px}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.task-navigation{padding-top:var(--g-12)}
+ /* The title has its row; what the task is set to and what can be done to it share the next. */
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.task-heading{position:relative;top:auto;background:none;flex-wrap:wrap;justify-content:flex-end}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.task-heading>.task-heading-editor{flex:1 0 calc(100% - 44px);order:-1}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.task-heading>#done{order:-2}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.task-properties{justify-self:start;max-width:calc(100% - var(--bar,144px));min-height:32px;margin:calc(-1*var(--h)) 0 var(--g-8);padding-right:0;z-index:5}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.task-heading+:is(.task-why,.selected-completion-status){position:relative;z-index:5;align-items:center;max-width:calc(100% - var(--bar,144px));min-height:var(--h);margin:calc(-1*var(--h)) 0 var(--g-4)}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.task-heading+.task-why[data-long]{max-width:none;margin-top:0}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>:is(.task-why,.selected-completion-status,.next-above)+.task-properties{margin-top:0}
+ /* What it is set to runs beside the icons and then under them, the whole width: a float keeps the icons' room. */
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.task-heading+.task-properties{justify-self:stretch;max-width:none;margin-top:calc(var(--g-4) - var(--h));pointer-events:none}
+ body[data-profile=beta] :where([data-show=both]) .focus:where([data-composer]):not(#_)>.task-heading+.task-properties :is(.property-chips>*,.property-popover){pointer-events:auto}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.task-heading+.task-properties>.property-chips{display:block}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.task-heading+.task-properties>.property-chips::before{content:"";float:right;width:var(--bar,144px);height:var(--h)}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.task-properties+.task-why{align-items:center;margin-top:calc(-1*var(--g-4))}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.detail-scroll{grid-row:9/11;overflow:auto;overscroll-behavior-y:contain;padding-bottom:var(--g-24)}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.conversation{grid-column:2;grid-row:1/10;z-index:1;overflow:auto;overscroll-behavior-y:contain;overflow-anchor:none;margin:0;padding-block:0;border:0}
+ body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>#message-form{grid-column:2;grid-row:10;z-index:2;position:relative;bottom:auto;margin:0;padding-bottom:var(--g-12);background:var(--side-end)}
+ body[data-profile=beta] :where([data-show=both]) .focus>.conversation .message-list>[data-side=other]{background:var(--raised)}
+ body[data-profile=beta] :where([data-show=both]) .focus>.conversation .message-list>:is([data-side=own],[data-side=other]){max-width:min(88%,calc(100% - 92px),560px)}
+}
+/* A row is one line: its name, then its date at the right edge, or under the name where that would have less than 104 px. A task with steps is bold and its circle fills as they are done. */
+body[data-profile=beta] .outline-row{margin-bottom:0;gap:var(--g-4)}
+@media(min-width:760px){body[data-profile=beta] .outline-row .task-row{min-height:28px;padding-block:var(--g-4)}body[data-profile=beta] .outline-row .row-completion{width:24px;flex:0 0 24px}body[data-profile=beta] #task-sidebar .outline-indent[width="18"]{width:min(12px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="36"]{width:min(24px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="54"]{width:min(36px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="72"]{width:min(48px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="90"]{width:min(60px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="108"]{width:min(72px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="126"]{width:min(84px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="144"]{width:min(96px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="162"]{width:min(108px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="180"]{width:min(120px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="198"]{width:min(132px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="216"]{width:min(144px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="234"]{width:min(156px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="252"]{width:min(168px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="270"]{width:min(180px,45%)}body[data-profile=beta] #task-sidebar .outline-indent[width="288"]{width:min(192px,45%)}}
+body[data-profile=beta] .outline-row .task-row-copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--g-8)}
+body[data-profile=beta] .outline-row .task-row-title{flex:1 1 104px;min-width:0;line-height:max(20px,1.25em)}
+body[data-profile=beta] .outline-row .task-row-meta{flex:none;column-gap:var(--g-8);margin:0;font-variant-numeric:tabular-nums}
+body[data-profile=beta] .outline-row .due-chip{padding:0;border:0;background:none;box-shadow:none}
+body[data-profile=beta] .outline-row:not(.selected) :is(.task-row-meta,.row-sum){color:var(--soft)}
+body[data-profile=beta] .outline-row .row-sum{flex:1 0 100%;min-width:0;font-size:var(--t-small);line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body[data-profile=beta] .outline-row .due-chip:not(.due-from) svg{display:none}
+body[data-profile=beta] .outline-row[data-parent] .task-row-title{font-weight:600}
+body[data-profile=beta] .outline-row[data-parent]:has(>.outline-indent[width="0"]) .task-row-title{font-weight:700}
+body[data-profile=beta] .state-dot>svg{display:block;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:var(--accent-ink)}
+body[data-profile=beta] .outline-row.selected .state-dot>svg{stroke:currentColor}
+body[data-profile=beta] .outline-row[data-parent] .state-dot.open{border-color:var(--accent-ink)}
+body[data-profile=beta] .outline-row.selected[data-parent] .state-dot.open{border-color:currentColor}
+@media(max-width:759px){body[data-profile=beta] .outline-row{gap:0}body[data-profile=beta] .outline-row{padding-right:var(--g-8)}}
+/* A sideways swipe is the page's own to follow (app/swipe-back.ts); up and down, and a pinch, stay the browser's. */
+@media(max-width:759px){body[data-profile=beta] .focus{touch-action:pan-y pinch-zoom}}
+.swipe-peek{position:fixed;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--g-8);overflow:hidden;background:var(--side);color:var(--soft);font-size:var(--t-body);text-align:center}
+.swipe-peek[data-side=left]{left:0}.swipe-peek[data-side=right]{right:0}
+.swipe-peek[data-goes]{background:var(--wash);color:var(--accent-ink)}
+.swipe-peek>span{width:104px;overflow-wrap:break-word}
+.swipe-peek[data-still]{z-index:5;top:auto;bottom:40%;margin:var(--g-8);padding:var(--g-12) var(--g-8);border-radius:var(--r-12);box-shadow:var(--lift)}
+.swipe-peek[data-side=right]>svg{transform:scaleX(-1)}
+:is(.swipe-peek,.step-task)>svg{flex:none;width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-20)}
+body[data-profile=beta] .step-task{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;color:var(--soft)}
+/* Pulled down from its top on a phone, the list shows this in the room it leaves; it turns purple where letting go opens Search. */
+.outline:has(>.pull-search){position:relative}
+.pull-search{position:absolute;left:0;right:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:var(--g-8);height:44px;overflow:hidden;background:var(--side);color:var(--soft);font-size:var(--t-body);pointer-events:none}
+.pull-search[data-goes]{color:var(--accent-ink);font-weight:600}
+.pull-search>svg{flex:none;width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke-20);stroke-linecap:round}
+/* The deadline read from a new task's title, under it. */
+.typed-date:empty{display:none!important}
+@media(max-width:759px){body[data-profile=beta] #task-back{margin-left:calc(-1*var(--g-12))}}
+/* On a computer the arrow stands in the margin left of the circle, so nothing moves as it comes and goes: back, or forward where there is
+   nothing to go back to. */
+@media(min-width:760px){
+ body[data-profile=beta] .task-heading>.step-task{position:absolute;top:0;bottom:0;left:calc(-1*(var(--g-24) + var(--g-4)));width:28px;height:28px;min-height:28px;margin:auto 0;border-radius:var(--r-full)}
+ body[data-profile=beta] .task-heading>.step-task:hover{background:var(--field);color:var(--ink)}
+ body[data-profile=beta] .task-heading>.step-task~.step-task{display:none}
+}
+@container task (min-width:820px){body[data-profile=beta] :where([data-show=both]) .focus:has(>#message-form)>.task-heading>.step-task{left:calc(-1*(var(--g-2) + var(--g-4)));bottom:auto;top:calc(var(--g-12) + var(--g-2))}}
+body[data-profile=beta] #sidebar-search{margin:calc(-1*var(--g-12)) 0 0;padding-inline:0}
+body[data-profile=beta] #search{font-size:var(--t-body)}
+@media(max-width:759px){
+ body[data-profile=beta] #search{font-size:var(--t-read)}
+ body[data-profile=beta] .task-navigation>nav>#crumb-scores{justify-content:flex-end;padding-right:var(--g-2)}
+}
+@media(min-width:760px){body[data-profile=beta] .task-heading>button#done{margin-left:calc(-1*var(--g-4))}}
+body[data-profile=beta] .task-why>button.quiet:last-child{margin-right:calc(-1*var(--g-4))}

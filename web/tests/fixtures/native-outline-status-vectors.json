@@ -1,0 +1,70 @@
+{
+  "sources": {
+    "Sources/taskandeyeAppSupport/OutlineProjection.swift": "569ba42a296755fb154bc6c3b4b630f3057e3631555f397fc1543db577078b04",
+    "Sources/taskandeyeServer/Service+Local.swift": "57a3c6f92dc3d628b32e4209bfa50067e502b40c2699910cbfbc0e28c06a8d61"
+  },
+  "extractedSHA256": "66cd45d15f30b1c33b6995145ae7e52e9d7d77d1078251787c901fe50052953e",
+  "scope": "Actual Mac Swift compiled unchanged OutlineFilter, LocalTask.isCompleted getter and status expression; minimal task harness, predicate only, not full app/UI.",
+  "vectors": [
+    [
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      1
+    ],
+    [
+      0,
+      2,
+      1
+    ],
+    [
+      0,
+      3,
+      1
+    ],
+    [
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      0
+    ],
+    [
+      1,
+      2,
+      1
+    ],
+    [
+      1,
+      3,
+      1
+    ],
+    [
+      2,
+      0,
+      0
+    ],
+    [
+      2,
+      1,
+      1
+    ],
+    [
+      2,
+      2,
+      0
+    ],
+    [
+      2,
+      3,
+      0
+    ]
+  ]
+}

@@ -1,0 +1,6 @@
+.email-task{display:flex;flex-wrap:wrap;gap:var(--g-8) var(--g-8);margin:0 0 var(--g-16)}
+.email-choices{display:contents}
+.email-choices button,.email-open{display:inline-flex;align-items:center;border-radius:var(--r-full);padding:var(--g-4) var(--g-12)}
+.email-choices button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.email-open{border:var(--w-line) solid var(--edge);color:var(--accent-ink);text-decoration:none}
+@media(max-width:759px){.email-choices button,.email-open{min-height:44px}}

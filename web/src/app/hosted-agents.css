@@ -1,0 +1,88 @@
+/* Agents in Account and the connect sheet (app/hosted-agents.ts). */
+body[data-profile=beta] .hosted-content .hosted-agent-icon{display:inline-grid;place-items:center;width:36px;height:36px;min-width:0;padding:0;border:0;border-radius:var(--r-8);background:none;color:var(--soft)}
+body[data-profile=beta] .hosted-content .hosted-agent-icon:hover{background:var(--field);color:var(--ink)}
+body[data-profile=beta] .hosted-content .hosted-agent-icon[data-danger]:hover{color:var(--danger)}
+body[data-profile=beta] .hosted-content .hosted-agent-icon[data-copied]{color:var(--accent-ink)}
+body[data-profile=beta] .hosted-content .hosted-agent-icon[aria-pressed=true]{color:var(--accent-ink)}
+body[data-profile=beta] .hosted-agent-icon .hosted-icon{width:20px;height:20px}
+body[data-profile=beta] .hosted-agents li>.hosted-icon{color:var(--soft)}
+body[data-profile=beta] .hosted-content .hosted-agent-connect{display:inline-flex;align-items:center;gap:var(--g-8);min-height:var(--h);padding:0 var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-full);background:none;color:var(--ink)}
+body[data-profile=beta] .hosted-content .hosted-agent-connect:hover{background:var(--field)}
+body[data-profile=beta] .hosted-agent-connect .hosted-icon{width:16px;height:16px;color:var(--soft)}
+body[data-profile=beta] .hosted-agent-step{display:flex;align-items:center;gap:var(--g-8);font-size:var(--t-read)}
+body[data-profile=beta] .hosted-agent-step>span:not(.hosted-agent-glyph,.hosted-agent-spin),body[data-profile=beta] .hosted-agent-step code{flex:1;min-width:0}
+body[data-profile=beta] .hosted-agent-step code{font:var(--t-small)/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;user-select:all}
+body[data-profile=beta] .hosted-agent-step>.hosted-icon,body[data-profile=beta] .hosted-agent-glyph{display:inline-flex;color:var(--accent-ink)}
+body[data-profile=beta] .hosted-agent-step[data-state=stopped] .hosted-agent-glyph{color:var(--warn)}
+body[data-profile=beta] .hosted-agent-spin{display:inline-flex;color:var(--soft)}
+@media(prefers-reduced-motion:no-preference){body[data-profile=beta] .hosted-agent-spin svg{animation:hosted-spin 1.4s linear infinite}}
+body[data-profile=beta] .hosted-agent-grant{display:flex;align-items:center;gap:var(--g-8);flex-wrap:wrap;font-size:var(--t-read)}
+body[data-profile=beta] .hosted-agent-grant>.hosted-icon{color:var(--accent-ink)}
+body[data-profile=beta] .hosted-agent-grant>.hosted-icon:nth-of-type(2){color:var(--soft)}
+body[data-profile=beta] .hosted-agent-grant select{min-height:36px;max-width:100%;border-radius:var(--r-full);padding:var(--g-4) var(--g-12)}
+@media(max-width:759px){body[data-profile=beta] .hosted-content .hosted-agent-icon{width:44px;height:44px}body[data-profile=beta] .hosted-agent-grant select{min-height:44px}}
+body[data-profile=beta] .hosted-agents li>.hosted-agent-glyph{display:inline-flex;color:var(--soft)}
+body[data-profile=beta] .hosted-agent-command{margin:0;padding:var(--g-8) var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-8);background:var(--field);font:var(--t-small)/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;cursor:text}
+body[data-profile=beta] .hosted-dialog .hosted-agent-grant+.hosted-agent-step{margin-top:var(--g-12)}
+/* The connect row wraps in a narrow Account panel: three buttons do not fit beside the label. */
+body[data-profile=beta] .hosted-agents li.hosted-agent-add>span:not(.hosted-row-actions){flex:none}
+body[data-profile=beta] .hosted-agents li.hosted-agent-how>span{display:flex;flex-wrap:wrap;gap:var(--g-4) var(--g-16)}
+body[data-profile=beta] .hosted-agent-how .hosted-inline{min-height:32px}
+@media(pointer:coarse){body[data-profile=beta] .hosted-agent-how .hosted-inline{min-height:44px}}
+body[data-profile=beta] .hosted-agents li.hosted-agent-add>.hosted-row-actions{flex:1 1 0;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+body[data-profile=beta] .hosted-content .hosted-agent-connect{white-space:nowrap}
+@media(max-width:759px){body[data-profile=beta] .hosted-agents li.hosted-agent-add{flex-wrap:wrap}body[data-profile=beta] .hosted-agents li.hosted-agent-add>.hosted-row-actions{flex:1 1 100%;justify-content:flex-start;padding-bottom:var(--g-8)}}
+/* The glyph keeps its own width, so what the agent can see starts beside it. */
+body[data-profile=beta] .hosted-agents li>.hosted-agent-glyph{flex:none}
+/* What an agent may do without asking, under its row, and the sheet that adds a grant. */
+body[data-profile=beta] .hosted-agents li.hosted-agent-authority,body[data-profile=beta] .hosted-agents li.hosted-agent-grant-row{padding-left:var(--g-32)}
+body[data-profile=beta] .hosted-agents li.hosted-agent-grant-row small{white-space:normal}
+body[data-profile=beta] .hosted-grant-kinds,body[data-profile=beta] .hosted-grant-of{display:flex;flex-wrap:wrap;gap:var(--g-8) var(--g-16);margin:0 0 var(--g-12);padding:0;border:0}
+body[data-profile=beta] .hosted-grant-kinds legend,body[data-profile=beta] .hosted-grant-of legend{width:100%;margin-bottom:var(--g-8);padding:0;font-weight:600}
+body[data-profile=beta] .hosted-grant-kinds label,body[data-profile=beta] .hosted-grant-of label{display:inline-flex;align-items:center;gap:var(--g-8);min-height:32px}
+body[data-profile=beta] .hosted-grant-kinds input,body[data-profile=beta] .hosted-grant-of input{flex:none;width:16px;height:16px;min-height:0;margin:0}
+body[data-profile=beta] .hosted-grant-kinds label,body[data-profile=beta] .hosted-grant-of label{white-space:nowrap}
+body[data-profile=beta] .hosted-grant-destructive{flex-direction:column}
+body[data-profile=beta] .hosted-grant-destructive label{white-space:normal;align-items:flex-start}
+body[data-profile=beta] .hosted-grant-destructive input{margin-top:var(--g-4)}
+body[data-profile=beta] .hosted-grant-destructive small{display:block;color:var(--soft);font-weight:400}
+body[data-profile=beta] .hosted-grant-field{display:flex;align-items:center;gap:var(--g-8);margin:0 0 var(--g-12);font-weight:600}
+body[data-profile=beta] .hosted-grant-field :is(select,input){min-height:36px;max-width:100%;font-weight:400}
+body[data-profile=beta] .hosted-grant-says{margin:var(--g-4) 0 var(--g-12);color:var(--soft)}
+@media(max-width:759px){body[data-profile=beta] .hosted-grant-kinds label,body[data-profile=beta] .hosted-grant-of label,body[data-profile=beta] .hosted-grant-field :is(select,input){min-height:44px}}
+body[data-profile=beta] .hosted-content button.hosted-face{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:0;min-height:0;padding:0;border:0;border-radius:var(--r-full);background:none;cursor:pointer}
+body[data-profile=beta] .hosted-face-avatar{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:var(--r-full);background:var(--pc);color:var(--pc-on,var(--on-accent));font-size:var(--t-small);font-weight:600;line-height:1}
+body[data-profile=beta] .hosted-face-avatar svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] #hosted-face-preview .hosted-face-avatar{width:48px;height:48px;font-size:var(--t-title)}
+body[data-profile=beta] #hosted-face-preview .hosted-face-avatar svg{width:var(--i-24);height:var(--i-24);--stroke:var(--stroke-24)}
+body[data-profile=beta] .hosted-colours{display:flex;flex-wrap:wrap;gap:var(--g-8);margin:0 0 var(--g-12);padding:0;border:0}
+body[data-profile=beta] .hosted-colours legend{width:100%;margin-bottom:var(--g-8);padding:0;font-weight:600}
+body[data-profile=beta] .hosted-colours label{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-full);background:var(--pc);cursor:pointer}
+body[data-profile=beta] .hosted-colours label:has(:checked){box-shadow:0 0 0 2px var(--raised),0 0 0 4px var(--pc)}
+body[data-profile=beta] .hosted-colours label:has(:focus-visible){outline:var(--w-focus) solid var(--accent-ink);outline-offset:var(--g-2)}
+body[data-profile=beta] .hosted-colours input{appearance:none;width:100%;height:100%;min-height:0;margin:0;border:0;border-radius:var(--r-full);background:none;cursor:pointer}
+@media(max-width:759px){body[data-profile=beta] .hosted-content button.hosted-face{width:44px;height:44px}body[data-profile=beta] .hosted-colours label{width:40px;height:40px}}
+body[data-profile=beta] .hosted-colours label.hosted-colour-any{background:conic-gradient(#e53935,#fdd835,#43a047,#00acc1,#1e88e5,#8e24aa,#e53935)}
+body[data-profile=beta] .hosted-colours label.hosted-colour-any[data-colour]{background:var(--pc);box-shadow:0 0 0 2px var(--raised),0 0 0 4px var(--pc)}
+body[data-profile=beta] .hosted-colours input[type=color]{opacity:0}
+body[data-profile=beta] .hosted-face-picture{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-8);margin:0 0 var(--g-12);padding:0;border:0}
+body[data-profile=beta] .hosted-face-picture legend{width:100%;margin-bottom:var(--g-8);padding:0;font-weight:600}
+body[data-profile=beta] .hosted-face-pick{position:relative;cursor:pointer}
+body[data-profile=beta] .hosted-face-pick:has(:focus-visible){outline:var(--w-focus) solid var(--accent-ink);outline-offset:var(--g-2)}
+body[data-profile=beta] .hosted-face-pick input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+body[data-profile=beta] .hosted-face-picture #hosted-face-emoji{width:6em;min-height:36px}
+@media(max-width:759px){body[data-profile=beta] .hosted-content .hosted-face-pick,body[data-profile=beta] .hosted-face-picture :is(#hosted-face-remove,#hosted-face-emoji){min-height:44px}}
+
+body[data-profile=beta] .hosted-colours .hosted-hex{display:inline-flex;align-items:center;gap:var(--g-8);margin-left:var(--g-4);font-weight:600}
+body[data-profile=beta] .hosted-colours .hosted-hex input{appearance:auto;width:7.5em;height:auto;min-height:36px;padding:0 var(--g-8);border:var(--w-line) solid var(--edge);border-radius:var(--r-8);background:var(--page);color:inherit;font:var(--t-read)/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;cursor:text}
+body[data-profile=beta] #hosted-face-default button{min-height:32px}
+@media(max-width:759px){body[data-profile=beta] .hosted-colours .hosted-hex input{min-height:44px}body[data-profile=beta] #hosted-face-default button{min-height:44px}}
+body[data-profile=beta] #hosted-face-default[hidden],body[data-profile=beta] #hosted-face-usedefault[hidden]{display:none}
+body[data-profile=beta] #hosted-face-hexsays:empty,body[data-profile=beta] #hosted-face-warn:empty{margin:0}
+
+/* An agent has claimed a ticket while its sheet is closed: a notice anywhere in the app, asking Connect or Not now. */
+body[data-profile=beta] #hosted-agent-asks{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:1000;transform:translateX(-50%);display:flex;flex-direction:column;gap:var(--g-8);width:max-content;max-width:calc(100vw - 24px)}
+body[data-profile=beta] .hosted-agent-ask{display:flex;align-items:center;gap:var(--g-8);flex-wrap:wrap;padding:var(--g-8) var(--g-12);border-radius:var(--r-12);background:var(--page);color:var(--ink);font-size:var(--t-body);box-shadow:var(--lift)}
+body[data-profile=beta] .hosted-agent-ask>span:not(.hosted-icon){flex:1;min-width:12em}
+body[data-profile=beta] .hosted-agent-ask .hosted-icon{color:var(--accent-ink)}
+@media(max-width:759px){body[data-profile=beta] .hosted-agent-ask button{min-height:44px}}

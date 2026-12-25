@@ -1,0 +1,11 @@
+/* What a button says of itself: the tip a press and hold shows (hold-tip.ts), the same two lines at the top of a menu a long press opens, and,
+   for a command run by its keys, its button turned over for a moment or, where that is not on screen, its picture and name (key-press.ts). */
+#hold-tip,#key-said{position:fixed;inset:auto;z-index:60;margin:0;border:0;border-radius:var(--r-12);background:var(--ink);color:var(--page);box-shadow:var(--lift);pointer-events:none}
+#hold-tip{display:grid;align-content:start;height:max-content;gap:var(--g-2);width:max-content;max-width:min(280px,calc(100vw - var(--g-16)));padding:var(--g-8) var(--g-12);font-size:var(--t-body);line-height:1.35}
+.menu-name{display:grid;gap:var(--g-2);max-width:280px;margin:0;padding:var(--g-4) var(--g-8) var(--g-8);font-size:var(--t-body);line-height:1.35}
+.menu-name>span{color:var(--soft);font-size:var(--t-small)}
+#key-said{top:var(--g-48);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--g-8);margin-top:var(--g-12);padding:var(--g-8) var(--g-16);border-radius:var(--r-full);font-size:var(--t-body);font-weight:600;white-space:nowrap}
+#key-said>svg{flex:none;width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke-20);stroke-linecap:round;stroke-linejoin:round}
+body[data-profile=beta] [data-key-pressed]{background:var(--ink)!important;color:var(--page)!important}
+body[data-profile=beta] [data-key-pressed] :is(svg,span,small,kbd){color:inherit!important}
+@media(pointer:coarse){body[data-profile=beta] :is(button,summary,[role=button],#outline-order label){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}

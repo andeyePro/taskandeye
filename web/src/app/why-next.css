@@ -1,0 +1,24 @@
+/* Why Next came here: one quiet line under the title, and what it opens (app/why-next.ts). */
+body[data-profile=beta] .focus>.next-above{margin:0 0 var(--g-4);padding-inline:var(--g-4)}
+.next-above>button{min-height:28px;padding:0;border:0;background:none;color:var(--soft);font-size:var(--t-small);text-decoration:underline;text-underline-offset:3px;text-align:left}
+#why-next{position:fixed;z-index:25;box-sizing:border-box;display:flex;flex-direction:column;width:min(460px,calc(100vw - 16px));border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:var(--raised);color:var(--ink);box-shadow:var(--lift);font-size:var(--t-body)}
+#why-next header{display:flex;align-items:center;justify-content:space-between;flex:none;padding:var(--g-4) var(--g-4) 0 var(--g-16)}
+#why-next h2{margin:0;font-size:var(--t-title);outline:none}
+#why-next h3{margin:var(--g-12) 0 var(--g-4);font-size:var(--t-body)}
+#why-next header button{display:grid;place-items:center;width:var(--h-touch);height:var(--h-touch);padding:0;border:0;background:none;color:inherit}
+#why-next svg{flex:none;width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke-16);stroke-linecap:round;stroke-linejoin:round}
+.why-body{overflow:auto;padding:0 var(--g-16) var(--g-16)}
+.why-body p{margin:0;color:var(--soft);font-size:var(--t-small);overflow-wrap:anywhere}
+.why-body ul{margin:0;padding:0;list-style:none}
+.why-body li{padding:var(--g-8) 0;border-top:var(--w-line) solid var(--line)}
+.why-title{display:flex;justify-content:space-between;gap:var(--g-12);width:100%;padding:0;border:0;background:none;color:inherit;font-size:var(--t-body);text-align:left}
+.why-title>span{min-width:0;overflow-wrap:anywhere}
+.why-title>small{flex:none;color:var(--soft);font-size:var(--t-small);font-variant-numeric:tabular-nums}
+.why-reason{display:flex;align-items:center;gap:var(--g-8);min-height:28px}
+.why-reason>button{display:inline-flex;align-items:center;gap:var(--g-4);min-height:28px;padding:0;border:0;background:none;color:var(--accent-ink);font-size:var(--t-small);text-align:left}
+.why-reason>small{color:var(--soft);font-size:var(--t-small)}
+@media(max-width:759px){
+ .next-above>button,.why-title,.why-reason>button{min-height:var(--h-touch)}
+ .why-title{align-items:center}
+ #why-next{inset:auto 0 0;width:auto;max-height:75dvh;border-radius:var(--r-12) var(--r-12) 0 0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 0 0 2000px var(--scrim),var(--lift)}
+}

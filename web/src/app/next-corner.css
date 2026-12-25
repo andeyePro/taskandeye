@@ -1,0 +1,20 @@
+/* The › at the bottom right (app/next-corner.ts), drawn as Next at the top is. */
+body[data-profile=beta] .next-round{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:var(--r-full);background:var(--accent-fill);color:var(--on-accent)}
+body[data-profile=beta] .next-round:hover{background:var(--accent-deep)}
+body[data-profile=beta] .next-round svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+body[data-profile=beta]:has(#next[data-mode]) .next-round{background:var(--mode);color:var(--on-accent)}
+.next-corner{display:none}
+body[data-profile=beta] .next-corner{justify-content:flex-end;flex:none;padding:var(--g-8) var(--g-24) var(--g-12);background:var(--raised)}
+/* None while a message is edited: the box has Cancel and Save then, and Next stays at the top and on its keys. */
+body[data-profile=beta] :is(.workspace-shell:not(:has(#post-next,#message-form[data-edit-id])),.settings-dialog,.time-window,.diary-window)>.next-corner{display:flex}
+body[data-profile=beta] .settings-dialog>.next-corner{padding-inline:var(--g-16);border-top:var(--w-line) solid var(--line)}
+/* Something typed: a small ↑ before the ›, inside the same circle. */
+body[data-profile=beta] #post-next>.next-up{display:none}
+body[data-profile=beta] #post-next[data-sends]{gap:0}
+body[data-profile=beta] #post-next[data-sends]>.next-up{display:block;width:12px;height:12px;stroke-width:var(--stroke-12);margin:0 calc(-1*var(--g-4)) 0 var(--g-2)}
+@media(max-width:759px){
+ body[data-profile=beta] .next-round{width:44px;height:44px;min-height:44px}
+ body[data-profile=beta] .next-corner{padding:var(--g-8) var(--g-24) calc(var(--g-8) + env(safe-area-inset-bottom))}
+ body[data-profile=beta] .workspace-shell:has(>.layout[data-phone-pane=outline])>.next-corner{display:flex;background:var(--side-end)}
+ body[data-profile=beta] #post-next[data-sends]>.next-up{width:14px;height:14px}
+}

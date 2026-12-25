@@ -1,0 +1,165 @@
+{
+  "agentID" : "00000000-0000-7000-8000-00000000b103",
+  "firstHumanID" : "00000000-0000-7000-8000-00000000b101",
+  "kind" : "Actual native mutation visibility; invented source only",
+  "phases" : [
+    {
+      "id" : "initial",
+      "messages" : [
+        {
+          "author" : "local",
+          "committedHead" : 2,
+          "generation" : 1,
+          "id" : "00000000-0000-7000-8000-00000000b101",
+          "model" : null,
+          "replyTo" : null,
+          "sequence" : 1,
+          "text" : "First invented human message"
+        },
+        {
+          "author" : "local",
+          "committedHead" : 3,
+          "generation" : 2,
+          "id" : "00000000-0000-7000-8000-00000000b102",
+          "model" : null,
+          "replyTo" : "00000000-0000-7000-8000-00000000b101",
+          "sequence" : 2,
+          "text" : "Second invented human message quoting the first"
+        },
+        {
+          "author" : "astra",
+          "committedHead" : 4,
+          "generation" : 2,
+          "id" : "00000000-0000-7000-8000-00000000b103",
+          "model" : "synthetic-native-semantic-fixture",
+          "replyTo" : "00000000-0000-7000-8000-00000000b102",
+          "sequence" : 3,
+          "text" : "Synthetic agent reply to the second human message"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-00000000b103"
+      ]
+    },
+    {
+      "id" : "first-edited",
+      "messages" : [
+        {
+          "author" : "local",
+          "committedHead" : 2,
+          "generation" : 3,
+          "id" : "00000000-0000-7000-8000-00000000b101",
+          "model" : null,
+          "replyTo" : null,
+          "sequence" : 1,
+          "text" : "First human message edited after its reply"
+        },
+        {
+          "author" : "local",
+          "committedHead" : 3,
+          "generation" : 2,
+          "id" : "00000000-0000-7000-8000-00000000b102",
+          "model" : null,
+          "replyTo" : "00000000-0000-7000-8000-00000000b101",
+          "sequence" : 2,
+          "text" : "Second invented human message quoting the first"
+        },
+        {
+          "author" : "astra",
+          "committedHead" : 4,
+          "generation" : 2,
+          "id" : "00000000-0000-7000-8000-00000000b103",
+          "model" : "synthetic-native-semantic-fixture",
+          "replyTo" : "00000000-0000-7000-8000-00000000b102",
+          "sequence" : 3,
+          "text" : "Synthetic agent reply to the second human message"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-00000000b101",
+        "00000000-0000-7000-8000-00000000b103"
+      ]
+    },
+    {
+      "id" : "second-edited",
+      "messages" : [
+        {
+          "author" : "local",
+          "committedHead" : 2,
+          "generation" : 3,
+          "id" : "00000000-0000-7000-8000-00000000b101",
+          "model" : null,
+          "replyTo" : null,
+          "sequence" : 1,
+          "text" : "First human message edited after its reply"
+        },
+        {
+          "author" : "local",
+          "committedHead" : 3,
+          "generation" : 4,
+          "id" : "00000000-0000-7000-8000-00000000b102",
+          "model" : null,
+          "replyTo" : "00000000-0000-7000-8000-00000000b101",
+          "sequence" : 2,
+          "text" : "Second human message edited after the first edit"
+        },
+        {
+          "author" : "astra",
+          "committedHead" : 4,
+          "generation" : 2,
+          "id" : "00000000-0000-7000-8000-00000000b103",
+          "model" : "synthetic-native-semantic-fixture",
+          "replyTo" : "00000000-0000-7000-8000-00000000b102",
+          "sequence" : 3,
+          "text" : "Synthetic agent reply to the second human message"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-00000000b102",
+        "00000000-0000-7000-8000-00000000b103"
+      ]
+    },
+    {
+      "id" : "second-deleted",
+      "messages" : [
+        {
+          "author" : "local",
+          "committedHead" : 2,
+          "generation" : 3,
+          "id" : "00000000-0000-7000-8000-00000000b101",
+          "model" : null,
+          "replyTo" : null,
+          "sequence" : 1,
+          "text" : "First human message edited after its reply"
+        },
+        {
+          "author" : "local",
+          "committedHead" : 3,
+          "deleted" : true,
+          "generation" : 5,
+          "id" : "00000000-0000-7000-8000-00000000b102",
+          "model" : null,
+          "replyTo" : "00000000-0000-7000-8000-00000000b101",
+          "sequence" : 2,
+          "text" : "Deleted message"
+        },
+        {
+          "author" : "astra",
+          "committedHead" : 4,
+          "generation" : 2,
+          "id" : "00000000-0000-7000-8000-00000000b103",
+          "model" : "synthetic-native-semantic-fixture",
+          "replyTo" : "00000000-0000-7000-8000-00000000b102",
+          "sequence" : 3,
+          "text" : "Synthetic agent reply to the second human message"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-00000000b102",
+        "00000000-0000-7000-8000-00000000b103"
+      ]
+    }
+  ],
+  "secondHumanID" : "00000000-0000-7000-8000-00000000b102",
+  "taskID" : "01a179f9-81a5-7000-a266-3c60e44a1074"
+}

@@ -1,0 +1,37 @@
+{
+  "case": "committed check number (§8.1): the new device's commitment, the approving device's ASK and both nonces, the 6-digit number, and refusals when the service swaps a key",
+  "pid": "01980000-0000-7000-8000-0000000000d1",
+  "dx_seed_hex": "eb8bbe697aa1c58c109ff8d58fb595bde1cccf05203e3347c5e2ea917fb2ae9d",
+  "dx_public_hex": "781bd688aead0cdab1d372ad1fa1ce480e233194c76c81fff405a40634e0237b",
+  "ds_seed_hex": "4e6121279391fb893f23d321f82a69a440c77f0120a8fb3620d3acf50590cd75",
+  "ds_public_hex": "aa9e2413222c7c86634e115c3dc494d0b689089779aa72f9f39893925bd80ab0",
+  "nonce_n_hex": "906332ba7244572ea97ba522553d34c456bcefa9356297b79d3018fb85f80a20",
+  "commit_input_hex": "7461736b616e646579652d653265652d76312f706169722d636f6d6d697400906332ba7244572ea97ba522553d34c456bcefa9356297b79d3018fb85f80a20781bd688aead0cdab1d372ad1fa1ce480e233194c76c81fff405a40634e0237baa9e2413222c7c86634e115c3dc494d0b689089779aa72f9f39893925bd80ab0",
+  "commit": "PyYgvKiAi3P2cLVWQ1M7Hw2-oNr7tfGG61qzhtACftU",
+  "ask_e_hex": "f84e2896bb378861fc2b2681bf51309410ef4904b9784c0fd2f57c49a9076ef2",
+  "nonce_e_hex": "c82a050bdcd8396df8570cb0e1ec814e7143e896101b5ff95e43f9af6b6904d1",
+  "check_input_hex": "7461736b616e646579652d653265652d76312f7361733200019800000000700080000000000000d1781bd688aead0cdab1d372ad1fa1ce480e233194c76c81fff405a40634e0237baa9e2413222c7c86634e115c3dc494d0b689089779aa72f9f39893925bd80ab0f84e2896bb378861fc2b2681bf51309410ef4904b9784c0fd2f57c49a9076ef2906332ba7244572ea97ba522553d34c456bcefa9356297b79d3018fb85f80a20c82a050bdcd8396df8570cb0e1ec814e7143e896101b5ff95e43f9af6b6904d1",
+  "check_sha256_hex": "6c7fc5bcbf028c023622ef731fd71b7fc78b10d784033f16508f742848af846e",
+  "check": "313020",
+  "reject": [
+    {
+      "description": "the service shows the approving device another X25519 key (seed SHA-256 of label pair-dx-swapped) and opens a commitment of its own (nonce SHA-256 of label pair-nonce-s); the number differs from the new device's",
+      "dx_public_hex": "5d8acd1fb6313fe6ad764a668188ff1f5134375e60c3536ced4e6d9ae0ac0d2b",
+      "commit": "OKfd_dC3A7fpFXTAcicq_SyOxkFGTLbchWDVAqDqbRk",
+      "nonce_n_hex": "8e5de4f7e063384bce2c000fd4f57e8c1449212aa86f7c02c58e3b28a685909a",
+      "check": "983905",
+      "expected_error": "pairing_check_refused"
+    },
+    {
+      "description": "the swapped key with the new device's own commitment and nonce: the nonce does not open it",
+      "dx_public_hex": "5d8acd1fb6313fe6ad764a668188ff1f5134375e60c3536ced4e6d9ae0ac0d2b",
+      "commit_of_swapped": "PofuJF5w5pGlDGwYK5gHC-2DI-HbiKc4jDJmMFP0lVc",
+      "expected_error": "pairing_failed"
+    },
+    {
+      "description": "the service relays the exchange, then seals the new device an ARK of its own (seed SHA-256 of label other-ark): its ASK is not the one in the number",
+      "ask_public_hex": "84eb72a8b3d6bd835548ab7b22d39082aead4d784f14e2ce88b305775c26b18d",
+      "expected_error": "pairing_failed"
+    }
+  ]
+}

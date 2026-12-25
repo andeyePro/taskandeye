@@ -1,0 +1,30 @@
+{
+  "notes": "Invented. docs/development/critical-path.md: one goal, read by the app's Next and by the agents' next_task. after: minutes on the longest chain that can only start once the task is done.",
+  "now": 1798020000000,
+  "goal": "launch",
+  "tasks": [
+    {"id": "launch", "title": "Invented launch", "estimate": 15, "priority": "1", "dependencies": ["note", "shop", "pane", "sign", "update", "review", "backup", "pay", "sums", "terms", "tests", "buttons", "pilot", "guide"]},
+    {"id": "note", "title": "Invented note", "estimate": 10, "priority": "9"},
+    {"id": "terms", "title": "Invented terms", "estimate": 45, "priority": "1"},
+    {"id": "shop", "title": "Invented shop", "estimate": 15, "priority": "5", "tags": ["on:windows"]},
+    {"id": "pane", "title": "Invented pane", "estimate": 15, "priority": "0.1"},
+    {"id": "sign", "title": "Invented sign", "estimate": 10, "priority": "2", "hardDeadline": 1797900000000},
+    {"id": "sums", "title": "Invented sums", "estimate": 45, "priority": "8", "tags": ["agent:claude"]},
+    {"id": "backup", "title": "Invented backup", "estimate": 120, "priority": "7", "tags": ["agent:claude"]},
+    {"id": "review", "title": "Invented review", "estimate": 240, "priority": "0.5", "tags": ["agent:claude"]},
+    {"id": "pay", "title": "Invented pay", "estimate": 180, "priority": "1", "tags": ["agent:claude"]},
+    {"id": "update", "title": "Invented update", "estimate": 180, "priority": "1", "tags": ["agent:claude"], "dependencies": ["pane"]},
+    {"id": "tests", "title": "Invented tests", "estimate": 60, "priority": "3", "dependencies": ["review", "update"]},
+    {"id": "buttons", "title": "Invented buttons", "estimate": 90, "priority": "1", "tags": ["agent:claude"], "dependencies": ["shop", "update"]},
+    {"id": "pilot", "title": "Invented pilot", "estimate": 60, "priority": "1", "dependencies": ["tests", "backup", "pay", "terms", "buttons"]},
+    {"id": "guide", "title": "Invented guide", "estimate": 30, "priority": "1"},
+    {"id": "guide-draft", "title": "Invented guide draft", "estimate": 60, "priority": "1", "parent": "guide", "tags": ["agent:claude"]},
+    {"id": "elsewhere", "title": "Invented elsewhere", "estimate": 600, "priority": "10", "tags": ["agent:claude"]},
+    {"id": "errand", "title": "Invented errand", "estimate": 30, "priority": "10"}
+  ],
+  "after": {"launch": 0, "note": 15, "terms": 75, "shop": 165, "pane": 345, "sign": 15, "sums": 15, "backup": 75, "review": 135, "pay": 75, "update": 165, "tests": 75, "buttons": 75, "pilot": 15, "guide": 15, "guide-draft": 45},
+  "owner": ["sign", "pane", "terms", "note"],
+  "owner_with_windows": ["sign", "pane", "shop", "terms", "note"],
+  "agent": ["review", "pay", "backup", "guide-draft", "sums", "elsewhere"],
+  "focus_order": [["review", 375], ["update", 345], ["pay", 255], ["backup", 195], ["buttons", 165], ["guide-draft", 105], ["sums", 60]]
+}

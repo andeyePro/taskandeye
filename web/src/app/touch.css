@@ -1,0 +1,17 @@
+/* What a finger can press is 44 px, whatever is drawn: where the picture or the words are
+   smaller, an empty ::after around them takes the press. Loaded last. */
+@media(max-width:759px),(pointer:coarse){
+ body[data-profile=beta] :where(.outline-row :is(.due-chip,.task-row-priority),button.info-tip,.message-list>[data-side]>header>button.message-author:has(.reply-avatar),.strategy-more,.awaiting-items [data-awaiting-action],.flag-trail .crumb-importance){position:relative}
+ body[data-profile=beta] :where(.outline-row :is(.due-chip,.task-row-priority),button.info-tip,.message-list>[data-side]>header>button.message-author:has(.reply-avatar),.strategy-more,.awaiting-items [data-awaiting-action],.flag-trail .crumb-importance)::after{content:"";position:absolute;inset:calc(-1*var(--g-12)) calc(-1*var(--g-4))}
+ body[data-profile=beta] :is(button.info-tip,.strategy-more,.message-list>[data-side]>header>button.message-author:has(.reply-avatar))::after{inset:calc(-1*var(--g-12))}
+ body[data-profile=beta] .outline-row .task-row-priority::after{inset:calc(-1*var(--g-16)) calc(-1*var(--g-8))}
+ body[data-profile=beta] .row-blocker{width:28px;height:var(--h-touch)}body[data-profile=beta] .row-blocker::after{content:"";position:absolute;inset:0 calc(-1*var(--g-8))}
+ body[data-profile=beta] :is(.blocker-panel,.blocker-others) button{min-height:var(--h-touch)}
+ body[data-profile=beta] .flag-trail .crumb-importance::after{inset:calc(-1*var(--g-16)) calc(-1*var(--g-4)) calc(-1*var(--g-16)) calc(-1*var(--g-8))}
+ body[data-profile=beta] .flag-trail li:last-child .crumb-importance::after{inset:calc(-1*var(--g-16))}
+ body[data-profile=beta] .flag-trail a{padding-block:var(--g-12)}
+ body[data-profile=beta] .task-navigation #breadcrumb-earlier{min-width:var(--h-touch);min-height:var(--h-touch);text-align:left}
+ body[data-profile=beta] :is(.message-source-details,.manual-time-zone)>summary,body[data-profile=beta] #search-everything,body[data-profile=beta] #move-in>header>button,body[data-profile=beta] .command-palette li,body[data-profile=beta] button.command-key,body[data-profile=beta] #property-overflow :is(.heading-folded,.property-menu,.property-details)>button,body[data-profile=beta] :is(.task-overflow,#property-overflow) .command-run{min-height:var(--h-touch)}
+ body[data-profile=beta] #move-in>header>button{min-width:var(--h-touch)}
+ body[data-profile=beta] :is(.message-source-details,.manual-time-zone)>summary{padding-block:var(--g-12)}
+}

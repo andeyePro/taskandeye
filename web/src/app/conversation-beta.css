@@ -1,0 +1,386 @@
+body[data-profile=beta] :is(.conversation-icon,.post-message,.task-edit-menu>summary,.needs-first button){display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;padding:0}
+body[data-profile=beta] :is(.conversation-icon,.task-edit-menu>summary,.needs-first button){border:0;background:transparent;color:var(--soft);border-radius:var(--r-8);cursor:pointer}
+body[data-profile=beta] :is(.conversation-icon,.task-edit-menu>summary,.needs-first button):hover{background:var(--field);color:var(--ink)}
+body[data-profile=beta] .conversation-icon[aria-pressed=true]{color:var(--accent-ink)}
+body[data-profile=beta] .post-message{border-radius:var(--r-full)}
+body[data-profile=beta] :is(.conversation-icon,.post-message,.task-edit-menu>summary,.needs-first button) svg{width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-20)}
+body[data-profile=beta] .message-action-icon{width:var(--i-16);height:var(--i-16)}body[data-profile=beta] .message-action-icon path{stroke-width:var(--stroke)}
+body[data-profile=beta] .active-timer-pill a{min-height:24px;line-height:24px}
+body[data-profile=beta] .needs-first button svg{width:var(--i-16);height:var(--i-16);--stroke:var(--stroke-16)}
+body[data-profile=beta] .task-edit-menu>summary{list-style:none}
+body[data-profile=beta] .task-edit-menu>summary::-webkit-details-marker{display:none}
+body[data-profile=beta] .needs-first{display:flex;flex-wrap:wrap;gap:var(--g-8)}
+body[data-profile=beta] .needs-first li{flex-wrap:nowrap;min-width:0;gap:var(--g-2);min-height:32px;padding:0 var(--g-2) 0 var(--g-8);border:0;border-radius:var(--r-full);max-width:100%}
+body[data-profile=beta] .needs-first li>svg{flex:none;width:var(--i-16);height:var(--i-16);margin-right:var(--g-2);fill:none;stroke:var(--soft);stroke-width:var(--stroke-16);stroke-linecap:round;stroke-linejoin:round}
+body[data-profile=beta] .needs-first a{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit;text-decoration:none}
+body[data-profile=beta] .needs-first li>:is(small,button){flex:none}
+body[data-profile=beta] .conversation-empty{display:none}
+body[data-profile=beta] .child-steps{list-style:none;margin:0 0 var(--g-12);padding:0;display:grid;gap:var(--g-2)}
+body[data-profile=beta] .child-steps a{display:flex;align-items:center;gap:var(--g-8);min-height:32px;color:var(--ink);text-decoration:none;font-size:var(--t-read)}
+body[data-profile=beta] .child-steps a:hover>span:last-child{text-decoration:underline}
+body[data-profile=beta] .child-steps .completion-circle{flex:none;color:var(--soft)}
+body[data-profile=beta] .child-steps li{display:flex;align-items:center;gap:var(--g-2)}body[data-profile=beta] .child-steps li>a{flex:1}body[data-profile=beta] .step-complete{flex:none;display:grid;place-items:center;width:32px;height:32px;min-height:0;margin-left:calc(-1*var(--g-8));padding:0;border:0;background:none;color:inherit;cursor:pointer}body[data-profile=beta] .step-complete:hover .completion-circle{color:var(--ink)}
+body[data-profile=beta] .active-timer-pill{flex:0 1 auto;min-width:0;align-self:center;display:inline-flex;align-items:center;gap:var(--g-8);height:32px;max-width:280px;margin:0 0 0 var(--g-4);padding:0 var(--g-12) 0 var(--g-4);border:0;border-radius:var(--r-full);background:var(--wash);color:var(--accent-ink);font-size:var(--t-body)}
+body[data-profile=beta] .active-timer-pill[data-on-screen]{display:none}
+body[data-profile=beta] .active-timer-pill a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);text-decoration:none}
+body[data-profile=beta] .active-timer-pill a:hover{text-decoration:underline}
+body[data-profile=beta] .active-timer-pill output{font-variant-numeric:tabular-nums}
+body[data-profile=beta] .active-timer-pill button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;min-height:24px;padding:0;border:0;border-radius:var(--r-full);background:transparent;color:inherit}
+body[data-profile=beta] .active-timer-pill button:hover:not(:disabled){background:var(--field)}
+body[data-profile=beta] .active-timer-pill svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] .active-timer-pill button svg{fill:currentColor;stroke:none}
+@media(min-width:760px){
+ body[data-profile=beta] .workspace-toolbar>#notice:not(:empty):not(:has(>.notice-quiet)){position:relative;flex:0 1 auto;min-width:0;max-width:min(640px,100%);max-height:32px;margin:0 auto;padding:0 var(--g-2) 0 var(--g-12);gap:var(--g-4);flex-wrap:nowrap;border:0;border-radius:var(--r-full);white-space:nowrap}
+ body[data-profile=beta] .workspace-toolbar>#notice>span{overflow:hidden;text-overflow:ellipsis}
+ body[data-profile=beta] .workspace-toolbar>#notice>:is(button,.next-prompt-actions>button){min-width:28px;min-height:28px;font-size:var(--t-read)}
+ body[data-profile=beta] .workspace-toolbar>#notice .next-prompt-actions{display:flex;gap:var(--g-4);flex:none}
+ body[data-profile=beta] .workspace-toolbar>#notice .next-prompt-actions:has(>button+button){margin-right:var(--g-8)}body[data-profile=beta] .workspace-toolbar>#notice div.next-prompt-actions>:is(button+button,button:has(+button)){min-height:26px;padding-block:0}
+ /* The raw text of a problem opens under the notice, as a menu would, rather than making the toolbar taller. */
+ body[data-profile=beta] .workspace-toolbar>#notice .notice-problem details[open]>:not(summary){position:absolute;z-index:6;top:calc(100% + 4px);left:0;max-width:min(560px,90vw);padding:var(--g-8) var(--g-12);border-radius:var(--r-12);background:var(--raised);box-shadow:var(--lift);white-space:normal}
+}
+@media(max-width:759px){body[data-profile=beta] .workspace-shell>#notice:not(:empty):not(:has(>.notice-quiet)){position:static;width:fit-content;max-width:calc(100% - 32px);margin:var(--g-8) auto var(--g-8) var(--g-16);border:0}
+ /* Over the trail or the search box while the pane is at its top (dom.ts), so nothing under it moves. */
+ body[data-profile=beta] .workspace-shell>#notice[data-over]:not(:empty):not(:has(>.notice-quiet)){position:absolute;left:0;z-index:5;margin-block:var(--g-4);padding-block:var(--g-2);line-height:1.25}}
+body[data-profile=beta] #notice[data-leaving]{pointer-events:none}
+body[data-profile=beta] #notice:has(>.notice-quiet){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;box-shadow:none}
+body[data-profile=beta] #notice:has(>:is(.notice-pill,.notice-problem)){padding:var(--g-4) var(--g-4) var(--g-4) var(--g-16);gap:var(--g-4);border-radius:var(--r-full);background:var(--raised);color:var(--ink);box-shadow:var(--lift)}
+body[data-profile=beta] #notice:has(>.notice-problem){border-radius:var(--r-12)}
+body[data-profile=beta] #notice:has(>.notice-problem)::before{content:"";flex:none;width:8px;height:8px;margin-right:var(--g-4);border-radius:var(--r-full);background:var(--danger)}
+body[data-profile=beta] #notice>:is(.notice-pill,.notice-problem){flex:0 1 auto}
+body[data-profile=beta] #notice>:is(.notice-pill,.notice-problem)~button{min-width:32px;min-height:32px;border:0;border-radius:var(--r-full);font-size:var(--t-read);color:var(--soft);background:transparent}
+body[data-profile=beta] #notice>:is(.notice-pill,.notice-problem)~button:hover{background:var(--field);color:var(--ink)}
+body[data-profile=beta] #notice>.notice-pill~button:not(:focus-visible){opacity:0}
+body[data-profile=beta] #notice:hover>.notice-pill~button{opacity:1}
+body[data-profile=beta] #notice .notice-problem details{display:inline;margin-left:var(--g-8);font-size:inherit}
+body[data-profile=beta] #notice .notice-problem details[open]{display:block;margin:var(--g-4) 0 0}
+body[data-profile=beta] #notice .notice-problem summary{display:inline;margin:0;list-style:none;color:var(--soft)}
+body[data-profile=beta] #notice .notice-problem summary::-webkit-details-marker{display:none}
+body[data-profile=beta] .focus>#message-form textarea{resize:none;border-radius:var(--r-12);padding:var(--g-8) var(--g-12)}
+@supports(field-sizing:content){body[data-profile=beta] .focus>#message-form textarea{field-sizing:content;min-height:44px}}
+/* Replies: what a reply answers is one line, its author's avatar and the words quoted or else the first line; a click goes to the original, and a hover opens it in place, below the quote. */
+body[data-profile=beta] :is(.conversation-message>.reply-context,.draft-reply .reply-context){display:flex;align-items:center;gap:var(--g-8);min-width:0;margin:var(--g-4) 0;padding:var(--g-2) 0 var(--g-2) var(--g-8);border:0;border-left:var(--w-bold) solid var(--line);border-radius:0;background:none;color:var(--soft);font-size:var(--t-body);line-height:1.35;white-space:nowrap;overflow:hidden}
+body[data-profile=beta] .conversation-message>button.reply-context{cursor:pointer}
+body[data-profile=beta] .conversation-message>button.reply-context:is(:hover,:focus-visible) .native-quote-text{text-decoration:underline}
+body[data-profile=beta] .quote-author{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-profile=beta] .message-list[data-names] .quote-author{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+body[data-profile=beta] .message-list[data-names] .quote-author::after{content:":"}
+body[data-profile=beta] .quote-anchor{anchor-name:--quote-origin}
+body[data-profile=beta] .native-quote-popover{height:fit-content;max-height:min(340px,calc(100dvh - 32px))}
+@supports(top:anchor(bottom)){body[data-profile=beta] .native-quote-popover{position-anchor:--quote-origin;inset:auto;top:anchor(bottom);left:anchor(left);margin:0;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline}}
+body[data-profile=beta] .reply-avatar{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:var(--r-full);background:var(--field);color:var(--ink)}
+/* An agent's glyph and name share one line: an inline-grid would sit its glyph on the name's baseline. */
+body[data-profile=beta] .message-author:has(>.reply-avatar){display:inline-flex;align-items:center;gap:var(--g-4)}
+body[data-profile=beta] .reply-avatar svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] :is(.reply-avatar,.avatar,.hosted-face-avatar) svg[data-glyph=solid][data-glyph]{fill:currentColor}
+body[data-profile=beta] .message-list{gap:var(--g-4);padding:0 var(--g-8) var(--g-24);margin-inline:calc(-1*var(--g-8));container-type:inline-size}
+@media(hover:hover){body[data-profile=beta] .message-list{overflow-x:clip;padding-bottom:var(--g-32)}}
+body[data-profile=beta] .message-list>[data-side]{--inflow:1;--under:0px;position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:end;justify-self:start;width:fit-content;max-width:min(80%,560px);gap:var(--g-4);padding:var(--g-8) var(--g-12);border:var(--w-line) solid transparent;border-radius:var(--r-12);background:var(--field);color:var(--ink);transition:margin .15s ease}
+body[data-profile=beta] .message-list>[data-side]>:is(header,.message-actions){transition:opacity 0s calc(var(--inflow)*.15s)}
+@media(prefers-reduced-motion:reduce){body[data-profile=beta] .message-list>[data-side],body[data-profile=beta] .message-list>[data-side]>:is(header,.message-actions){transition:none}}
+body[data-profile=beta] .message-list>[data-side][data-redrawn],body[data-profile=beta] .message-list>[data-side][data-redrawn]>:is(header,.message-actions){transition:none}
+body[data-profile=beta] .message-list>[data-side=own]{justify-self:end;background:var(--wash);color:var(--ink)}
+body[data-profile=beta] .message-list>[data-side]>:not(header,.message-actions,.message-text,.message-meta,.message-details){grid-column:1/-1}
+body[data-profile=beta] .message-list>[data-side]>.message-text{grid-column:1}
+body[data-profile=beta] .message-list>[data-sending]>div{grid-column:1;white-space:pre-wrap;overflow-wrap:anywhere}
+body[data-profile=beta] .message-list>[data-side]>.message-text+.message-meta{align-self:start;margin-top:calc(-1lh - var(--g-4) - var(--w-line))}
+body[data-profile=beta] .message-list>[data-side]>.message-text:has(+.message-meta)::after{content:"";display:inline-block;width:3rem;height:1px}
+body[data-profile=beta] .message-list>[data-side]>.message-text:has(+.message-meta>:nth-child(2))::after{width:4.25rem}
+body[data-profile=beta] .message-list>[data-side]>.message-text:has(+.message-meta>time[data-dated])::after{width:5.5rem}
+body[data-profile=beta] .message-list>[data-side]>.message-text:has(+.message-meta>time[data-dated]+*)::after{width:6.75rem}
+body[data-profile=beta] .message-list>[data-side]>.message-meta{grid-column:1;justify-self:end;display:inline-flex;align-items:center;gap:var(--g-4);color:var(--soft);font-size:var(--t-small);line-height:1.35;white-space:nowrap}
+body[data-profile=beta] .message-list>[data-side=own][data-colour]>.message-meta{color:inherit}
+body[data-profile=beta] .message-mark{display:inline-grid;place-items:center;min-width:12px;line-height:1}
+body[data-profile=beta] .message-mark[data-mark=failed]{width:14px;height:14px;min-width:0;border-radius:var(--r-full);background:var(--danger-fill);color:var(--on-accent);font-size:var(--t-small);font-weight:700}
+@keyframes message-flash{to{outline-color:transparent}}
+body[data-profile=beta] .message-list>[data-flash]{outline:var(--w-focus) solid var(--accent-ink);animation:message-flash 1.6s ease-in}
+@media(prefers-reduced-motion:reduce){body[data-profile=beta] .message-list>[data-flash]{animation:none}}
+body[data-profile=beta] .message-list>[data-side=system]{justify-self:center;max-width:min(90%,560px);margin-block:var(--g-8);padding:var(--g-2) var(--g-8);background:none;color:var(--soft);font-size:var(--t-small);text-align:center}
+body[data-profile=beta] .message-list>[data-withdrawn]{border:var(--w-line) dashed var(--line);background:none;color:var(--soft)}
+body[data-profile=beta] .message-list>[data-run-start]{margin-top:var(--g-24)}
+body[data-profile=beta] .message-list>[data-side=own][data-run-start]:not(:has(>header>.message-to:not([data-quiet]))){margin-top:var(--g-8)}
+body[data-profile=beta] .message-list>.message-day{justify-self:center;margin:var(--g-16) 0 0;color:var(--soft);font-size:var(--t-small);font-weight:600}
+body[data-profile=beta] .message-list>.message-moved{justify-self:center;margin:var(--g-12) 0 0;color:var(--soft);font-size:var(--t-small);text-align:center}
+body[data-profile=beta] .message-list>.message-moved a{color:inherit;text-decoration:underline}
+body[data-profile=beta] .conversation-message>.reply-elsewhere{text-decoration:none;white-space:normal}
+body[data-profile=beta] .conversation-message>a.reply-elsewhere:is(:hover,:focus-visible){text-decoration:underline}
+body[data-profile=beta] .message-move-popover{width:min(360px,calc(100vw - 32px));box-sizing:border-box;padding:var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:var(--raised);color:var(--ink)}
+body[data-profile=beta] .message-move-what{margin:0 0 var(--g-8);font-weight:600}
+body[data-profile=beta] .message-move-popover .picker-search svg{width:var(--i-16);height:var(--i-16);flex:none;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] .message-list>[data-side]>.message-text,body[data-profile=beta] .message-list>[data-side]>.reply-context .native-quote-text{unicode-bidi:plaintext;text-align:start}
+body[data-profile=beta] .message-list>[data-side=system]>.message-text{text-align:center}
+body[data-profile=beta] .message-list>[data-side]>.reply-context{border-left-color:currentColor;color:inherit}
+body[data-profile=beta] .message-list>[data-side=own]>.reply-context{padding-right:var(--g-8);}
+body[data-profile=beta] .message-list>[data-side=own] .message-text a{color:inherit;text-decoration:underline}
+body[data-profile=beta] .message-list>[data-side=own]>[data-search-context]{padding:0 var(--g-8);border-radius:var(--r-8);background:var(--page);color:var(--ink)}
+body[data-profile=beta] .message-list>[data-side]>header{position:absolute;bottom:100%;left:0;z-index:1;display:flex;flex-wrap:nowrap;align-items:center;gap:var(--g-8);width:max-content;height:24px;margin-bottom:var(--g-2);white-space:nowrap;font-size:var(--t-small)}
+body[data-profile=beta] .message-list>[data-side=own]>header{left:auto;right:0}
+body[data-profile=beta] .message-list>[data-side]>header :is(button.message-author,.message-to-button){min-width:24px;min-height:24px}
+/* Closed: hidden at once and out of the way of the pointer; Tab still reaches the controls, which opens the message. */
+body[data-profile=beta] .message-list>[data-side]:not(:where([data-open]:focus-within,:has(:focus-visible)))>.message-actions,body[data-profile=beta] .message-list>[data-side]:not([data-run-start]):not(:where([data-open]:focus-within,:has(:focus-visible)))>header{opacity:0;pointer-events:none;transition:none}
+body[data-profile=beta] .message-list>[data-side]:not(:where([data-open]:focus-within,:has(:focus-visible)))>header>.message-to[data-quiet]{display:none}
+body[data-profile=beta] .message-list>[data-side=own]>header>.message-author:not(:focus-visible),body[data-profile=beta] .message-list:not([data-names])>[data-side]>header .author-name{position:absolute;width:1px;height:1px;min-width:0;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-profile=beta] .message-list>[data-side]>.message-actions{position:absolute;top:calc(100% + 2px + var(--under));left:0;z-index:2;gap:var(--g-2);width:max-content;max-width:calc(100vw - 48px);padding:var(--g-2);border-radius:var(--r-12);background:var(--raised);color:var(--ink);box-shadow:var(--lift)}
+body[data-profile=beta] .message-list>[data-side=own]>.message-actions{left:auto;right:0}
+body[data-profile=beta] .message-list>[data-side=system]>.message-actions{left:50%;transform:translateX(-50%)}
+body[data-profile=beta] .message-list>[data-side]>.message-actions>.message-action-spacer{display:none}
+body[data-profile=beta] .message-list>[data-side]>.message-actions>button{min-width:24px;border:0;border-radius:var(--r-full);background:transparent}
+/* Room while open: 28 px above for the header, 52 px below for the actions (44 px buttons on a phone). */
+body[data-profile=beta] .message-list>[data-side]:not([data-run-start]):is([data-open]:focus-within,:has(:focus-visible)){margin-top:calc(var(--inflow)*(var(--g-24) + var(--g-4)))}
+body[data-profile=beta] .message-list>[data-side=own][data-run-start]:not(:has(>header>.message-to:not([data-quiet]))):is([data-open]:focus-within,:has(:focus-visible)){margin-top:var(--g-24)}
+body[data-profile=beta] .message-list>[data-side]:is([data-open]:focus-within,:has(:focus-visible)){margin-bottom:calc(var(--inflow)*(var(--g-48) + var(--g-4)) + var(--under))}
+/* A phone's buttons keep their size once a message is open: where they do not fit one row they take two, with room for both. Closed, they
+   stay in one, since a second would reach past the end of the thread. */
+@media(max-width:759px){
+ body[data-profile=beta] .message-list>[data-side]:is([data-open]:focus-within,:has(:focus-visible))>.message-actions{flex-wrap:wrap}
+ body[data-profile=beta] .message-list>[data-side][data-side=own]:is([data-open]:focus-within,:has(:focus-visible))>.message-actions{justify-content:flex-end}
+ body[data-profile=beta] .message-list>[data-side]:is([data-open]:focus-within,:has(:focus-visible))>.message-actions>:where([data-act]):not(_){min-width:44px}
+ body[data-profile=beta] .message-list>[data-side]:has(>.message-actions>:nth-child(9)):is([data-open]:focus-within,:has(:focus-visible)){margin-bottom:calc(var(--inflow)*(2*var(--h-touch) + var(--g-12)) + var(--under))}
+}
+@container (min-width:860px){
+ body[data-profile=beta] .message-list>[data-side=own][data-run-start]:not(:has(>header>.message-to:not([data-quiet]))){margin-top:var(--g-24)}
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other]){--inflow:0;max-width:min(67%,calc(100% - 296px))}
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])>.message-actions{top:50%;padding:0 var(--g-8);background:none;box-shadow:none}
+ /* Where the header is above the bubble, the buttons are level with it, and reach over no other message. */
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])[data-run-start]>.message-actions{top:calc(50% - var(--g-16))}
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other]):not([data-run-start])>header{bottom:50%;margin:0;padding:0 var(--g-8)}
+ body[data-profile=beta] .message-list>[data-side=own]>.message-actions,body[data-profile=beta] .message-list>[data-side=own]:not([data-run-start])>header{right:100%}
+ body[data-profile=beta] .message-list>[data-side=other]>.message-actions,body[data-profile=beta] .message-list>[data-side=other]:not([data-run-start])>header{left:100%}
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])>.message-actions>button{min-width:32px;min-height:32px}
+ @media(hover:hover){
+  body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other]):is(:hover,[data-hovered])>.message-actions,body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other]):not([data-run-start]):is(:hover,[data-hovered])>header{opacity:1;pointer-events:auto}
+  body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other]):is(:hover,[data-hovered])>header>.message-to[data-quiet]{display:inline-flex}
+ }
+}
+/* The whole row beside the bubble, its full height and out to the list's edges on both sides, counts as the message for hover, so the
+  tick shows wherever the pointer is level with it and stays while it crosses to it. A list's width, not a fixed room, so a full-width
+  pane is covered too; the list clips the rest (below), so nothing reaches over the outline. */
+@media(hover:hover){@container (min-width:440px){
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])::before,body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])::after{content:"";position:absolute;top:-2px;bottom:-2px;width:100cqw}
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])::before{left:calc(-100cqw - 1px)}
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])::after{right:calc(-100cqw - 1px)}
+}}
+/* Too narrow for every button beside the bubble: beside it stand Done and …, and the rest wait under it, once it is open. */
+@media(hover:hover){@container (min-width:440px) and (max-width:859.98px){
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other]){max-width:min(80%,calc(100% - 92px),560px)}
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other]):not(:where([data-open]:focus-within,:has(:focus-visible)))>.message-actions{top:calc(50% - var(--g-16));left:100%;padding:0 var(--g-8);background:none;box-shadow:none}
+ body[data-profile=beta] .message-list>[data-side=own]:not(:where([data-open]:focus-within,:has(:focus-visible)))>.message-actions{left:auto;right:100%}
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other]):not(:where([data-open]:focus-within,:has(:focus-visible)))>.message-actions>:where([data-act]):not(_){min-width:32px;min-height:32px}
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other]):not(:where([data-open]:focus-within,:has(:focus-visible))):is(:hover,[data-hovered])>.message-actions>:where([data-act],.message-action-spacer):not([data-thread-done],[data-message-details]){display:none}
+ body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other]):not(:where([data-open]:focus-within,:has(:focus-visible))):is(:hover,[data-hovered])>.message-actions{opacity:1;pointer-events:auto}
+}}
+body[data-profile=beta] .focus>#message-form .draft-reply{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-4);margin:0 0 var(--g-8);padding:var(--g-2) 0;background:none;overflow:visible}
+body[data-profile=beta] .draft-reply>.reply-context{flex:1}
+body[data-profile=beta] .draft-reply>p[role=status]{flex-basis:100%;order:3;margin:0;font-size:var(--t-small)}
+body[data-profile=beta] .reply-recipient{display:inline-flex;align-items:center;gap:var(--g-8);margin:0 0 var(--g-8);padding:var(--g-2) var(--g-8) var(--g-2) var(--g-4);border:var(--w-line) solid var(--line);border-radius:var(--r-12);color:var(--soft);font-size:var(--t-body)}
+body[data-profile=beta] .reply-recipient>span:last-child{color:var(--ink)}
+body[data-profile=beta] .reply-recipient select{width:auto;max-width:100%;field-sizing:content;margin:0;padding:0 var(--g-2);border:0;background-color:transparent;color:var(--ink);font:inherit}
+body[data-profile=beta] .reply-recipient>.to-me{flex:none;min-height:24px;margin:0 0 0 var(--g-2);padding:0 var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:transparent;color:var(--soft);font:inherit;font-size:var(--t-small);cursor:pointer}
+body[data-profile=beta] .reply-recipient>.to-me[aria-pressed=true]{border-color:transparent;background:var(--accent);color:var(--on-accent)}
+body[data-profile=beta] .reply-recipient[data-note]{border-style:dashed}
+body[data-profile=beta] .reply-choice{display:flex;align-items:center;gap:var(--g-2)}
+body[data-profile=beta] .reply-deny{display:inline-flex;align-items:center;justify-content:center;gap:var(--g-4);min-width:var(--press);height:var(--press);min-height:0;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:transparent;color:var(--soft);font:inherit;font-size:var(--t-small);font-weight:600;cursor:pointer}
+body[data-profile=beta] .reply-deny>svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke-16);stroke-linecap:round;stroke-linejoin:round}
+body[data-profile=beta] .reply-deny:hover{background:var(--field);color:var(--ink)}
+body[data-profile=beta] .reply-deny[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+/* Other than the usual, the button is in the accent. */
+body[data-profile=beta] .reply-choice:is([data-choice=answer],[data-choice=none],[data-choice=hold])>#choice-open{color:var(--accent-ink)}
+@media(max-width:759px){body[data-profile=beta] .reply-deny{padding:0 var(--g-4)}body[data-profile=beta] .reply-deny>svg{display:none}body[data-profile=beta] .deny-mark .deny-again{min-height:var(--h-touch)}}
+body[data-profile=beta] .deny-mark .deny-again+.deny-again{margin-left:var(--g-16)}
+.choice-menu{position:fixed;inset:auto;width:min(360px,calc(100vw - 16px));margin:0;padding:var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:var(--raised);color:var(--ink);box-shadow:var(--lift);position-try-fallbacks:none}
+.choice-menu>button{display:flex;align-items:center;gap:var(--g-12);width:100%;min-height:var(--h-touch);margin:0;padding:var(--g-8);border:0;border-radius:var(--r-8);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.choice-menu>button:is(:hover,:focus-visible),.choice-menu>[aria-checked=true]{background:var(--field)}
+.choice-menu svg{flex:none;width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke-20);stroke-linecap:round;stroke-linejoin:round}
+.choice-menu>button>span{flex:1;display:grid;gap:var(--g-2)}
+.choice-menu strong{font-size:var(--t-body);font-weight:600}
+.choice-menu small{color:var(--soft);font-size:var(--t-small);line-height:1.35}
+.choice-menu>button:not([aria-checked=true])>svg:last-child{visibility:hidden}
+body[data-profile=beta] .deny-again-day{display:flex;flex-wrap:wrap;align-items:end;gap:var(--g-8);margin:0 0 var(--g-12)}
+body[data-profile=beta] .message-note{font-style:italic}
+body[data-profile=beta] .message-list>[data-side=own]:has(>header>.message-to[data-note]){background:transparent;color:var(--ink);outline:var(--w-line) dashed var(--line);outline-offset:-1px}
+body[data-profile=beta] .message-to{display:inline-flex;align-items:center;gap:var(--g-4);margin-left:var(--g-8);color:var(--soft);font-size:var(--t-small);font-weight:400;vertical-align:middle}
+body[data-profile=beta] .message-to-button{display:inline-flex;align-items:center;gap:var(--g-4);min-height:0;padding:0 var(--g-2);border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+body[data-profile=beta] .message-to .avatar-arrow{font-size:var(--t-small);line-height:1}
+body[data-profile=beta] .message-to-popover{padding:var(--g-8) var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-8);background:var(--raised);color:var(--soft);font-size:var(--t-body)}
+body[data-profile=beta] .message-to-popover select{width:auto;margin:0 0 0 var(--g-4);padding:0 var(--g-2);border:0;background-color:transparent;color:var(--ink);font:inherit;cursor:pointer}
+@media(max-width:759px){body[data-profile=beta] #notice>:is(.notice-pill,.notice-problem)~button{min-width:44px;min-height:44px}body[data-profile=beta] :is(.reply-recipient,.message-to-popover) select{font-size:var(--t-read)}body[data-profile=beta] :is(.conversation-icon,.post-message,.task-edit-menu>summary,.needs-first button){width:44px;height:44px;min-height:44px}body[data-profile=beta] :is(.needs-first li,.child-steps a){min-height:44px}body[data-profile=beta] .step-complete{width:44px;height:44px;margin-left:calc(-1*var(--g-12))}body[data-profile=beta] .active-timer-pill{height:44px;max-width:calc(100vw - 180px);border-radius:var(--r-full);margin:0;padding-right:var(--g-8)}body[data-profile=beta] .active-timer-pill button{width:44px;height:44px;min-height:44px}body[data-profile=beta] .active-timer-pill.foreign button{width:36px}body[data-profile=beta] .active-timer-pill a{align-self:stretch;line-height:44px}body[data-profile=beta] .workspace-shell:has(>.layout[data-phone-pane=outline]) .active-timer-pill[data-on-screen]{display:inline-flex}body[data-profile=beta] .workspace-primary-actions:has(>.active-timer-pill:not([data-on-screen]))>#time-available,body[data-profile=beta] .workspace-shell:has(>.layout[data-phone-pane=outline]) .workspace-primary-actions:has(>.active-timer-pill)>#time-available{display:none}}
+body[data-profile=beta] #message-form{--press:var(--h)}
+@media(max-width:759px),(pointer:coarse){body[data-profile=beta] #message-form{--press:var(--h-touch)}}
+body[data-profile=beta] .focus>#message-form{display:grid}
+body[data-profile=beta] .focus>#message-form>.reply-choice{grid-row:3;grid-column:2;margin:var(--g-8) 0 0}
+body[data-profile=beta] .focus>#message-form:not(:has(>.reply-recipient))>.reply-choice{grid-column:1/3;justify-self:start}
+/* Only pictures to send need the middle to be wider than what is left over. */
+body[data-profile=beta] .focus>#message-form:not(:has(>.draft-images)){--middle:0px}
+body[data-profile=beta] .focus>#message-form{grid-template-columns:minmax(0,auto) max-content minmax(var(--middle,var(--press)),1fr) var(--press) var(--press);gap:0 var(--g-4);align-items:center;padding-top:var(--g-8)}
+body[data-profile=beta] .focus>#message-form>*{grid-column:1/-1;min-width:0}
+body[data-profile=beta] .focus>#message-form>.draft-reply{grid-row:1;margin:0 0 var(--g-8)}
+body[data-profile=beta] .focus>#message-form>label{grid-row:2;grid-column:1/4;margin-right:var(--g-2)}
+@media(min-width:760px){body[data-profile=beta] .focus>#message-form>label{margin-right:var(--g-4)}}
+body[data-profile=beta] .focus>#message-form textarea{display:block;line-height:20px;padding:var(--g-12) var(--g-12)}
+body[data-profile=beta] .focus>#message-form>.message-form-actions{display:contents}
+body[data-profile=beta] .focus>#message-form>.message-form-actions>:is(.post-message,.conversation-icon){margin-top:var(--g-8)}
+body[data-profile=beta] .focus>#message-form>.message-form-actions>.post-message{grid-row:2;align-self:end;margin:0 0 calc((var(--h-touch) - var(--press))/2)}
+body[data-profile=beta] .focus>#message-form>.message-form-actions>[type=submit]{grid-column:4}
+body[data-profile=beta] .focus>#message-form>.message-form-actions>#post-next{grid-column:5}
+body[data-profile=beta] .focus>#message-form>.message-form-actions>#live-mode{grid-row:3;grid-column:5}
+body[data-profile=beta] .focus>#message-form:not(:has(#live-mode))>.message-form-actions>.command-pins{grid-column:3/6}
+body[data-profile=beta] .focus>#message-form>.reply-recipient{grid-row:3;grid-column:1;justify-self:start;max-width:min(150px,40vw,100%);height:var(--press);margin:var(--g-8) 0 0;padding:0 var(--g-8) 0 var(--g-4);border-radius:var(--r-full)}
+/* Editing a message: the same box, across the row the Send buttons leave, with Cancel and Save where they were. */
+body[data-profile=beta] .focus>#message-form[data-edit-id]{grid-template-columns:minmax(0,auto) max-content minmax(max-content,1fr)}
+body[data-profile=beta] .focus>#message-form[data-edit-id]>label{grid-column:1/-1;margin-right:0}
+body[data-profile=beta] .focus>#message-form>.message-edit-actions{grid-row:3;grid-column:3/-1;justify-self:end;display:flex;gap:var(--g-8);margin-top:var(--g-8)}
+body[data-profile=beta] .message-edit-actions>button{min-height:var(--press);padding:0 var(--g-12);border-radius:var(--r-full);font-size:var(--t-body)}
+body[data-profile=beta] .focus>#message-form>#edit-draft-status{grid-row:4;margin:0}body[data-profile=beta] #edit-draft-status:not(:empty){margin-top:var(--g-8)}
+body[data-profile=beta] .edit-head>p{margin:0;color:var(--soft);font-size:var(--t-small);white-space:normal}
+body[data-profile=beta] .edit-head>.edit-conflict{flex-basis:100%;max-height:30vh;overflow:auto;padding:var(--g-12);white-space:normal}body[data-profile=beta] .edit-conflict>p{margin:0 0 var(--g-8)}body[data-profile=beta] .edit-conflict>.message-text{white-space:pre-wrap}
+body[data-profile=beta] .focus>#message-form>.reply-recipient>.to-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-profile=beta] .focus>#message-form>.reply-recipient>:is(select,span:last-child){min-width:0;min-height:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-profile=beta] .focus>#message-form>.reply-recipient>select{height:calc(var(--press) - 2px)}
+body[data-profile=beta] .focus>#message-form>.reply-recipient:has(>.to-me){max-width:min(60vw,100%)}
+/* There is room beside it on a computer for what is said of an agent that is away. */
+@media(min-width:760px){body[data-profile=beta] .focus>#message-form>.reply-recipient:has(>.to-me){max-width:min(400px,100%)}}
+body[data-profile=beta] .to-me>svg{display:none;width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke-20);stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:759px){body[data-profile=beta] .focus>#message-form>.reply-recipient{gap:var(--g-2)}body[data-profile=beta] .focus>#message-form>.reply-recipient>select{appearance:none;padding:0;background-image:none}body[data-profile=beta] .focus>#message-form>.reply-recipient>.to-me{display:grid;place-items:center;width:var(--press);padding:0;margin-left:0}body[data-profile=beta] .to-me>svg{display:block}body[data-profile=beta] .to-me>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:389px){body[data-profile=beta] .focus>#message-form>.reply-recipient>.to-me{display:none}}
+body[data-profile=beta] .focus>#message-form>.reply-recipient>.to-me{min-height:var(--press);margin-right:calc(-1*var(--g-8));border:0}
+body[data-profile=beta] .focus>#message-form>.draft-images{grid-row:3;grid-column:3;display:flex;flex-wrap:nowrap;gap:var(--g-8);height:var(--press);margin:var(--g-8) var(--g-8) 0 0;overflow:auto hidden;overscroll-behavior-x:contain}
+body[data-profile=beta] .focus>#message-form .draft-image{flex:none}
+body[data-profile=beta] .focus>#message-form .draft-images img{height:calc(var(--press) - 2px);width:auto;max-width:84px;max-height:calc(var(--press) - 2px);object-fit:cover}
+body[data-profile=beta] .focus>#message-form>:is(#attach-status,#draft-status){grid-row:4;margin:var(--g-8) 0 0}
+/* At rest on a phone the message box is one row, Done to its left; who the message is for and what goes with it show while it is
+   written, or holds something. Done gives its room to the words while the box is typed in. */
+@media(max-width:759px){
+ body[data-profile=beta] .focus>#message-form>#done{grid-row:2;grid-column:1;justify-self:start;align-self:end;width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;color:var(--accent-ink)}
+ body[data-profile=beta] .focus>#message-form:has(>#done)>label{margin-left:calc(var(--h-touch) + var(--g-4))}
+ body[data-profile=beta] .focus>#message-form:has(#message-draft:focus)>label{margin-left:0}
+ body[data-profile=beta] .focus>#message-form:has(#message-draft:focus)>#done{display:none}
+ body[data-profile=beta] .focus>#message-form:not([data-open]):has(#message-draft:placeholder-shown):not(:has(>:is(.draft-images,.draft-reply)))>:is(.reply-recipient,.reply-choice){display:none}
+ body[data-profile=beta] .focus>#message-form:not([data-open]):has(#message-draft:placeholder-shown):not(:has(>:is(.draft-images,.draft-reply)))>.message-form-actions>:where(#live-mode,.command-pins):not(.post-message){display:none}
+ body[data-profile=beta] .focus>#message-form>#done>.completion-circle{width:40px;height:40px;border:var(--w-bold) solid currentColor;color:var(--accent-ink)}
+ body[data-profile=beta] .focus>#message-form>#done>.completion-circle.blocked{color:var(--warn)}
+ body[data-profile=beta] .focus>#message-form>#done>.completion-circle.completed{border-color:var(--accent);color:var(--on-accent)}
+ body[data-profile=beta] #done svg{width:var(--i-24);height:var(--i-24);fill:none;stroke:currentColor;stroke-width:var(--w-bold);stroke-linecap:round;stroke-linejoin:round}
+}
+@media(max-width:759px){body[data-profile=beta] .focus>#message-form .command-pins[data-place=message]>.command-more{width:44px;height:44px}}
+/* Where a box cannot grow with what is typed, one line that scrolls, rather than three rows of the thread's room. */
+/* The handle that resizes the message box (box-resize.ts): no height of its own, at the box's top edge, a 36 by 4 bar on the edge
+   in a 44 px target reaching 30 px above it and 14 px into the box's padding. A reply being written keeps its row above it.
+   A chosen height replaces the box's growth with what is typed; longer text scrolls inside. */
+body[data-profile=beta] .focus>#message-form>.message-resize{position:relative;z-index:0;height:0;margin:0;outline:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body[data-profile=beta] .message-resize::before{content:"";position:absolute;top:-30px;left:50%;width:88px;height:44px;margin-left:calc(-1*var(--h-touch));border-radius:var(--r-8);cursor:ns-resize;touch-action:none}
+body[data-profile=beta] .message-resize::after{content:"";position:absolute;top:-2px;left:50%;width:36px;height:4px;margin-left:calc(-1*var(--g-16));border-radius:var(--r-4);background:var(--edge);pointer-events:none;opacity:0}
+/* The handle shows where the box is used: pointed at, focused, or typed in. */
+body[data-profile=beta] :is(.message-resize:is(:hover,:focus-visible),#message-form:focus-within>.message-resize)::after{opacity:1}
+body[data-profile=beta] .message-resize:focus-visible::before{outline:var(--w-focus) solid var(--accent-ink);outline-offset:calc(-1*var(--w-focus))}
+body[data-profile=beta] .focus>#message-form>.draft-reply{position:relative;z-index:1}
+html[data-box-height] body[data-profile=beta] .focus>#message-form textarea{box-sizing:border-box;height:var(--box-height);min-height:44px;max-height:none;field-sizing:fixed;overflow-y:auto}
+body[data-profile=beta] .focus>#message-form>.message-resize{grid-row:2;grid-column:1/4;align-self:start}
+/* On a computer the handle is a row of the form's grid: the box takes back the row gap after it, so nothing moves. Its target
+   reaches only 10 px above the edge, clear of the To line there. */
+@media(min-width:760px){body[data-profile=beta] .message-resize::before{top:-10px;height:24px}}
+body[data-profile=beta] .message-list>[data-side=own][data-colour]{background:var(--pc);color:var(--pc-on,var(--on-accent))}
+body[data-profile=beta] .reply-avatar[data-colour]{background:var(--pc);color:var(--pc-on,var(--on-accent));font-size:var(--t-small);font-weight:600}
+/* A photo fills its circle. */
+body[data-profile=beta] :is(.reply-avatar,.avatar,.hosted-face-avatar)>img{display:block;width:100%;height:100%;border-radius:var(--r-full);object-fit:cover}
+body[data-profile=beta] .author-name[data-colour]{color:var(--pc-text);font-weight:600}
+@keyframes working-ring{to{transform:rotate(1turn)}}
+body[data-profile=beta] .working-avatar{position:relative;display:inline-grid;place-items:center;flex:none;width:28px;height:28px;min-width:0;min-height:0;padding:0;border:0;border-radius:var(--r-full);background:none;color:inherit}
+/* The card hangs from the ring pressed: with several agents at work, every ring held the name and the last one had the card. */
+body[data-profile=beta] button.working-avatar{cursor:pointer}body[data-profile=beta] button.working-avatar:has(+:popover-open){anchor-name:--working}
+body[data-profile=beta] .working-avatar::after{content:"";position:absolute;inset:0;border:var(--w-bold) solid transparent;border-top-color:var(--pc,var(--soft));border-right-color:var(--pc,var(--soft));border-radius:var(--r-full);opacity:.7;animation:working-ring 1.6s linear 19}
+body[data-profile=beta] .working-avatar[data-still]::after{animation:none}
+@media(prefers-reduced-motion:reduce){body[data-profile=beta] .working-avatar::after{border-color:var(--pc,var(--soft));opacity:.5;animation:none}}
+body[data-profile=beta] .task-row .working-avatar{width:20px;height:20px}
+body[data-profile=beta] .task-row .working-avatar .reply-avatar{width:14px;height:14px}
+body[data-profile=beta] .task-row .working-avatar .reply-avatar svg{width:var(--i-16);height:var(--i-16);--stroke:var(--stroke-16)}
+body[data-profile=beta] .working-popover{height:fit-content;max-width:min(320px,calc(100vw - 32px));padding:var(--g-8) var(--g-12);border:0;border-radius:var(--r-12);background:var(--raised);color:var(--ink);box-shadow:var(--lift);font-size:var(--t-body)}
+body[data-profile=beta] .working-popover p{margin:0 0 var(--g-8)}
+body[data-profile=beta] .working-popover p+p{color:var(--soft)}
+body[data-profile=beta] .working-popover button{margin-top:var(--g-4)}
+@supports(top:anchor(bottom)){body[data-profile=beta] .working-popover{position-anchor:--working;inset:auto;top:anchor(bottom);left:anchor(left);margin:var(--g-8) 0 0;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline}}
+@media(max-width:759px){body[data-profile=beta] .agent-working-row>button.working-avatar{width:44px;height:44px}body[data-profile=beta] .agent-working-row>button.working-avatar::after{inset:8px}}
+/* In place of a message's ○ or ✓: small, with a touch target reaching past it. */
+body[data-profile=beta] .message-meta>.working-avatar{width:18px;height:18px}
+body[data-profile=beta] .message-meta>.working-avatar .reply-avatar{width:14px;height:14px}
+body[data-profile=beta] .message-meta>.working-avatar .reply-avatar svg{width:var(--i-16);height:var(--i-16);--stroke:var(--stroke-16)}
+/* Its touch area reaches to the bubble's edges and stops short of the time, never over a neighbour. */
+body[data-profile=beta] .message-meta>.working-avatar::before{content:"";position:absolute;inset:-8px -12px -8px -3px}
+body[data-profile=beta] .working-avatar:not([data-colour]){--pc:var(--soft)}
+body[data-profile=beta] .working-avatar .reply-avatar{box-shadow:0 0 0 1px var(--on-accent)}
+body[data-profile=beta] .message-list>[data-side=own]>.message-meta>.working-avatar::after{border-top-color:currentColor;border-right-color:currentColor}
+body[data-profile=beta] .status-asks{letter-spacing:1px;font-size:var(--t-small);line-height:1}
+body[data-profile=beta] .working-avatar[data-eta]{width:auto;min-width:18px;padding:0 var(--g-4);border-radius:var(--r-full);box-shadow:inset 0 0 0 1px var(--pc,var(--soft))}
+body[data-profile=beta] .working-avatar[data-eta]::after{display:none}
+body[data-profile=beta] .message-list>[data-side=own]>.message-meta>.working-avatar[data-eta]{box-shadow:inset 0 0 0 1px currentColor}
+body[data-profile=beta] .status-eta{font-size:var(--t-small);line-height:16px;white-space:nowrap}
+/* The agent's note on a message it answered elsewhere. */
+body[data-profile=beta] .answered-in{margin:var(--g-2) 0 0;font-size:var(--t-small);line-height:16px;overflow-wrap:anywhere}
+/* The arrow to a message's replies: it hangs from the bubble's lower corner on the side the answer usually comes from, over the bubble's
+   padding and never its words, with 12 px (--under) more below such a message and none below the rest. The last message holds it inside,
+   clear of the message box. */
+body[data-profile=beta] .message-list>[data-side][data-answered]{--under:calc(1.25rem - var(--g-8));margin-bottom:var(--under)}
+body[data-profile=beta] .message-list>[data-side][data-answered]:has(>.replied>.replied-where){min-width:min(200px,100%)}
+body[data-profile=beta] .message-list>[data-side]>.replied{position:absolute;grid-column:auto;z-index:1;top:calc(100% - 6px);right:-6px;display:inline-flex;align-items:center;max-width:calc(100% + 6px);height:1.25rem;min-height:0;margin:0;padding:0;border:0;border-radius:var(--r-full);background:var(--pc);color:var(--pc-on);box-shadow:0 0 0 2px var(--page);font-size:var(--t-small);font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none}
+body[data-profile=beta] .message-list>[data-side=own]>.replied{right:auto;left:-6px}
+body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])[data-answered]:last-child{--arrow:1.25rem;--under:0px;padding-bottom:var(--arrow)}
+body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other]):last-child>.replied{top:calc(100% + 2px - 1.25rem)}
+:where(.replied,.replied-count){--pc-on:var(--on-accent)}
+.replied[data-colour=own],.replied-count[data-colour=own]{--pc:var(--accent);--pc-on:var(--on-accent)}
+body[data-profile=beta] .replied>.message-action-icon{width:var(--i-16);height:var(--i-16);margin:0 var(--g-8)}
+.replied>.message-action-icon>path{stroke-width:var(--stroke-16)}
+.replied-where{min-width:0;padding-right:var(--g-8);overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.replied-count{box-sizing:border-box;display:grid;place-items:center;flex:none;min-width:1.25rem;height:100%;padding:0 var(--g-4) 0 var(--g-2);border-radius:0 var(--r-full) var(--r-full) 0;background:var(--pc);color:var(--pc-on)}
+/* What an agent did is a line with little room round it: the arrow stands beside it. */
+body[data-profile=beta] .message-list>[data-side=system][data-answered]{--under:0px;max-width:min(calc(100% - 96px),560px);margin-block:var(--g-8);padding-bottom:var(--g-2)}
+body[data-profile=beta] .message-list>[data-side=system]>.replied{top:calc(50% - .625rem);right:auto;left:100%;max-width:none}
+.message-list>[data-side=system]>.replied>.replied-where{display:none}
+/* 44 px to touch, most of it in the room beside the bubble, so it is over no message's words. */
+@media(max-width:759px),(pointer:coarse){
+ .replied::before{content:"";position:absolute;top:calc(1.25rem - 42px);bottom:-2px;right:-26px;width:44px}
+ [data-side=own]>.replied::before{right:auto;left:-26px}
+ .message-list>[data-side=system]>.replied::before{top:calc(.625rem - 22px);bottom:calc(.625rem - 22px);right:auto;left:0}
+}
+body[data-profile=beta] .message-list>.thread-line{justify-self:stretch;min-width:0;margin-block:var(--g-4)}
+body[data-profile=beta] .thread-line-toggle{box-sizing:border-box;display:flex;align-items:center;gap:var(--g-8);width:100%;min-width:0;height:32px;min-height:0;padding:var(--g-2) var(--g-12) var(--g-2) var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-full);background:none;color:var(--soft);font:inherit;font-size:var(--t-body);text-align:start;cursor:pointer}
+body[data-profile=beta] .thread-line-toggle:hover{background:var(--field)}
+body[data-profile=beta] .thread-line-toggle[aria-expanded=true]{border-style:dashed}
+body[data-profile=beta] .thread-line-toggle>.message-action-icon{flex:none;width:16px;height:16px;color:var(--edge)}
+body[data-profile=beta] .thread-line-faces{display:inline-flex;flex:none}
+body[data-profile=beta] .thread-line-faces>.reply-avatar{width:18px;height:18px;font-size:var(--t-small);box-shadow:0 0 0 2px var(--page)}
+body[data-profile=beta] .thread-line-faces>.reply-avatar+.reply-avatar{margin-left:calc(-1*var(--g-4))}
+body[data-profile=beta] .thread-line-faces>.reply-avatar svg{width:var(--i-16);height:var(--i-16);--stroke:var(--stroke-16)}
+body[data-profile=beta] .thread-line-text{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);unicode-bidi:plaintext}
+body[data-profile=beta] .thread-line-count{flex:none;white-space:nowrap}
+body[data-profile=beta] .thread-line[data-holds-link]>.thread-line-toggle{border-color:var(--accent-ink)}
+/* An opened line whose first message is not on this page offers that message's Reopen beside it. */
+body[data-profile=beta] .message-list>.thread-line:has(>:is(.thread-done,.thread-split)){display:flex;align-items:center;gap:var(--g-4)}
+body[data-profile=beta] .thread-line>.thread-done{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0;border:0;border-radius:var(--r-full);background:none;color:var(--accent-ink);cursor:pointer}
+body[data-profile=beta] .thread-line>.thread-split{flex:none;height:32px;min-height:0;padding:0 var(--g-12);border:0;border-radius:var(--r-full);background:none;color:var(--accent-ink);font-size:var(--t-body);cursor:pointer}
+body[data-profile=beta] .thread-line>.thread-split:hover{background:var(--field)}
+/* A done line held by the mouse, and the one it would join. */
+body[data-profile=beta] .message-list:has([data-line-drag]),body[data-profile=beta] .message-list:has([data-line-drag]) .thread-line-toggle{cursor:grabbing}
+body[data-profile=beta] .thread-line[data-line-drag]>.thread-line-toggle{opacity:.6}
+body[data-profile=beta] .thread-line[data-line-drop]>.thread-line-toggle{border-color:var(--accent-ink);background:var(--wash)}
+body[data-profile=beta] .message-list>.thread-line{-webkit-user-select:none;user-select:none}
+body[data-profile=beta] .thread-line>.thread-done:hover{background:var(--field)}
+body[data-profile=beta] .thread-line>.thread-done>.message-action-icon{width:16px;height:16px}
+body[data-profile=beta] .message-list>.conversation-message[data-pick]{-webkit-touch-callout:none}
+body[data-profile=beta] .message-list>.conversation-message[data-pick] :is(.message-text,img){-webkit-touch-callout:default}
+/* Messages chosen for Archive: a ring round each; while choosing, a press does not select their text. The bar lies over the conversation's heading, taking no room of its own, so nothing moves when it shows; the heading stays under the task's title while it shows, clear of the message box. */
+body[data-profile=beta] .message-list>[data-picked]:is([data-side],.thread-line){outline:var(--w-focus) solid var(--accent-ink);outline-offset:var(--g-2)}
+body[data-profile=beta] .message-list>.thread-line[data-picked]{outline-offset:1px;border-radius:var(--r-full)}
+body[data-profile=beta] .message-list[data-picking]>[data-side]{-webkit-user-select:none;user-select:none;cursor:default}
+body[data-profile=beta] .conversation-heading:has(>.message-pick-bar:not([hidden])){position:sticky;top:var(--task-head,0px);z-index:3}
+body[data-profile=beta] .message-pick-bar{position:absolute;top:0;left:0;z-index:1;height:32px;box-sizing:border-box;display:flex;align-items:center;gap:var(--g-2);margin-right:auto;padding:0 var(--g-4) 0 var(--g-12);border-radius:var(--r-full);background:var(--raised);color:var(--ink);box-shadow:var(--lift);font-size:var(--t-body)}
+body[data-profile=beta] .message-pick-bar[hidden]{display:none}
+body[data-profile=beta] .message-pick-count{margin-right:var(--g-8);font-variant-numeric:tabular-nums}
+body[data-profile=beta] .message-pick-end{min-height:32px;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:none;color:var(--accent-ink);font:inherit;cursor:pointer}
+body[data-profile=beta] .message-pick-end:hover{background:var(--field)}
+@media(max-width:759px){body[data-profile=beta] .thread-line-toggle,body[data-profile=beta] .message-pick-bar{height:44px}body[data-profile=beta] .thread-line>.thread-done{min-width:44px;height:44px}body[data-profile=beta] .thread-line>.thread-split{height:44px}body[data-profile=beta] .message-pick-end{min-height:44px}}
+body[data-profile=beta] #next-hint{position:absolute;left:4px;bottom:calc(100% + 6px);display:flex;gap:var(--g-2);max-width:calc(100% - 8px);padding:var(--g-4);border-radius:var(--r-full);background:var(--raised);color:var(--ink);box-shadow:var(--lift);font-size:var(--t-body)}
+body[data-profile=beta] #next-hint button{display:inline-flex;align-items:center;gap:var(--g-4);min-height:32px;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:transparent;color:inherit;font:inherit;white-space:nowrap}
+body[data-profile=beta] #next-hint button:hover{background:var(--field)}
+body[data-profile=beta] #next-hint kbd{box-sizing:border-box;min-width:22px;height:22px;padding:var(--g-2) var(--g-8);border:var(--w-line) solid var(--line);border-bottom-width:var(--w-bold);border-radius:var(--r-8);font:inherit;font-size:var(--t-small);line-height:17px;text-align:center}
+body[data-profile=beta] #next-hint kbd:last-of-type{margin-right:var(--g-4)}
+body[data-profile=beta] #next-hint .key-faces{display:inline-flex;flex-direction:column;justify-content:center;padding:0 var(--g-8);font-size:var(--t-small);line-height:8px}
+@media(max-width:759px){body[data-profile=beta] #next-hint button{min-height:44px}}
+body[data-profile=beta] #live-mode[aria-pressed=true]>.order-glyph{fill:currentColor}

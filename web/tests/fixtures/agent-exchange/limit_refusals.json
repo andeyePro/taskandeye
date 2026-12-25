@@ -1,0 +1,41 @@
+{
+  "contract": "vibe-agent-exchange-v2.5",
+  "notes": "Caps per workspace (capabilities limits open_asks and unresolved_created, 50 each). An ask is refused while 50 questions are still open on open tasks; answering one, or the owner closing its task, frees a place. create_task is refused while 50 added tasks wait for the owner to keep or remove them. A retry of an earlier accepted request_id still replays its stored response. Refusals apply nothing.",
+  "open_asks": {
+    "request": {
+      "action": "ask",
+      "task": "project",
+      "question": "Which date format should the export use?",
+      "default": "ISO 8601 (2026-10-30)",
+      "options": [
+        "ISO 8601 (2026-10-30)",
+        "Local (30/10/2026)"
+      ],
+      "order": 1,
+      "estimate_minutes": 2,
+      "remaining_minutes": 45,
+      "reversible": true,
+      "blocking": true,
+      "session": "session-a",
+      "agent": "codex"
+    },
+    "status": 409,
+    "response": {
+      "error": "invalid_request",
+      "limit": "open_asks"
+    }
+  },
+  "unresolved_created": {
+    "request": {
+      "action": "create_task",
+      "title": "One task too many",
+      "estimate_minutes": 5,
+      "assign": "owner"
+    },
+    "status": 409,
+    "response": {
+      "error": "invalid_request",
+      "limit": "unresolved_created"
+    }
+  }
+}

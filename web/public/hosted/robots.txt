@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /v1/
+Disallow: /api/
+
+Sitemap: https://task.andeye.com/sitemap.xml

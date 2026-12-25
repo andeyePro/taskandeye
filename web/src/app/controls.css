@@ -1,0 +1,24 @@
+/* Controls the browser would draw its own way, one look for all of them in the beta. */
+/* Every list to choose from: the field's own box with this chevron. Safari draws a grey button round one it is left to draw. */
+body[data-profile=beta] select:not(#_,[multiple]){appearance:none;-webkit-appearance:none;padding-inline-end:calc(var(--g-24) + var(--g-4));background-image:linear-gradient(45deg,transparent 42%,currentColor 42% 60%,transparent 60%),linear-gradient(-45deg,transparent 42%,currentColor 42% 60%,transparent 60%);background-position:right calc(var(--g-8) + 5px) center,right var(--g-8) center;background-size:6px 6px;background-repeat:no-repeat;text-overflow:ellipsis;cursor:pointer}
+body[data-profile=beta] select:not(#_):disabled{cursor:default}
+/* The one ring, on anything focused by the keyboard that has none of its own. */
+:where(body[data-profile=beta]) :where(:focus-visible){outline:var(--w-focus) solid var(--accent-ink);outline-offset:calc(-1*var(--g-2))}
+/* Ticks, choices and sliders left to the browser to draw take the accent, not its blue. */
+body[data-profile=beta]{accent-color:var(--accent)}
+/* A message's menu, drawn as a task's: whole rows, each on one line. */
+body[data-profile=beta] .message-context-menu{width:max-content;min-width:200px;max-width:calc(100vw - var(--g-16));max-height:calc(100dvh - var(--g-16));padding:var(--g-4);border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:var(--raised);box-shadow:var(--lift)}
+body[data-profile=beta] .message-context-menu>button{display:flex;align-items:center;gap:var(--g-8);width:100%;min-height:36px;margin:0;padding:0 var(--g-12);border-radius:var(--r-8);color:inherit;font-weight:400;white-space:nowrap}
+body[data-profile=beta] .message-context-menu>button:hover:not(:disabled){background:var(--field)}
+body[data-profile=beta] .message-context-menu>button:focus-visible{background:var(--accent);color:var(--on-accent)}
+@media(max-width:759px),(pointer:coarse){body[data-profile=beta] .message-context-menu>button{min-height:var(--h-touch);font-size:var(--t-read)}}
+/* The top bar's ⋯ is as tall as its rows. Safari stretches a grid that is left to fit its window, and its rows with it. */
+body[data-profile=beta] .native-toolbar-overflow[popover]:popover-open{height:max-content;align-content:start}
+body[data-profile=beta] .native-toolbar-overflow[popover]>button>.command-keys{order:1}
+/* A search with nothing found says so where the list was, and the panel's orders stay where they are. */
+body[data-profile=beta] #task-sidebar:has(>#search-status:not(:empty))>nav{order:2}
+body[data-profile=beta] #task-sidebar>#search-status:not(:empty){order:1;margin-top:var(--g-24)}
+/* A chosen row's keycaps, and a control on the open task's purple row, take the colour of the words there. */
+body[data-profile=beta] .native-outline-actions button:is(:focus-visible,:hover:not(:disabled)) .command-keys,body[data-profile=beta] .native-outline-actions button:is(:focus-visible,:hover:not(:disabled)) .command-keys kbd{color:inherit;border-color:currentColor}
+body[data-profile=beta] .outline-row.selected>.branch-toggle:hover{background:transparent}
+body[data-profile=beta] #outline-birth .tool-actions{align-items:center}

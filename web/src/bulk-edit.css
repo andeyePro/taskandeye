@@ -1,0 +1,38 @@
+/* Beta multi-select: selected rows take the selection tint; the bar under the workspace changes them all at once. */
+/* It outranks the open task's grey (native-sidebar.css), so the open task reads as selected too once it is. */
+body[data-profile=beta] .workspace-shell .layout .outline nav .outline-row.bulk-selected:is(.selected,.bulk-selected){background:var(--wash);color:var(--ink)}
+body[data-profile=beta] .outline-row>.bulk-check{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;margin:0 var(--g-8) 0 var(--g-2);border:var(--w-ring) solid var(--edge);border-radius:var(--r-8);color:var(--on-accent)}
+body[data-profile=beta] .outline-row.bulk-selected>.bulk-check{border-color:transparent;background:var(--accent)}
+body[data-profile=beta] .outline-row>.bulk-check svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+/* Rows a selection drag carries look lifted, and the bar waits until they land; a touch drag's row shows no tick. */
+body[data-profile=beta] .workspace-shell .layout .outline nav .outline-row[data-outline-carried][data-outline-task]{background:none;outline:var(--w-line) dashed var(--edge);outline-offset:calc(-1*var(--w-line))}
+body[data-profile=beta] .outline-row[data-outline-lifted]>.bulk-check{visibility:hidden}
+body[data-profile=beta]:has(.outline-row[data-outline-carried]) .bulk-bar{visibility:hidden}
+body[data-profile=beta] .bulk-bar{position:relative;order:1;flex-shrink:0;display:flex;align-items:center;gap:var(--g-8);padding:var(--g-8) var(--g-12);border-top:var(--w-line) solid var(--line);background:var(--page)}
+body[data-profile=beta] .bulk-bar[hidden]{display:none}
+body[data-profile=beta] .bulk-bar>.bulk-count{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;padding:0 var(--g-8);border-radius:var(--r-full);background:var(--accent);color:var(--on-accent);font-weight:600;font-variant-numeric:tabular-nums}
+body[data-profile=beta] .bulk-bar>.bulk-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-2);flex:1;min-width:0}
+body[data-profile=beta] .bulk-bar>.bulk-actions>button,body[data-profile=beta] .bulk-bar>button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:var(--r-full);background:transparent;color:var(--ink)}
+body[data-profile=beta] .bulk-bar>.bulk-actions>button:hover,body[data-profile=beta] .bulk-bar>.bulk-actions>button[aria-expanded=true],body[data-profile=beta] .bulk-bar>button:hover{background:var(--field)}
+body[data-profile=beta] .bulk-bar>.bulk-actions>button.destructive{color:var(--danger)}
+body[data-profile=beta] .bulk-bar>button{color:var(--soft)}
+body[data-profile=beta] .bulk-bar>.bulk-actions svg,body[data-profile=beta] .bulk-bar>button svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] .bulk-bar>.property-popover{position:absolute;bottom:calc(100% + 6px);left:12px;z-index:20;width:min(360px,calc(100% - 24px));max-height:min(60vh,480px);overflow:auto;padding:var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:var(--raised);box-shadow:var(--lift)}
+body[data-profile=beta] .bulk-bar input#bulk-priority{width:160px;min-height:32px;padding:0 var(--g-8);border-radius:var(--r-full)}
+body[data-profile=beta] .bulk-bar input#bulk-estimate{width:72px;min-height:32px;padding:0 var(--g-8);border-radius:var(--r-full)}
+body[data-profile=beta] .bulk-bar .tag-editor>#bulk-tag{flex:1;min-width:120px}
+body[data-profile=beta] .bulk-bar .task-picker{display:grid;gap:var(--g-8)}
+body[data-profile=beta] .bulk-bar .picker-search>input{flex:1;min-width:0;border:0;background:transparent;outline:0}
+/* On a phone the bar sits at the foot of the screen in two rows of six touch-size cells (the count, nine actions,
+   then clear), so its height is known; a popover is a bottom sheet. */
+@media(max-width:759px){
+ body[data-profile=beta] .bulk-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));justify-items:center;gap:var(--g-4);padding:var(--g-8) var(--g-8) calc(var(--g-8) + env(safe-area-inset-bottom));box-shadow:var(--lift)}
+ body[data-profile=beta] .bulk-bar>.bulk-actions{display:contents}
+ body[data-profile=beta] .bulk-bar>.bulk-count{align-self:center}
+ body[data-profile=beta] .bulk-bar>.bulk-actions>button,body[data-profile=beta] .bulk-bar>button{width:44px;height:44px;min-height:44px;border-radius:var(--r-full)}
+ body[data-profile=beta] .bulk-bar>button[data-bulk=clear]{grid-column:6}
+ body[data-profile=beta] .bulk-bar input:is(#bulk-priority,#bulk-estimate),body[data-profile=beta] .bulk-bar .picker-search>input{min-height:44px}
+ body[data-profile=beta] .workspace-shell:has(>.bulk-bar:not([hidden])) .outline{padding-bottom:120px}
+ body[data-profile=beta] .bulk-bar>.property-popover{position:fixed;top:auto;left:0;right:0;bottom:var(--kb-inset,0px);width:auto;max-height:min(75dvh,calc(var(--kb-vvh,100dvh) - 8px));padding:var(--g-16) var(--g-16) calc(var(--g-16) + env(safe-area-inset-bottom));border-radius:var(--r-12) var(--r-12) 0 0;box-shadow:0 0 0 2000px var(--scrim),var(--lift);justify-self:stretch}
+}
+@media(forced-colors:active){body[data-profile=beta] .outline-row.bulk-selected{background:Highlight;color:HighlightText}body[data-profile=beta] .bulk-bar>.property-popover{border:var(--w-line) solid CanvasText}}

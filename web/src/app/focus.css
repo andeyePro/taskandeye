@@ -1,0 +1,41 @@
+.focus-chip svg{flex:none}
+html body .workspace-primary-actions>.focus-chip{display:inline-flex;align-items:center;gap:var(--g-4);color:var(--accent-ink);font-weight:600}
+.focus-chip svg *{fill:currentColor}.focus-chip .focus-name{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body)}.focus-chip :is(.focus-until,.focus-short){font-size:var(--t-small);font-weight:400;white-space:nowrap}.focus-chip .focus-short{display:none}
+#focus-dialog{width:min(420px,calc(100vw - 24px));padding:var(--g-16) var(--g-16);border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:var(--page);color:inherit}
+#focus-dialog::backdrop{background:var(--scrim)}#focus-dialog h2{margin:0 0 var(--g-2);font-size:var(--t-read)}#focus-dialog .focus-task{margin:0 0 var(--g-4);overflow-wrap:anywhere}#focus-dialog .focus-scope{margin:0 0 var(--g-12);font-size:var(--t-body);color:var(--soft)}
+#focus-dialog label{display:flex;align-items:center;gap:var(--g-8);margin:var(--g-8) 0}#focus-dialog input[type=datetime-local]{margin:0 0 var(--g-4) var(--g-24)}
+#focus-dialog .focus-actions{display:flex;justify-content:flex-end;gap:var(--g-8);margin-top:var(--g-12)}
+@media(max-width:759px){#focus-dialog button,#focus-dialog input{min-height:44px}}body[data-profile=beta] .workspace-primary-actions{flex:0 1 auto;min-width:0}
+body[data-profile=beta] .workspace-primary-actions>*{flex:none}
+body[data-profile=beta] .workspace-primary-actions>:is(.focus-chip,.where-i-am.on){width:auto;padding:0 var(--g-8) 0 var(--g-8)}
+body[data-profile=beta] .workspace-primary-actions[data-fit="1"] :is(.focus-name,.focus-until){display:none}
+body[data-profile=beta] .workspace-primary-actions[data-fit="1"] .focus-short{display:inline}
+body[data-profile=beta] .workspace-primary-actions[data-fit="1"] .where-name{max-width:4em}
+body[data-profile=beta] .workspace-primary-actions[data-fit="2"] :is(.focus-name,.focus-until,.focus-short,.where-name),body[data-profile=beta] .workspace-primary-actions[data-fit="3"] :is(.focus-name,.focus-until,.focus-short,.where-name){display:none}
+body[data-profile=beta] .workspace-primary-actions[data-fit="2"]>:is(.focus-chip,.where-i-am.on),body[data-profile=beta] .workspace-primary-actions[data-fit="3"]>:is(.focus-chip,.where-i-am.on){width:32px;padding:0;justify-content:center}
+@media(max-width:759px){body[data-profile=beta] .workspace-primary-actions[data-fit="2"]>:is(.focus-chip,.where-i-am.on){width:44px}body[data-profile=beta] .workspace-primary-actions[data-fit="3"]{gap:0}body[data-profile=beta] .workspace-primary-actions[data-fit="3"] :is(.toolbar-icon,#capture-link){width:36px;min-width:36px;padding:0}body[data-profile=beta] .workspace-primary-actions[data-fit="3"] #next{min-width:44px;padding:0 var(--g-8)}body[data-profile=beta] .workspace-toolbar:has([data-fit="3"]){gap:0}}
+.focus-chip .focus-count{display:none;position:absolute;top:-3px;right:-5px;padding:0 var(--g-4);border-radius:var(--r-full);background:var(--ink);color:var(--page);font-size:var(--t-small);font-weight:600;line-height:15px}
+body[data-profile=beta] .workspace-primary-actions[data-fit="3"] .focus-count{display:block}
+#focus-dialog ul.focus-task{margin:0 0 var(--g-4);padding-left:var(--g-16)}
+/* The list in focus: the twisty that shows the rest, in the accent colour, and Defocus at the bottom of the list. */
+.focus-unfocused{display:flex;align-items:center;gap:var(--g-8);width:100%;min-height:32px;margin:var(--g-8) 0 var(--g-2);padding:0 var(--g-8) 0 var(--g-12);border:0;background:transparent;color:var(--accent-ink);font:inherit;font-size:var(--t-body);font-weight:600;text-align:left;cursor:pointer}
+.focus-unfocused svg{width:var(--i-20);height:var(--i-20);flex:none;fill:currentColor;transition:transform .15s ease;--stroke:var(--stroke-20)}.focus-unfocused[aria-expanded="true"] svg{transform:rotate(90deg)}
+.focus-foot{display:flex;flex-direction:column;align-items:flex-start;gap:var(--g-8);margin:var(--g-8) var(--g-8) var(--g-16);padding-top:var(--g-8);border-top:var(--w-line) solid var(--line)}
+.focus-about{margin:0;font-size:var(--t-small);color:var(--soft)}
+.focus-due summary{font-size:var(--t-small);color:var(--soft);cursor:pointer}.focus-due button{display:block;margin:var(--g-4) 0 0;padding:var(--g-2) 0;border:0;background:transparent;color:var(--accent-ink);font:inherit;font-size:var(--t-body);text-align:left}
+.focus-end{min-height:30px;padding:0 var(--g-12)}
+@media(max-width:759px){.focus-unfocused,.focus-end{min-height:44px}}
+/* The whole tree under the open twisty marks the focus in it: an accent bar at the row's edge and its title in the accent colour,
+   apart from the open task's grey and a selection's tint. */
+body[data-profile=beta] .outline-row.in-focus{box-shadow:inset 3px 0 0 var(--accent)}
+body[data-profile=beta] .outline-row.in-focus .task-row-title{color:var(--accent-ink);font-weight:600}
+#notice #focus-left{order:2;flex:1 0 100%;max-height:40vh;margin:0;padding:0;overflow:auto;list-style:none}#notice #focus-left[hidden]{display:none}
+#focus-left button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--g-12);width:100%;min-height:36px;padding:var(--g-8) var(--g-8);border:0;border-radius:var(--r-8);background:transparent;color:inherit;font:inherit;font-size:var(--t-body);text-align:left}
+#focus-left button:hover{background:var(--field);color:var(--ink)}#focus-left span{min-width:0;overflow-wrap:anywhere}#focus-left small{font-size:var(--t-small);color:var(--soft)}
+@media(max-width:759px){#focus-left button{min-height:44px;align-items:center}}
+@media(min-width:760px){
+ body[data-profile=beta] .workspace-toolbar>#notice>.focus-left-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--t-small);line-height:15px;white-space:normal}
+ body[data-profile=beta] .workspace-toolbar>#notice:has(>.focus-left-text)>.next-prompt-actions{order:0}body[data-profile=beta] .workspace-toolbar>#notice>.focus-left-text~button:not([data-focus-left]),body[data-profile=beta] .workspace-toolbar>#notice>.focus-left-text~* button:not([data-focus-left]){min-height:26px;padding-block:0;font-size:var(--t-body)}
+ body[data-profile=beta] .workspace-toolbar:has(#focus-left:not([hidden])){z-index:5}
+ body[data-profile=beta] .workspace-toolbar>#notice>#focus-left{position:absolute;z-index:6;top:calc(100% + 4px);right:0;width:min(420px,90vw);padding:var(--g-8);border-radius:var(--r-12);background:var(--raised);color:var(--ink);box-shadow:var(--lift);white-space:normal}
+}

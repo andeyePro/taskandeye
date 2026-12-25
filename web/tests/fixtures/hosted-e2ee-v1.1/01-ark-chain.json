@@ -1,0 +1,35 @@
+{
+  "case": "rotation link (§9.3) from ARK version 1 (seed SHA-256 of label ark) to version 2 (label ark-next), signed by the ASK of version 1, and two refusals",
+  "acct": "01980000-0000-7000-8000-0000000000a1",
+  "ark_hex": "0b43ee2996fa0cb9470bd848ca9a62d40f26c2097996b3f37ff9b6a75e72e8a0",
+  "ask_public_hex": "f84e2896bb378861fc2b2681bf51309410ef4904b9784c0fd2f57c49a9076ef2",
+  "next_ark_hex": "ae7acedfa5b135b9f40d3e04be3211807635da4d71a2f281dbc3792956114196",
+  "next_ask_public_hex": "075f73716530b2b4e9f6575244495b1e6f4e7b5e3aa28e30893aae4485023500",
+  "message": "{\"acct\":\"01980000-0000-7000-8000-0000000000a1\",\"ark_version\":2,\"ask\":\"B19zcWUwsrTp9ldSRElbHm9Oe146oo4wiTquRIUCNQA\"}",
+  "message_hex": "7461736b616e646579652d653265652d76312f61726b2d636861696e007b2261636374223a2230313938303030302d303030302d373030302d383030302d303030303030303030306131222c2261726b5f76657273696f6e223a322c2261736b223a224231397a6357557773725470396c645352456c62486d394f653134366f6f347769547175524955434e5141227d",
+  "link": {
+    "ark_version": 2,
+    "ask": "B19zcWUwsrTp9ldSRElbHm9Oe146oo4wiTquRIUCNQA",
+    "sig": "a8yqWs3kUd7e7W45DCWkNusJZi9Cb_a0J_TlbSUrgUEu--c_59jLLop68U4eiBk1z04bFqV8ni8Y4j0cM8nCCw"
+  },
+  "reject": [
+    {
+      "description": "the same message signed by the ASK of another ARK (seed SHA-256 of label other-ark)",
+      "link": {
+        "ark_version": 2,
+        "ask": "B19zcWUwsrTp9ldSRElbHm9Oe146oo4wiTquRIUCNQA",
+        "sig": "_RizVq72VmVsKvxjxqOmzTfoWVXEVpLSUlHD2H3oa61i-iOXlVNJAl8nqJnKVccXVtdN1EHu2J3PhzBZhfWcDA"
+      },
+      "expected_error": "ark_unchained"
+    },
+    {
+      "description": "the link above presented for version 3",
+      "link": {
+        "ark_version": 3,
+        "ask": "B19zcWUwsrTp9ldSRElbHm9Oe146oo4wiTquRIUCNQA",
+        "sig": "a8yqWs3kUd7e7W45DCWkNusJZi9Cb_a0J_TlbSUrgUEu--c_59jLLop68U4eiBk1z04bFqV8ni8Y4j0cM8nCCw"
+      },
+      "expected_error": "ark_unchained"
+    }
+  ]
+}

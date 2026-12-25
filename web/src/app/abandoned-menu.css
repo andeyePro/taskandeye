@@ -1,0 +1,12 @@
+.abandoned-menu{position:fixed;z-index:40;display:grid;min-width:140px;padding:var(--g-8);border-radius:var(--r-12);background:var(--raised);box-shadow:var(--lift);color:var(--ink)}
+.abandoned-menu button{min-height:36px;padding:0 var(--g-12);border:0;border-radius:var(--r-8);background:none;color:inherit;font-size:var(--t-body);text-align:left}
+.abandoned-menu button:hover,.abandoned-menu button:focus-visible{background:var(--field)}
+[data-reopen-menu]{cursor:pointer;border-radius:var(--r-4)}
+[data-reopen-menu]:hover{background:var(--field)}
+[data-reopen-menu]:focus-visible{outline:var(--w-bold) solid currentColor;outline-offset:1px}
+[data-reopen-menu] .row-glyph{pointer-events:none}
+button[data-reopen-menu]{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;padding:0;border:0;background:none;color:var(--soft)}
+body[data-profile=beta] .row-reopen{display:inline-grid;place-items:center;flex:none;min-width:24px;min-height:24px}
+@media(pointer:coarse){body[data-profile=beta] .row-reopen{min-width:32px;min-height:32px}button[data-reopen-menu]{min-width:44px;min-height:44px}.abandoned-menu button{min-height:44px}}
+body[data-profile=beta] .selected-completion-status button[data-reopen-menu]{gap:var(--g-8);min-width:0;min-height:28px;padding:0 var(--g-12) 0 var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-full);font:inherit;font-size:var(--t-body)}
+@media(pointer:coarse){body[data-profile=beta] .selected-completion-status button[data-reopen-menu]{min-height:44px}}

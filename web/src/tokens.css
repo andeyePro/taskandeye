@@ -1,0 +1,39 @@
+/* Every colour, text size, gap, corner and line the app draws with, light and dark, each in one place. The other stylesheets
+   use these names and nothing else (tests/design-tokens.test.mjs), and every pair of colours that is read together is measured there.
+   Text sizes are in rem, so they follow the size a person has set in their browser. */
+:root{
+ color-scheme:light;
+ --page:#fff;--side:#f4f4f7;--raised:#fff;--field:#e9e9ee;--line:#dfdfe5;--edge:#7d7d89;
+ --ink:#16161b;--soft:#595964;--accent:#6b55e0;--accent-deep:#5640cc;--on-accent:#fff;--accent-ink:#5640cc;--blue:#1d5bd6;--wash:#e7e3fd;
+ --danger:#b3261e;--danger-fill:#b3261e;--warn:#8a4600;--ok:#1d6b3a;--mark:#ffe98a;--mode:#c2185b;
+ --scrim:#0005;--shade:#16161b29;
+
+ --page-fill:var(--page);--page-end:var(--page);--side-fill:var(--side);--side-end:var(--side);--accent-fill:var(--accent);
+ --font:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --t-small:.75rem;--t-body:.875rem;--t-read:1rem;--t-title:1.625rem;--t-title-24:1.5rem;--t-title-21:1.3125rem;
+ --g-2:2px;--g-4:4px;--g-8:8px;--g-12:12px;--g-16:16px;--g-24:24px;--g-32:32px;--g-48:48px;
+ --r-4:4px;--r-8:8px;--r-12:12px;--r-full:999px;
+ --w-line:1px;--w-ring:1.5px;--w-bold:2px;--w-focus:3px;
+ --h:32px;--h-touch:44px;
+ /* A task's title over two lines takes --t-title-24, then --t-title-21 (heading-fit.ts). Icons are drawn on a 20 grid: 1.5 px lines at 12, 16 and 20, 2 px at 24. */
+ --i-16:16px;--i-20:20px;--i-24:24px;--stroke:1.5;--stroke-12:2.5;--stroke-16:1.875;--stroke-20:1.5;--stroke-24:1.667;
+ --lift:0 0 0 1px var(--line),0 8px 32px var(--shade);--lift-low:0 1px 2px var(--shade);
+}
+@media(prefers-color-scheme:dark){:root{
+ color-scheme:dark;
+ --page:#15151a;--side:#1d1d23;--raised:#29292f;--field:#2f2f37;--line:#36363f;--edge:#84848f;
+ --ink:#f3f3f6;--soft:#adacb8;--accent-ink:#b9adff;--blue:#8ab4ff;--wash:#332d5c;
+ --mode:#d92c72;--danger:#ff9d93;--warn:#ffb95c;--ok:#7fd19b;--mark:#5c4a00;
+ --scrim:#000a;--shade:#0009;
+}}
+/* The eight colours a person or an agent can have: the fill behind their picture, and the same hue as words. */
+[data-colour=blue]{--pc:#2f6eed;--pc-text:#1d5bd6}[data-colour=teal]{--pc:#0f766e;--pc-text:#0c665f}[data-colour=green]{--pc:#2e7d32;--pc-text:#276b2b}[data-colour=purple]{--pc:#7e3fc1;--pc-text:#7e3fc1}[data-colour=pink]{--pc:#be2a74;--pc-text:#b3246b}[data-colour=orange]{--pc:#b45309;--pc-text:#9a4707}[data-colour=red]{--pc:#c62828;--pc-text:#b92323}[data-colour=graphite]{--pc:#52525b;--pc-text:#52525b}
+[data-colour=own]{--pc:var(--wash);--pc-on:var(--accent-ink);--pc-text:var(--accent-ink)}
+@media(prefers-color-scheme:dark){[data-colour=blue]{--pc-text:#8ab4ff}[data-colour=teal]{--pc-text:#5ccfc3}[data-colour=green]{--pc-text:#81c784}[data-colour=purple]{--pc-text:#c9a2ff}[data-colour=pink]{--pc-text:#f48fc1}[data-colour=orange]{--pc-text:#ffab5c}[data-colour=red]{--pc-text:#ff8a80}[data-colour=graphite]{--pc-text:#b0b4bd}}
+/* Increase Contrast on a Mac or an iPhone: no greyed words, and every line as strong as a box's edge. */
+@media(prefers-contrast:more){:root{--soft:var(--ink);--line:var(--edge)}}
+@media(forced-colors:active){:root{
+ --page:Canvas;--side:Canvas;--raised:Canvas;--field:Canvas;--line:CanvasText;--edge:CanvasText;
+ --ink:CanvasText;--soft:CanvasText;--accent:Highlight;--accent-deep:Highlight;--on-accent:HighlightText;--accent-ink:LinkText;--blue:LinkText;--wash:Canvas;
+ --danger:CanvasText;--danger-fill:Highlight;--warn:CanvasText;--ok:CanvasText;--mark:Highlight;--mode:Highlight;
+}}

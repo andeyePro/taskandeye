@@ -1,0 +1,14 @@
+/* Energy-aware Next (app/energy.ts): the tired body and tired brain buttons beside Next, the flash a shortcut gives its button, and
+   the menu. */
+/* Inverted colours for about 150 ms. */
+body[data-profile=beta] .workspace-primary-actions [data-flash],body[data-profile=beta] .workspace-primary-actions #next[data-flash]{background:var(--ink)!important;color:var(--page)!important}
+/* Phones: left out only where the row cannot hold them even with everything else in ⋯ (fitToolbar). */
+@media(max-width:759px){body[data-profile=beta] .workspace-primary-actions:not([data-energy]) .energy-btn{display:none}body[data-profile=beta] .workspace-primary-actions .toolbar-icon.energy-btn{width:44px;min-width:44px;padding:0}}
+.energy-menu{position:fixed;z-index:40;display:grid;gap:var(--g-4);min-width:240px;max-width:calc(100vw - 16px);padding:var(--g-8);border-radius:var(--r-12);background:var(--raised);box-shadow:var(--lift);color:var(--ink)}
+.energy-group>p{margin:var(--g-4) var(--g-8) var(--g-2);color:var(--soft);font-size:var(--t-small)}
+.energy-group>div{display:flex;flex-wrap:wrap;gap:var(--g-2)}
+.energy-menu button{position:relative;min-width:32px;min-height:32px;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:none;color:inherit;font-size:var(--t-body)}
+.energy-menu button:hover:not(:disabled),.energy-menu button:focus-visible{background:var(--field)}
+.energy-menu button[aria-checked=true]{background:var(--accent);color:var(--on-accent)}
+.energy-menu button:disabled{color:var(--soft)}
+@media(max-width:759px),(pointer:coarse){.energy-menu button{min-width:44px;min-height:44px}}

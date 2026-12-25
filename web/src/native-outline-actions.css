@@ -1,0 +1,29 @@
+.native-outline-actions {
+ position: fixed; inset: auto; left: 0; top: 0; margin: 0;
+ width: min(19rem, calc(100vw - 2rem)); max-height: min(34rem, calc(100dvh - 2rem));
+ overflow: auto; padding: var(--g-8); border: var(--w-line) solid var(--line);
+ border-radius: var(--r-8); background: var(--page); color: var(--ink);
+ box-shadow: var(--lift); z-index: 20;}
+.native-outline-actions button { display: block; width: 100%; text-align: start; margin: 0; border: 0; background: transparent; color: inherit; padding: var(--g-8) var(--g-8)}
+.native-outline-actions button:focus-visible, .native-outline-actions button:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); outline-offset: calc(-1*var(--w-focus))}
+.native-outline-actions button.has-icon { display: flex; align-items: center; gap: var(--g-8)}
+.native-outline-actions button svg { flex: none; width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round}
+.native-outline-actions button:disabled{color:var(--soft)}
+.native-outline-actions label { display: block; padding: var(--g-8)}
+.native-outline-actions input { width: 100%; min-width: 0}
+.native-outline-actions p { margin: var(--g-8)}
+.outline-row[data-outline-drop="before"] { box-shadow: inset 0 3px var(--accent-ink)}
+.outline-row[data-outline-drop="after"] { box-shadow: inset 0 -3px var(--accent-ink)}
+.outline-row[data-outline-drop="parent"] { outline: var(--w-focus) solid var(--accent-ink); outline-offset: calc(-1*var(--w-focus))}
+.rank-bookend { display: flex; align-items: center; gap: var(--g-8); min-height: 18px; margin: var(--g-2) var(--g-8); color: var(--soft); font-size: var(--t-small); line-height: 1}
+.rank-bookend::after { content: ""; flex: 1; height: 4px; border: var(--w-line) solid var(--line)}
+.rank-bookend[data-rank-bookend="top"]::after { border-bottom: 0}
+.rank-bookend[data-rank-bookend="bottom"]::after { border-top: 0}
+.rank-bookend[data-outline-drop] { color: var(--accent-ink)}
+.rank-bookend[data-outline-drop]::after { border-color: var(--accent-ink)}
+.rank-bookends-empty .rank-bookend { margin: 0 var(--g-8)}
+.rank-bookend-slot { min-height: 26px; margin: 0 var(--g-8); border-inline: var(--w-line) solid var(--line)}
+.rank-bookend-slot[data-outline-drop] { background: var(--accent); opacity: .35}
+@media (max-width:759px) { .rank-bookend { min-height: 26px} }
+
+@media (max-width:759px) { .native-outline-actions button { min-height:44px} }

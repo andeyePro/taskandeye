@@ -1,0 +1,266 @@
+{
+  "afterNext": [],
+  "beforeNext": [
+    "01a17b43-3644-7000-a266-3c60e44a1074"
+  ],
+  "composing": {
+    "batchID": "B14F6379-3093-4E8D-8266-DE8DA1798213",
+    "body": "One actual response for every selected comment.",
+    "deliveries": [
+      {
+        "attemptStarted": false,
+        "baseHead": 4,
+        "expectedAuthor": "local",
+        "expectedMessageID": "86c02783-027a-4638-9212-3407f317181f",
+        "mutationID": "86C02783-027A-4638-9212-3407F317181F",
+        "nodeID": "01a17b43-3644-7000-a266-3c60e44a1074",
+        "primaryTargetID": "7869c721-faf2-4264-8cd7-7da7add7420a",
+        "retainedTargetIDs": [
+          "7869c721-faf2-4264-8cd7-7da7add7420a",
+          "fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef"
+        ],
+        "state": {
+          "pending": {}
+        }
+      },
+      {
+        "attemptStarted": false,
+        "baseHead": 2,
+        "expectedAuthor": "local",
+        "expectedMessageID": "771821d1-1300-469e-b56b-88efda3dbda2",
+        "mutationID": "771821D1-1300-469E-B56B-88EFDA3DBDA2",
+        "nodeID": "01a17b43-364b-7000-aeaf-0b65de3aa68d",
+        "primaryTargetID": "d80b1f3c-960e-4f1f-a09a-eba51b170656",
+        "retainedTargetIDs": [
+          "d80b1f3c-960e-4f1f-a09a-eba51b170656"
+        ],
+        "state": {
+          "pending": {}
+        }
+      }
+    ],
+    "phase": "composing",
+    "selection": {
+      "length": 0,
+      "location": 46
+    },
+    "targetMutationIDs": {
+      "01a17b43-364b-7000-aeaf-0b65de3aa68d": "771821D1-1300-469E-B56B-88EFDA3DBDA2",
+      "01a17b43-3644-7000-a266-3c60e44a1074": "86C02783-027A-4638-9212-3407F317181F"
+    },
+    "targets": [
+      {
+        "messageID": "7869c721-faf2-4264-8cd7-7da7add7420a",
+        "nodeID": "01a17b43-3644-7000-a266-3c60e44a1074",
+        "observedHead": 4,
+        "preview": "Invented first agent comment",
+        "taskTitle": "Invented batch task one"
+      },
+      {
+        "messageID": "fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef",
+        "nodeID": "01a17b43-3644-7000-a266-3c60e44a1074",
+        "observedHead": 4,
+        "preview": "Invented second agent comment",
+        "taskTitle": "Invented batch task one"
+      },
+      {
+        "messageID": "d80b1f3c-960e-4f1f-a09a-eba51b170656",
+        "nodeID": "01a17b43-364b-7000-aeaf-0b65de3aa68d",
+        "observedHead": 2,
+        "preview": "Invented second human target",
+        "taskTitle": "Invented batch task two"
+      }
+    ],
+    "version": 1
+  },
+  "delivered": {
+    "batchID": "B14F6379-3093-4E8D-8266-DE8DA1798213",
+    "body": "One actual response for every selected comment.[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/7869c721-faf2-4264-8cd7-7da7add7420a>)\n\n[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef>)\n\n[Reply to comment](<taskandeye://node/01a17b43-364b-7000-aeaf-0b65de3aa68d/message/d80b1f3c-960e-4f1f-a09a-eba51b170656>)\n\n",
+    "deliveries": [
+      {
+        "attemptStarted": true,
+        "baseHead": 4,
+        "expectedAuthor": "local",
+        "expectedMessageID": "86c02783-027a-4638-9212-3407f317181f",
+        "lastEvidence": {
+          "matchingReceipt": {
+            "_0": {
+              "author": "local",
+              "messageID": "86c02783-027a-4638-9212-3407f317181f",
+              "mutationID": "86c02783-027a-4638-9212-3407f317181f",
+              "nodeID": "01a17b43-3644-7000-a266-3c60e44a1074",
+              "replyTo": "7869c721-faf2-4264-8cd7-7da7add7420a",
+              "text": "One actual response for every selected comment.[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/7869c721-faf2-4264-8cd7-7da7add7420a>)\n\n[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef>)\n\n[Reply to comment](<taskandeye://node/01a17b43-364b-7000-aeaf-0b65de3aa68d/message/d80b1f3c-960e-4f1f-a09a-eba51b170656>)\n\n"
+            }
+          }
+        },
+        "mutationID": "86C02783-027A-4638-9212-3407F317181F",
+        "nodeID": "01a17b43-3644-7000-a266-3c60e44a1074",
+        "primaryTargetID": "7869c721-faf2-4264-8cd7-7da7add7420a",
+        "retainedTargetIDs": [
+          "7869c721-faf2-4264-8cd7-7da7add7420a",
+          "fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef"
+        ],
+        "state": {
+          "delivered": {}
+        }
+      },
+      {
+        "attemptStarted": true,
+        "baseHead": 2,
+        "expectedAuthor": "local",
+        "expectedMessageID": "771821d1-1300-469e-b56b-88efda3dbda2",
+        "lastEvidence": {
+          "matchingReceipt": {
+            "_0": {
+              "author": "local",
+              "messageID": "771821d1-1300-469e-b56b-88efda3dbda2",
+              "mutationID": "771821d1-1300-469e-b56b-88efda3dbda2",
+              "nodeID": "01a17b43-364b-7000-aeaf-0b65de3aa68d",
+              "replyTo": "d80b1f3c-960e-4f1f-a09a-eba51b170656",
+              "text": "One actual response for every selected comment.[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/7869c721-faf2-4264-8cd7-7da7add7420a>)\n\n[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef>)\n\n[Reply to comment](<taskandeye://node/01a17b43-364b-7000-aeaf-0b65de3aa68d/message/d80b1f3c-960e-4f1f-a09a-eba51b170656>)\n\n"
+            }
+          }
+        },
+        "mutationID": "771821D1-1300-469E-B56B-88EFDA3DBDA2",
+        "nodeID": "01a17b43-364b-7000-aeaf-0b65de3aa68d",
+        "primaryTargetID": "d80b1f3c-960e-4f1f-a09a-eba51b170656",
+        "retainedTargetIDs": [
+          "d80b1f3c-960e-4f1f-a09a-eba51b170656"
+        ],
+        "state": {
+          "delivered": {}
+        }
+      }
+    ],
+    "phase": "submitted",
+    "selection": {
+      "length": 0,
+      "location": 416
+    },
+    "submittedBody": "One actual response for every selected comment.[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/7869c721-faf2-4264-8cd7-7da7add7420a>)\n\n[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef>)\n\n[Reply to comment](<taskandeye://node/01a17b43-364b-7000-aeaf-0b65de3aa68d/message/d80b1f3c-960e-4f1f-a09a-eba51b170656>)\n\n",
+    "targetMutationIDs": {
+      "01a17b43-364b-7000-aeaf-0b65de3aa68d": "771821D1-1300-469E-B56B-88EFDA3DBDA2",
+      "01a17b43-3644-7000-a266-3c60e44a1074": "86C02783-027A-4638-9212-3407F317181F"
+    },
+    "targets": [
+      {
+        "messageID": "7869c721-faf2-4264-8cd7-7da7add7420a",
+        "nodeID": "01a17b43-3644-7000-a266-3c60e44a1074",
+        "observedHead": 4,
+        "preview": "Invented first agent comment",
+        "taskTitle": "Invented batch task one"
+      },
+      {
+        "messageID": "fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef",
+        "nodeID": "01a17b43-3644-7000-a266-3c60e44a1074",
+        "observedHead": 4,
+        "preview": "Invented second agent comment",
+        "taskTitle": "Invented batch task one"
+      },
+      {
+        "messageID": "d80b1f3c-960e-4f1f-a09a-eba51b170656",
+        "nodeID": "01a17b43-364b-7000-aeaf-0b65de3aa68d",
+        "observedHead": 2,
+        "preview": "Invented second human target",
+        "taskTitle": "Invented batch task two"
+      }
+    ],
+    "version": 1
+  },
+  "kind": "Actual native composing/submission/local append/replayed mutation receipts and PriorityNavigation on disposable data. No user or live agent data.",
+  "pendingExportRefusal": "Refusal(message: \"The multi-reply-draft.json file contains pending work that this export cannot yet preserve. Keep the source unchanged; resolve or export that work before retrying.\")",
+  "receipts": [
+    {
+      "author": "local",
+      "messageID": "86c02783-027a-4638-9212-3407f317181f",
+      "mutationID": "86c02783-027a-4638-9212-3407f317181f",
+      "nodeID": "01a17b43-3644-7000-a266-3c60e44a1074",
+      "replyTo": "7869c721-faf2-4264-8cd7-7da7add7420a",
+      "text": "One actual response for every selected comment.[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/7869c721-faf2-4264-8cd7-7da7add7420a>)\n\n[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef>)\n\n[Reply to comment](<taskandeye://node/01a17b43-364b-7000-aeaf-0b65de3aa68d/message/d80b1f3c-960e-4f1f-a09a-eba51b170656>)\n\n"
+    },
+    {
+      "author": "local",
+      "messageID": "771821d1-1300-469e-b56b-88efda3dbda2",
+      "mutationID": "771821d1-1300-469e-b56b-88efda3dbda2",
+      "nodeID": "01a17b43-364b-7000-aeaf-0b65de3aa68d",
+      "replyTo": "d80b1f3c-960e-4f1f-a09a-eba51b170656",
+      "text": "One actual response for every selected comment.[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/7869c721-faf2-4264-8cd7-7da7add7420a>)\n\n[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef>)\n\n[Reply to comment](<taskandeye://node/01a17b43-364b-7000-aeaf-0b65de3aa68d/message/d80b1f3c-960e-4f1f-a09a-eba51b170656>)\n\n"
+    }
+  ],
+  "submitted": {
+    "batchID": "B14F6379-3093-4E8D-8266-DE8DA1798213",
+    "body": "One actual response for every selected comment.[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/7869c721-faf2-4264-8cd7-7da7add7420a>)\n\n[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef>)\n\n[Reply to comment](<taskandeye://node/01a17b43-364b-7000-aeaf-0b65de3aa68d/message/d80b1f3c-960e-4f1f-a09a-eba51b170656>)\n\n",
+    "deliveries": [
+      {
+        "attemptStarted": false,
+        "baseHead": 4,
+        "expectedAuthor": "local",
+        "expectedMessageID": "86c02783-027a-4638-9212-3407f317181f",
+        "mutationID": "86C02783-027A-4638-9212-3407F317181F",
+        "nodeID": "01a17b43-3644-7000-a266-3c60e44a1074",
+        "primaryTargetID": "7869c721-faf2-4264-8cd7-7da7add7420a",
+        "retainedTargetIDs": [
+          "7869c721-faf2-4264-8cd7-7da7add7420a",
+          "fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef"
+        ],
+        "state": {
+          "pending": {}
+        }
+      },
+      {
+        "attemptStarted": false,
+        "baseHead": 2,
+        "expectedAuthor": "local",
+        "expectedMessageID": "771821d1-1300-469e-b56b-88efda3dbda2",
+        "mutationID": "771821D1-1300-469E-B56B-88EFDA3DBDA2",
+        "nodeID": "01a17b43-364b-7000-aeaf-0b65de3aa68d",
+        "primaryTargetID": "d80b1f3c-960e-4f1f-a09a-eba51b170656",
+        "retainedTargetIDs": [
+          "d80b1f3c-960e-4f1f-a09a-eba51b170656"
+        ],
+        "state": {
+          "pending": {}
+        }
+      }
+    ],
+    "phase": "submitted",
+    "selection": {
+      "length": 0,
+      "location": 416
+    },
+    "submittedBody": "One actual response for every selected comment.[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/7869c721-faf2-4264-8cd7-7da7add7420a>)\n\n[Reply to comment](<taskandeye://node/01a17b43-3644-7000-a266-3c60e44a1074/message/fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef>)\n\n[Reply to comment](<taskandeye://node/01a17b43-364b-7000-aeaf-0b65de3aa68d/message/d80b1f3c-960e-4f1f-a09a-eba51b170656>)\n\n",
+    "targetMutationIDs": {
+      "01a17b43-364b-7000-aeaf-0b65de3aa68d": "771821D1-1300-469E-B56B-88EFDA3DBDA2",
+      "01a17b43-3644-7000-a266-3c60e44a1074": "86C02783-027A-4638-9212-3407F317181F"
+    },
+    "targets": [
+      {
+        "messageID": "7869c721-faf2-4264-8cd7-7da7add7420a",
+        "nodeID": "01a17b43-3644-7000-a266-3c60e44a1074",
+        "observedHead": 4,
+        "preview": "Invented first agent comment",
+        "taskTitle": "Invented batch task one"
+      },
+      {
+        "messageID": "fd5a7b87-fd5b-498b-ab2f-87c4b9c096ef",
+        "nodeID": "01a17b43-3644-7000-a266-3c60e44a1074",
+        "observedHead": 4,
+        "preview": "Invented second agent comment",
+        "taskTitle": "Invented batch task one"
+      },
+      {
+        "messageID": "d80b1f3c-960e-4f1f-a09a-eba51b170656",
+        "nodeID": "01a17b43-364b-7000-aeaf-0b65de3aa68d",
+        "observedHead": 2,
+        "preview": "Invented second human target",
+        "taskTitle": "Invented batch task two"
+      }
+    ],
+    "version": 1
+  },
+  "beforeBridgeSHA256": "e2e5c389b2a5ae20f11edf1dad56db6a7888977d408353dc7027a0fd19215c9c",
+  "beforeBridgeGzipBase64": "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",
+  "afterBridgeSHA256": "6e1ebdee6a664591ab23efb527f2e4e6c635aa9bfd759f580a330c58380a82ab",
+  "afterBridgeGzipBase64": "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"
+}

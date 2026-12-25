@@ -1,0 +1,30 @@
+/* The message box looks like the message it will be (app/message-look.ts): the box itself has a sent message's colours, and a layer over
+   it draws what is typed as the finished message does. The box's own letters are clear while the layer fits them, and only then. */
+body[data-profile=beta] .focus>#message-form>label>textarea{background:var(--wash);color:var(--ink);font-size:var(--t-body);line-height:1.4;padding-block:calc((var(--h-touch) - 1lh)/2 - var(--w-line))}
+@media(max-width:759px){body[data-profile=beta] .focus>#message-form>label>textarea{font-size:var(--t-read)}}
+/* Where a text box cannot size itself to its words (Safari before 26), the layer says how tall they are, up to the same limit. */
+@supports not (field-sizing:content){body[data-profile=beta] .focus>#message-form>label>textarea{height:var(--look-height,var(--h-touch));min-height:var(--h-touch)}}
+body[data-profile=beta] .focus>#message-form>label[data-colour]>textarea{background:var(--pc);color:var(--pc-on,var(--on-accent))}
+body[data-profile=beta] .focus>#message-form>label>textarea::placeholder{color:var(--soft);opacity:1}
+body[data-profile=beta] .focus>#message-form>label[data-colour]>textarea::placeholder{color:inherit}
+body[data-profile=beta] .focus>#message-form>label[data-look]>textarea{-webkit-text-fill-color:transparent}
+body[data-profile=beta] .focus>#message-form>label[data-look]>textarea::selection{background:color-mix(in srgb,var(--accent) 35%,transparent);-webkit-text-fill-color:transparent}
+body[data-profile=beta] .focus>#message-form>label[data-look][data-colour]>textarea::selection{background:color-mix(in srgb,currentColor 35%,transparent)}
+.message-look{display:none}
+[data-look]>.message-look{position:absolute;display:block;overflow:hidden;pointer-events:none;-webkit-user-select:none;user-select:none;color:var(--ink)}
+[data-look][data-colour]>.message-look{color:var(--pc-on,var(--on-accent))}
+.message-look>.words{display:block;box-sizing:border-box;width:100%}
+.message-look .line{display:block;white-space:pre-wrap;overflow-wrap:break-word}
+.message-look .b{-webkit-text-stroke:.045em currentColor}
+.message-look .s{text-decoration:line-through}
+.message-look .a{text-decoration:underline;text-underline-offset:3px}
+.message-look :is(.m,.soft){color:var(--soft)}
+[data-colour]>.message-look :is(.m,.soft){color:inherit}
+.message-look .c{border-radius:var(--r-4);background:color-mix(in srgb,currentColor 10%,transparent)}
+.message-look .line.code{background:color-mix(in srgb,currentColor 8%,transparent)}
+.message-look .line.first{border-start-start-radius:var(--r-8);border-start-end-radius:var(--r-8)}
+.message-look .line.last{border-end-start-radius:var(--r-8);border-end-end-radius:var(--r-8)}
+.message-look :is(.dot,.box,.gone){position:relative;-webkit-text-fill-color:transparent}
+.message-look .dot::before{content:"•";position:absolute;inset:0;text-align:center;-webkit-text-fill-color:currentColor}
+.message-look .box::before{content:"";position:absolute;top:50%;left:50%;width:14px;height:14px;transform:translate(-50%,-50%);border:var(--w-ring) solid currentColor;border-radius:var(--r-4)}
+.message-look .on::after{content:"";position:absolute;top:50%;left:50%;width:4px;height:8px;transform:translate(-50%,-65%) rotate(45deg);border:solid currentColor;border-width:0 var(--w-ring) var(--w-ring) 0}

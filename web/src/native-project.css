@@ -1,0 +1,3 @@
+.native-project-dialog{max-width:36rem;width:calc(100% - 3rem);max-height:calc(100% - 3rem);overflow:auto;padding:var(--g-24);border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:var(--page);color:inherit}.native-project-dialog::backdrop{background:var(--scrim)}.native-project-dialog button{margin:var(--g-8) var(--g-8) var(--g-8) 0}.native-project-dialog label{display:block}.native-project-dialog input{width:auto;margin-right:var(--g-8)}
+
+.native-project-icon{display:block;width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}

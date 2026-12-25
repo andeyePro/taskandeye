@@ -1,0 +1,13 @@
+.check-item{position:relative}
+.check-source{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre}
+.check-box{position:relative;display:inline-flex;align-items:center;justify-content:center;vertical-align:-4px;width:20px;height:20px;min-width:20px;min-height:20px;padding:0;margin:0 var(--g-8) 0 0;border:0;border-radius:var(--r-4);background:none;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.check-box::after{content:"";position:absolute;inset:0 -6px}
+.check-box svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;pointer-events:none;--stroke:var(--stroke-16)}
+.check-box svg path{opacity:0}
+.check-box[aria-checked=true] svg path{opacity:1}
+.check-box:focus-visible{outline:var(--w-focus) solid var(--accent-ink);outline-offset:1px}
+.check-box[aria-checked=true]~.check-text{color:var(--soft)}
+.check-made{margin-left:var(--g-8);white-space:nowrap}
+.check-made::after{content:"→ task"}
+.message-context-menu>button.has-icon{display:flex;align-items:center;gap:var(--g-8)}
+.message-context-menu>button.has-icon svg{width:var(--i-16);height:var(--i-16);flex:none;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}

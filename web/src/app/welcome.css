@@ -1,0 +1,65 @@
+.welcome{padding:var(--g-16);background:var(--side);border-bottom:var(--w-line) solid var(--line)}
+.welcome-card{max-width:640px;margin:0 auto}
+.welcome h2{font-size:var(--t-title);margin:0 0 var(--g-8)}
+.welcome p,.welcome li{font-size:var(--t-body);line-height:1.5}
+.welcome ul{margin:var(--g-8) 0;padding-left:var(--g-16)}
+.welcome-actions{display:flex;flex-wrap:wrap;gap:var(--g-8);margin-top:var(--g-12)}
+.welcome-actions button{min-height:36px;padding:var(--g-8) var(--g-16);font-size:var(--t-body)}
+@media(max-width:759px){.welcome-actions button{min-height:44px}}
+.due-chip{font-size:var(--t-small);line-height:16px;padding:0 var(--g-4);border-radius:var(--r-4);background:var(--field);color:var(--ink);white-space:nowrap}
+.due-chip.overdue{color:var(--danger);font-weight:600}
+.outline-row.selected .due-chip{background:transparent;color:inherit;box-shadow:inset 0 0 0 1px currentColor}
+.next-prompt-actions{display:flex;flex-wrap:wrap;gap:var(--g-8)}
+#notice .next-prompt-actions button{min-height:36px;color:var(--on-accent);background:transparent;border-color:var(--edge)}
+/* The finished-parent prompt wraps: its words take the first line, its buttons a full-width row below (X2). */
+#notice:has(>.next-prompt-actions){flex-wrap:wrap;align-items:flex-start;row-gap:var(--g-8)}
+#notice>span:has(~.next-prompt-actions){flex:1 1 0;align-self:center}
+#notice>.next-prompt-actions{order:1;flex:1 0 100%}
+@media(max-width:759px){#notice .next-prompt-actions button{flex:1 1 auto;min-height:44px}}
+/* Beta: the sample is a small capsule at the top of the task pane; its ✕ starts empty. */
+body[data-profile=beta] .focus>#welcome{flex-shrink:0;display:flex;align-items:center;gap:var(--g-2);width:fit-content;margin:var(--g-12) 0 var(--g-16);padding:0 var(--g-2) 0 var(--g-8);border-radius:var(--r-full);background:var(--field);font-size:var(--t-small);line-height:24px;color:var(--soft)}
+body[data-profile=beta] #welcome-empty{display:flex;align-items:center;justify-content:center;width:24px;height:24px;min-height:0;padding:0;border:0;border-radius:var(--r-full);background:none;color:var(--soft)}
+body[data-profile=beta] :is(#welcome-move,#welcome-help){min-height:24px;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:none;color:var(--accent-ink);font-size:inherit;line-height:inherit}
+body[data-profile=beta] :is(#welcome-move,#welcome-help):hover{background:var(--line)}
+body[data-profile=beta] #welcome-empty:hover{color:var(--ink);background:var(--line)}
+body[data-profile=beta] :is(#welcome-empty,#empty-new,#capture-dialog) svg{fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
+body[data-profile=beta] #welcome-empty svg{width:var(--i-16);height:var(--i-16);--stroke:var(--stroke-16)}
+@media(min-width:760px){body[data-profile=beta] .focus>#welcome{margin-left:var(--g-4)}}
+/* Beta: an empty workspace is one large ＋, with the sample beneath it while there is nothing else. */
+body[data-profile=beta] .empty-start{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--g-12);padding:var(--g-32) 0}
+body[data-profile=beta] #empty-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--g-8);min-height:96px;padding:0 var(--g-32);border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:transparent;color:var(--ink);font-size:var(--t-read)}
+body[data-profile=beta] #empty-new:hover{color:var(--ink);background:var(--field)}
+body[data-profile=beta] #empty-new svg{width:var(--i-24);height:var(--i-24);--stroke:var(--stroke-24)}
+body[data-profile=beta] :is(#empty-sample,#empty-move,#empty-help){border:0;background:none;color:var(--accent-ink);padding:var(--g-4) var(--g-8);font-size:var(--t-body)}
+body[data-profile=beta] :is(#empty-sample,#empty-move,#empty-help):hover{color:var(--accent-ink);text-decoration:underline}
+/* Beta New task sheet: as tall as its fields; ✕ keeps the draft, Save is the one filled action, and once there is text a trash
+   at the bottom left discards it, as in the property popovers. */
+body[data-profile=beta] #capture-dialog{height:fit-content}
+body[data-profile=beta] #capture-dialog .capture-heading{justify-content:space-between;gap:var(--g-4);padding:var(--g-8) var(--g-12);border-bottom:0}
+body[data-profile=beta] #capture-keep{margin-right:0}
+body[data-profile=beta] .capture-foot{display:flex;padding:0 var(--g-12) var(--g-8);margin-top:calc(-1*var(--g-8))}body[data-profile=beta] .capture-foot:not(:has(>:not([hidden]))){display:none}
+body[data-profile=beta] #capture-dialog .capture-content{flex:1 1 auto;padding:var(--g-4) var(--g-16) var(--g-16);gap:var(--g-12)}
+body[data-profile=beta] :is(#capture-keep,#capture-cancel){display:flex;align-items:center;justify-content:center;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:var(--r-full);background:transparent;color:var(--soft)}
+body[data-profile=beta] :is(#capture-keep,#capture-cancel):hover:not(:disabled){color:var(--ink);background:var(--field)}
+body[data-profile=beta] #capture-cancel:hover:not(:disabled){color:var(--danger)}
+body[data-profile=beta] #capture-cancel[hidden]{display:none}
+body[data-profile=beta] #capture-dialog .capture-icon{width:18px;height:18px}
+body[data-profile=beta] #capture-title{font-size:var(--t-read)}
+body[data-profile=beta] .capture-row{display:flex;align-items:center;gap:var(--g-8)}
+body[data-profile=beta] .capture-content .capture-parent-field{flex:1;min-width:0;flex-direction:row;align-items:center;gap:var(--g-8);font-weight:400;color:var(--soft)}
+body[data-profile=beta] .capture-parent-field select{flex:1;min-width:0;color:var(--ink)}
+body[data-profile=beta] #capture-dialog .capture-problem-bar{padding:0 var(--g-16) var(--g-8)}
+/* Round 4: the one confirmation shape, a short bold question, then a plain Cancel on the left and the filled verb on the right. */
+body[data-profile=beta] .capture-confirm{padding:var(--g-16) var(--g-16) var(--g-16)}
+body[data-profile=beta] .capture-confirm h2{margin:0 0 var(--g-16);font-size:var(--t-read);font-weight:600}
+body[data-profile=beta] .capture-confirm #capture-problem:empty{display:none}
+body[data-profile=beta] .capture-confirm .capture-actions{justify-content:space-between;padding:0;border:0}
+body[data-profile=beta] .capture-confirm .capture-actions>#capture-edit{padding:0 var(--g-12);background:transparent;color:var(--ink)}
+body[data-profile=beta] .capture-confirm .capture-actions>#capture-edit:hover{background:var(--field)}
+body[data-profile=beta] .capture-confirm .capture-actions>#capture-discard{padding:0 var(--g-16);border-radius:var(--r-full);background:var(--danger-fill);color:var(--on-accent);font-weight:600}
+@media(max-width:759px){
+ body[data-profile=beta] #welcome-move{min-height:44px;margin:calc(-1*var(--g-8)) 0}
+ body[data-profile=beta] #welcome-empty{width:44px;height:44px;min-height:44px;margin:calc(-1*var(--g-8)) calc(-1*var(--g-8)) calc(-1*var(--g-8)) calc(-1*var(--g-8))}
+ body[data-profile=beta] .empty-start{min-height:60vh}
+ body[data-profile=beta] :is(#capture-keep,#capture-cancel){width:44px;height:44px;min-height:44px}
+}

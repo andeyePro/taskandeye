@@ -1,0 +1,33 @@
+import{validate,timestamp,type Workspace}from'./model';
+import{parseNativeBridge,nativeMessageDraftSources,type NativeMessageDraftFields,type NativeMessageDraftDecision,type NativeMessageRecovery}from'./native-schema';
+import{draftFor,setMessageDraft,messageText,messageRevision}from'./conversation';
+import{digest}from'./personal-schema';
+export type NativeMessageReview={version:1;workspaceId:string;key:string;taskId:string;expected:string;proposal:NativeMessageDraftFields;webRevision:number;separateAcknowledged:boolean;targetRevision:string|null;recipientId:string|null};
+export const messageDraftFields=(d:NativeMessageDraftFields):NativeMessageDraftFields=>({text:d.text,replyTo:d.replyTo});
+export function messageDraftSource(w:Workspace,key:string){if(!w.nativeImport)throw new Error('Native source archive missing.');const{bridge,source}=parseNativeBridge(w.nativeImport.bridgeJSON,w.dependencyPolicy),d=nativeMessageDraftSources(bridge,source).find(d=>d.source.key===key);if(!d)throw new Error('Native message draft missing.');return d;}
+const pending=(w:Workspace,key:string):NativeMessageRecovery=>{const d=w.nativeMessageDrafts?.find(d=>d.key===key);if(!d)throw new Error('This native message draft already has a decision. Source text remains preserved.');return d};
+const expected=(w:Workspace,key:string)=>{const d=pending(w,key);return digest([w.id,w.nativeImport?.bridgeSHA256,w.personal,w.tasks.find(t=>t.id===d.taskId),d,w.messages?.filter(m=>m.taskId===d.taskId)??[],draftFor(w,d.taskId),w.editDrafts?.filter(e=>w.messages?.some(m=>m.id===e.messageId&&m.taskId===d.taskId))??[]])};
+export function nativeMessageNeedsSeparate(w:Workspace,key:string):boolean{const d=messageDraftSource(w,key);return d.snapshot.mutationID===null||d.snapshot.matches.length>0;}
+export function updateNativeMessageDraft(w:Workspace,key:string,value:NativeMessageDraftFields):boolean{const d=pending(w,key),fields=messageDraftFields(value);if(JSON.stringify(fields)===JSON.stringify(messageDraftFields(d)))return false;const old=structuredClone(d);Object.assign(d,fields,{webRevision:d.webRevision+1});try{validate(w)}catch(e){Object.assign(d,old);throw e}return true;}
+export const nativeReplyTarget=(w:Workspace,taskId:string,replyTo:string|null)=>w.messages?.find(m=>m.id===replyTo&&m.taskId===taskId&&m.withdrawnAt===undefined);
+export function previewNativeMessageDraft(w:Workspace,key:string,separateAcknowledged=false):NativeMessageReview{validate(w);const d=pending(w,key),target=nativeReplyTarget(w,d.taskId,d.replyTo);return{version:1,workspaceId:w.id,key,taskId:d.taskId,expected:expected(w,key),proposal:messageDraftFields(d),webRevision:d.webRevision,separateAcknowledged:separateAcknowledged===true,targetRevision:target?messageRevision(target):null,recipientId:target?.actorId??(d.replyTo===null?w.personal?.importedAgentId??null:null)};}
+export function resolveNativeMessageDraft(w:Workspace,review:NativeMessageReview,kind:NativeMessageDraftDecision['kind'],at=Date.now()):boolean{
+ validate(w);if(review.version!==1||review.workspaceId!==w.id||!timestamp(at)||!['stage','use-existing','keep-source'].includes(kind)||typeof review.separateAcknowledged!=='boolean')throw new Error('Invalid native message draft review.');
+ const prior=w.nativeMessageDraftDecisions?.find(d=>d.key===review.key);if(prior){if(prior.kind===kind&&prior.webRevision===review.webRevision&&JSON.stringify(prior.proposal)===JSON.stringify(review.proposal)&&prior.separateAcknowledged===review.separateAcknowledged&&prior.taskId===review.taskId)return false;throw new Error('This message draft already has a saved decision. Original text remains preserved.');}
+ const d=pending(w,review.key);if(d.taskId!==review.taskId||d.webRevision!==review.webRevision||JSON.stringify(messageDraftFields(d))!==JSON.stringify(review.proposal)||review.expected!==expected(w,review.key))throw new Error('The task, reply context or draft changed. Review again; nothing was staged.');
+ const source=messageDraftSource(w,review.key);let webDraftId:string|null=null,sourceMessageId:string|null=null,targetRevision:string|null=null,recipientId:string|null=null;let stagedDrafts:Workspace['drafts'];
+ if(kind==='use-existing'){const matches=source.snapshot.matches;if(matches.length!==1||matches[0].match!=='exact'||!w.messages?.some(m=>m.id===matches[0].receipt.message_id&&m.taskId===d.taskId))throw new Error('No unambiguous committed native message to use. Keep the source or review a new unsent draft.');sourceMessageId=matches[0].receipt.message_id;}
+ if(kind==='stage'){
+  if(!d.text.trim()||[...d.text].length>8000)throw new Error('Use1–8000 characters for the new unsent message. Source draft kept.');
+  if(nativeMessageNeedsSeparate(w,d.key)&&!review.separateAcknowledged)throw new Error('Review prior or unknown native operation history and explicitly choose a new unsent web draft.');
+  if(draftFor(w,d.taskId)||w.editDrafts?.some(e=>w.messages?.some(m=>m.id===e.messageId&&m.taskId===d.taskId)))throw new Error('A web conversation draft already exists. Finish or retain it before staging another; both copies are kept.');
+  const target=nativeReplyTarget(w,d.taskId,d.replyTo);
+  if(d.replyTo!==null&&(!target||target.recipientId!==w.personal?.humanId||messageRevision(target)!==review.targetRevision))throw new Error('Review an available incoming reply target, or explicitly choose a standalone message. Original source context is kept.');
+  const candidate=structuredClone(w);setMessageDraft(candidate,d.taskId,d.text,d.replyTo,target?{revision:messageRevision(target),text:messageText(target)}:undefined);const staged=draftFor(candidate,d.taskId)!;
+  if(d.replyTo===null){staged.actorId=w.personal!.humanId;staged.recipientId=w.personal!.importedAgentId!;}
+  if(staged.id===source.snapshot.mutationID||w.messages?.some(m=>m.id===staged.id))throw new Error('Fresh web draft identity collision. Source kept for retry.');
+  if(staged.recipientId!==review.recipientId)throw new Error('The reviewed recipient changed. Review routing again.');webDraftId=staged.id;targetRevision=staged.replyRevision??null;recipientId=staged.recipientId??null;stagedDrafts=candidate.drafts;
+ }
+ const decision:NativeMessageDraftDecision={id:crypto.randomUUID(),key:d.key,taskId:d.taskId,kind,at,author:'local',model:null,webRevision:d.webRevision,proposal:structuredClone(review.proposal),separateAcknowledged:review.separateAcknowledged,webDraftId,sourceMessageId,targetRevision,recipientId};
+ const next:Workspace={...w,nativeMessageDrafts:w.nativeMessageDrafts!.filter(x=>x.key!==d.key),nativeMessageDraftDecisions:[...(w.nativeMessageDraftDecisions??[]),decision],...(stagedDrafts?{drafts:stagedDrafts}:{})};validate(next);Object.assign(w,next);return true;
+}

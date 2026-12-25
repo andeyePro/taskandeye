@@ -1,0 +1,124 @@
+.layout{position:relative;grid-template-columns:197px minmax(0,1fr)}
+.layout[data-sidebar-visible="false"]{grid-template-columns:var(--side-rail,0px) minmax(0,1fr)}
+.layout[data-sidebar-visible="false"]>.task-pane,.layout[data-sidebar-visible="false"]>.task-pane>.focus{grid-column:2}
+.layout[data-sidebar-visible="false"]>.outline,.layout[data-sidebar-visible="false"]>.sidebar-separator{display:none}
+.sidebar-toggle{flex:0 0 32px;width:32px;height:var(--h);padding:var(--g-4);display:grid;place-items:center}
+.sidebar-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* On a phone the button to the list has a bar under it while the list shows. */
+body[data-profile=beta] .phone-pane-switch{position:relative}
+body[data-profile=beta] .phone-pane-switch[aria-expanded=true]::after{content:"";position:absolute;bottom:0;left:calc(50% - var(--g-8));width:var(--g-16);height:var(--w-bold);border-radius:var(--r-full);background:var(--accent-ink)}
+.panel-edge{position:absolute;z-index:1;top:0;bottom:0;width:9px;transform:translateX(-50%);cursor:col-resize;touch-action:none}.sidebar-separator{left:197px}
+.panel-edge:focus-visible{outline:var(--w-focus) solid var(--accent-ink);outline-offset:calc(-1*var(--w-focus))}
+@media(min-width:760px) and (max-width:900px){.workspace-toolbar-actions{flex-shrink:1;min-width:0;flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:759px){.sidebar-separator{display:none}.layout{display:flex;flex-direction:column}.layout[data-sidebar-visible="false"]>.outline{display:none}}
+/* Native greys the selected row while focus is elsewhere in the window. */
+.workspace-shell:has(:focus) .outline:not(:focus-within) .outline-row.selected{background:var(--wash);color:var(--ink)}
+/* Beta: the open task is the one solid row, focused or not. */
+@media(forced-colors:none){body[data-profile=beta] .outline-row.selected,body[data-profile=beta] .workspace-shell:has(:focus) .outline:not(:focus-within) .outline-row.selected{background:var(--accent);color:var(--on-accent)}
+ body[data-profile=beta] .outline-row.selected :is(.due-chip,.due-chip.overdue,.row-glyph,.branch-toggle,.task-row-title){color:inherit;stroke:currentColor}}
+/* Beta: the ⋯ menu leads with Open / All / Completed, a tick on the chosen view; a dot on ⋯ says the outline is filtered otherwise. */
+body[data-profile=beta] .outline-head{justify-content:flex-end;margin-bottom:var(--g-4)}
+/* The panel's orders (app/sidebar-head.ts orderSwitch): four in one track, the chosen one's picture filled. */
+body[data-profile=beta] .task-row-priority>.order-glyph{width:12px;height:12px;margin-right:var(--g-2);vertical-align:-2px;fill:currentColor}
+body[data-profile=beta] .outline-order{container-type:inline-size;display:flex;flex:1 1 0;min-width:0;margin:0 var(--g-4) 0 0;padding:var(--g-2);border:0;border-radius:var(--r-full);background:var(--field)}
+body[data-profile=beta] .outline-order label{position:relative;display:flex;flex:1 1 auto;align-items:center;justify-content:center;gap:var(--g-4);min-width:0;height:28px;padding:0 var(--g-8);border-radius:var(--r-full);color:var(--soft);font-size:var(--t-small);cursor:pointer}
+body[data-profile=beta] .outline-order input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+body[data-profile=beta] .outline-order svg{flex:none;width:var(--i-16);height:var(--i-16);--stroke:var(--stroke-16)}
+body[data-profile=beta] .outline-order label>:checked~svg{fill:currentColor}
+body[data-profile=beta] .outline-order label:has(:checked){background:var(--accent);color:var(--on-accent);font-weight:600}
+body[data-profile=beta] .outline-order label:not(:has(:checked)):hover{color:var(--ink)}
+body[data-profile=beta] .outline-order label:has(:focus-visible){outline:var(--w-focus) solid var(--accent-ink);outline-offset:-1px}
+/* A blocked row (blocked-rows.ts): its title a little greyer, never under the grey of small print, and the picture of what blocks it before it, a
+   button. Drawn at the size of the row's other pictures; what a finger presses is 44 px (touch.css). */
+body[data-profile=beta] .outline-row[data-blocked]:not(.selected) .task-row-title{color:color-mix(in srgb,var(--ink) 35%,var(--soft))}
+body[data-profile=beta] .row-blocker{position:relative;display:grid;place-items:center;flex:none;width:24px;height:24px;min-height:0;padding:0;border:0;border-radius:var(--r-4);background:none;color:var(--soft);cursor:pointer}
+body[data-profile=beta] .row-blocker>svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke-16);stroke-linecap:round;stroke-linejoin:round}
+body[data-profile=beta] .row-blocker:hover{background:var(--field);color:var(--ink)}
+body[data-profile=beta] .outline-row[data-opening]{background:var(--wash)}
+body[data-profile=beta] .outline-row.selected .row-blocker{color:inherit}
+body[data-profile=beta] .outline-row.selected .row-blocker:hover{background:none}
+body[data-profile=beta] .outline-row.selected .row-blocker:focus-visible{outline-color:currentColor}
+body[data-profile=beta] .row-blocked{margin:0 var(--g-8) var(--g-8) calc(var(--g-32) + var(--g-8));color:var(--soft);font-size:var(--t-small);overflow-wrap:anywhere}
+body[data-profile=beta] .row-blocked a{color:var(--accent-ink)}
+body[data-profile=beta] .outline-none{margin:var(--g-12) var(--g-8);color:var(--soft);font-size:var(--t-body)}
+@container(max-width:199px){body[data-profile=beta] .outline-order label>span{display:none}}
+@container(max-width:399px){body[data-profile=beta] .outline-order label>:where(input):not(:checked)~span{display:none}}
+@media(max-width:759px),(pointer:coarse){body[data-profile=beta] .outline-order label{height:40px;font-size:var(--t-body)}body[data-profile=beta] .outline-order input{inset:-2px 0;height:calc(100% + 4px)}}
+@media(forced-colors:active){body[data-profile=beta] .outline-order label:has(:checked){outline:var(--w-bold) solid Highlight}}
+body[data-profile=beta] .outline-menu-trigger[data-filtered]{position:relative;color:var(--ink)}
+body[data-profile=beta] .outline-menu-trigger[data-filtered]::after{content:'';position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:var(--r-full);background:var(--accent)}
+body[data-profile=beta] .outline-filter{border:0;margin:0;padding:0;min-width:0}
+body[data-profile=beta] .outline-filter label{position:relative;display:flex;align-items:center;gap:var(--g-4);min-height:28px;padding:0 var(--g-8) 0 var(--g-4);border-radius:var(--r-8);cursor:pointer}
+body[data-profile=beta] .outline-filter input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+body[data-profile=beta] .outline-filter svg{flex:none;width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;visibility:hidden;--stroke:var(--stroke-16)}
+body[data-profile=beta] .outline-filter label>:checked~svg{visibility:visible}
+body[data-profile=beta] .outline-filter label:is(:hover,:has(:focus-visible)){background:var(--field)}
+body[data-profile=beta] .outline-menu-popup [role=separator]{height:1px;margin:var(--g-4) 0;background:var(--line)}
+body[data-profile=beta] .outline-menu-popup button{padding-left:var(--g-24)}
+/* Beta rows: a glyph, named on hover, marks a draft, an archived or an abandoned task; an outline with every task done shows a faint tick. */
+body[data-profile=beta] .row-glyph{flex:none;width:var(--i-16);height:var(--i-16);fill:none;stroke:var(--soft);stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] .outline-done{margin:var(--g-24) 0;text-align:center;font-size:var(--t-title);color:var(--soft)}
+/* Beta search: a funnel beside the field picks the scope and is tinted while it is not All; Escape clears. */
+body[data-profile=beta] #sidebar-search:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--g-4)}
+body[data-profile=beta] #sidebar-search .search-label{flex:1 1 0;min-width:0}
+body[data-profile=beta] #sidebar-search .search-filters{flex:none;margin:var(--g-12) 0 var(--g-8)}
+body[data-profile=beta] #sidebar-search .search-tools{flex:1 0 100%}
+body[data-profile=beta] .search-scope{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-8);color:var(--soft)}
+body[data-profile=beta] .search-scope:hover{background:var(--field);color:var(--ink)}
+body[data-profile=beta] .search-scope.scoped{color:var(--accent-ink)}
+body[data-profile=beta] .search-scope:has(:focus-visible){outline:var(--w-focus) solid var(--accent-ink);outline-offset:1px}
+body[data-profile=beta] .search-scope svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] .search-scope select{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+@media(max-width:759px),(pointer:coarse){body[data-profile=beta] .outline-filter label{min-height:44px}body[data-profile=beta] .search-scope{width:44px;height:44px}}
+/* Beta phone: the list pane fills the screen below the toolbar and its outline scrolls inside it, ending above the home indicator. */
+@media(max-width:759px){
+ body[data-profile=beta] .workspace-shell:has(.layout[data-phone-pane="outline"]){height:100dvh}
+ body[data-profile=beta] .workspace-shell .layout[data-phone-pane="outline"]{flex:1 1 auto;min-height:0}
+ body[data-profile=beta] .workspace-shell .layout[data-phone-pane="outline"]>.outline{flex:1 1 auto;min-height:0;max-height:none}
+ body[data-profile=beta] .outline{padding-bottom:calc(var(--g-12) + env(safe-area-inset-bottom))}
+}
+/* Round 5, P4: a list with no branches keeps no disclosure gutter. */
+body[data-profile=beta] nav[aria-label="Task outline"]:not(:has(.branch-toggle)) .branch-space{display:none}
+/* A long touch on a row selects it and a quick tap ticks or opens it: neither selects text, shows a callout or zooms the page. */
+body[data-profile=beta] nav[aria-label="Task outline"]{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* Beta Completed today's time window: opens in place of the outline menu, segments over a number and a unit. */
+body[data-profile=beta] .completed-when{position:absolute;inset:100% 0 auto auto;z-index:5;display:grid;gap:var(--g-8);width:max-content;max-width:calc(100vw - 32px);padding:var(--g-12);border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:var(--raised);box-shadow:var(--lift)}
+body[data-profile=beta] .completed-when[hidden]{display:none}
+body[data-profile=beta] .completed-when-range{display:flex;align-items:center;gap:var(--g-8);color:var(--soft)}
+body[data-profile=beta] .completed-when-range>input{width:64px;min-height:var(--h);margin:0}
+body[data-profile=beta] .completed-when-range>select{min-height:var(--h);margin:0}
+body[data-profile=beta] .completed-when-range>input[aria-invalid=true]{border-color:var(--danger)}
+body[data-profile=beta] .outline-filter label:has([value=completed-today]){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media(max-width:759px),(pointer:coarse){body[data-profile=beta] .completed-when-range>:is(input,select){min-height:var(--h-touch)}}
+@media(prefers-color-scheme:dark){body[data-profile=beta] .completed-when{border-color:transparent}}
+body[data-profile=beta] #outline-people-toggle{display:flex;align-items:center;gap:var(--g-4);padding-left:var(--g-4)}
+body[data-profile=beta] #outline-people-toggle svg{flex:none;width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] #outline-people-toggle[data-on]>svg:first-child{fill:currentColor}
+body[data-profile=beta] #outline-people-toggle .people-chevron{width:14px;height:14px;margin-left:auto;color:var(--soft)}
+body[data-profile=beta] #outline-people-toggle[aria-expanded=true] .people-chevron{transform:rotate(90deg)}
+body[data-profile=beta] .outline-menu-popup{min-width:min(220px,calc(100vw - 32px));max-width:min(220px,calc(100vw - 32px))}
+body[data-profile=beta] .outline-menu-popup .filter-row{display:flex;align-items:center}
+body[data-profile=beta] .outline-menu-popup .filter-row>button{flex:none;width:auto;margin:0;padding:0 var(--g-4)}
+body[data-profile=beta] .outline-menu-popup .filter-row>:is(.filter-expand,.filter-option){display:flex;flex:1;min-width:0;align-items:center;gap:var(--g-8);text-align:left}
+body[data-profile=beta] .outline-menu-popup .filter-option span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-profile=beta] .outline-menu-popup .filter-option .reply-avatar{flex:none}
+body[data-profile=beta] .filter-options{padding-left:var(--g-12)}
+body[data-profile=beta] .filter-options[hidden],body[data-profile=beta] .filter-pins[hidden]{display:none}
+body[data-profile=beta] .filter-expand .people-chevron{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:var(--stroke-16);stroke-linecap:round;stroke-linejoin:round;color:var(--soft)}
+body[data-profile=beta] .filter-expand[aria-expanded=true] .people-chevron{transform:rotate(90deg)}
+body[data-profile=beta] .filter-box{flex:none;width:18px;height:18px}
+body[data-profile=beta] .filter-box rect{fill:none;stroke:currentColor;stroke-width:var(--stroke)}
+body[data-profile=beta] .filter-box :is(.tick,.dash){fill:none;stroke:var(--on-accent);stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;opacity:0}
+body[data-profile=beta] :is([aria-checked=true],[aria-checked=mixed])>.filter-box rect{fill:var(--accent);stroke:var(--accent)}
+body[data-profile=beta] [aria-checked=true]>.filter-box .tick,body[data-profile=beta] [aria-checked=mixed]>.filter-box .dash{opacity:1}
+body[data-profile=beta] .filter-branch[data-set]>.filter-row>.filter-expand,body[data-profile=beta] .filter-option:is([aria-checked=true],[aria-checked=mixed]),body[data-profile=beta] #outline-people-toggle[data-on]{color:var(--accent-ink)}
+body[data-profile=beta] .filter-pin{color:var(--soft)}
+body[data-profile=beta] .filter-pin svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+body[data-profile=beta] .filter-pin[aria-checked=true]{color:var(--accent-ink)}
+body[data-profile=beta] .filter-pin[aria-checked=true] svg{fill:currentColor}
+body[data-profile=beta] .outline-menu-trigger[data-people-filter]>svg{grid-area:1/1}
+body[data-profile=beta] .outline-menu-trigger svg.people-mark{width:var(--i-16);height:var(--i-16);margin:var(--g-4) var(--g-8) 0 0;fill:currentColor;color:var(--accent-ink);--stroke:var(--stroke-16)}
+body[data-profile=beta] .outline-menu-popup button[hidden]{display:none}
+body[data-profile=beta] .people-empty{padding:var(--g-8) var(--g-4);color:var(--soft);font-size:var(--t-body)}
+body[data-profile=beta] .people-empty p{margin:0 0 var(--g-8)}
+@media(max-width:759px),(pointer:coarse){body[data-profile=beta] .outline-menu-popup .filter-row>button:not(.filter-expand,.filter-option){min-width:var(--h-touch)}body[data-profile=beta] .people-empty button{min-height:var(--h-touch)}}

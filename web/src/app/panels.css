@@ -1,0 +1,88 @@
+/* The window's panels: the list, the notes and the messages (panels.ts, native-sidebar.ts). data-show on .layout says which of notes and
+   messages show; both, and layout.css puts them beside each other where there is room. */
+/* Hidden: what a panel holds goes, but not the title and what the task is set to, nor a question that waits for an answer. */
+body[data-profile=beta] [data-show=notes] .focus>:is(.conversation,#message-form){display:none}
+body[data-profile=beta] [data-show=messages] .focus:where([data-composer]):not(#_)>.detail-scroll>:is([data-search-context],.task-essentials:not(:has(>:is(.parent-guidance,.archive-banner)))),
+body[data-profile=beta] [data-show=messages] .focus:where([data-composer]):not(#_)>.detail-scroll>.task-essentials>:not(.parent-guidance,.archive-banner){display:none}
+body[data-profile=beta] [data-show=messages] .focus>.conversation{margin-top:0;border-top:0}
+/* On a computer the title and what the task is set to stay above the messages, which scroll by themselves. */
+@media(min-width:760px){
+ body[data-profile=beta] [data-show=messages] .focus:has(>#message-form){overflow:hidden;padding-bottom:0}
+ body[data-profile=beta] [data-show=messages] .focus>#message-form{padding-bottom:var(--g-12)}
+ body[data-profile=beta] [data-show=messages] .focus:has(>#message-form)>.task-heading{position:relative;top:auto}
+ body[data-profile=beta] [data-show=messages] .focus:has(>#message-form)>.conversation{flex:1 1 0;min-height:0;margin-inline:calc(-1*var(--g-24));padding-inline:calc(var(--g-24) + var(--g-4));overflow:auto;overscroll-behavior-y:contain;border-top:var(--w-line) solid var(--line)}
+ body[data-profile=beta] [data-show=messages] .focus:has(>.conversation:not(.conversation-empty))>.detail-scroll{flex:none;max-height:45%;overflow:auto;padding-block:0}
+}
+/* On a phone the title is one line over them, with its deadline under it. */
+.head-due{display:none}.head-due>.due-chip{padding:0;border:0;background:none;box-shadow:none}.head-due>.due-chip>svg{display:none}
+@media(max-width:759px){
+ body[data-profile=beta] [data-show=messages] .focus[data-scrolled]>.task-heading{flex-wrap:wrap}
+ body[data-profile=beta] [data-show=messages] .focus[data-scrolled]>.task-heading>.head-due{display:block;order:9;flex:1 0 100%;margin-top:calc(-1*var(--g-8));padding-bottom:var(--g-4);padding-left:calc(var(--h-touch) + var(--g-4));font-size:var(--t-small);color:var(--soft)}
+}
+/* The strip a hidden panel leaves where it was. */
+.panel-rail{display:none}
+.panel-rail .panel-glyph{flex:none;width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke-20);stroke-linecap:round;stroke-linejoin:round}
+.panel-new{display:grid;place-items:center;flex:none;min-width:20px;height:20px;padding:0 var(--g-4);border-radius:var(--r-full);background:var(--accent);color:var(--on-accent);font-size:var(--t-small);font-weight:600;font-variant-numeric:tabular-nums}
+@media(min-width:760px){
+ body[data-profile=beta]{--rail:36px}
+ body[data-profile=beta] .layout{--side-rail:var(--rail)}
+ body[data-profile=beta] .panel-rail{flex-direction:column;align-items:center;gap:var(--g-12);width:var(--rail);min-width:0;height:100%;min-height:0;margin:0;padding:var(--g-12) 0;border:0;border-radius:0;background:var(--side);color:var(--soft);font-size:var(--t-body);font-weight:600}
+ body[data-profile=beta] .panel-rail:hover{background:var(--field);color:var(--ink)}
+ body[data-profile=beta] .panel-rail:focus-visible{outline-offset:calc(-1*var(--w-focus))}
+ body[data-profile=beta] .panel-word{writing-mode:vertical-rl}
+ body[data-profile=beta] .layout[data-sidebar-visible=false]>#side-rail{display:flex;grid-column:1;grid-row:1;border-right:var(--w-line) solid var(--line)}
+ body[data-profile=beta] .layout:not([data-show=both])>.task-pane{display:grid;grid-template-rows:minmax(0,1fr)}
+ body[data-profile=beta] .layout[data-show=notes]>.task-pane{grid-template-columns:minmax(0,1fr) auto}
+ body[data-profile=beta] .layout[data-show=messages]>.task-pane{grid-template-columns:auto minmax(0,1fr)}
+ body[data-profile=beta] .layout[data-show=notes]>.task-pane>.focus{grid-column:1}
+ body[data-profile=beta] .layout[data-show=messages]>.task-pane>.focus{grid-column:2}
+ body[data-profile=beta] .layout[data-show=messages]>.task-pane>#notes-rail{display:flex;border-right:var(--w-line) solid var(--line)}
+ body[data-profile=beta] .layout[data-show=notes]>.task-pane>#messages-rail{display:flex;grid-column:2;border-left:var(--w-line) solid var(--line)}
+ body[data-profile=beta] [data-show=messages] #jump-notes{display:none}
+}
+@media(min-width:760px) and (pointer:coarse){body[data-profile=beta]{--rail:44px}}
+/* The edge between notes and messages, on the messages' side so it is clear of the notes' scroll bar and words. */
+#notes-edge{display:none}
+body[data-profile=beta] .task-pane{position:relative}
+html[data-messages-w] body[data-profile=beta] .task-pane{--messages:clamp(320px,var(--messages-w),calc(100% - 320px));--panels:minmax(0,1fr) var(--messages)}
+@container task (min-width:820px){
+ body[data-profile=beta] [data-show=both]>.task-pane:has(>.focus>#message-form)>#notes-edge{display:block;left:calc(100% - var(--messages,52.83%));transform:translateX(-1px)}
+}
+/* Every edge shows it can be dragged: a short grip, and the whole line once pointed at, focused or moved. */
+@media(min-width:760px){
+ body[data-profile=beta] .panel-edge::after{content:"";position:absolute;top:calc(50% - 20px);left:calc(50% - 2px);width:4px;height:40px;border-radius:var(--r-full);background:var(--edge);opacity:.55}
+ body[data-profile=beta] #notes-edge::after{left:-1px}
+ body[data-profile=beta] .panel-edge:is(:hover,:active,:focus-visible)::after{background:var(--accent-ink);opacity:1}
+ body[data-profile=beta] .panel-edge:is(:hover,:active)::before{content:"";position:absolute;inset:0 auto 0 calc(50% - 1px);width:2px;background:var(--accent-ink)}
+ body[data-profile=beta] #notes-edge:is(:hover,:active)::before{left:0}
+}
+/* A finger has 44 px across at the grip, and the words beside the rest of the edge stay free to press. */
+@media(min-width:760px) and (pointer:coarse){body[data-profile=beta] .panel-edge>i{position:absolute;top:calc(50% - 44px);left:calc(50% - 22px);width:44px;height:88px}}
+/* A phone shows one at a time: the button beside the title goes to the other, and hidden messages keep a bar where the box was. */
+body[data-profile=beta] #jump-messages{display:none;position:relative}
+#jump-messages>.panel-new{position:absolute;top:0;right:-2px}
+@media(max-width:759px){
+ body[data-profile=beta] #jump-messages{flex-basis:44px;width:44px;height:44px}
+ body[data-profile=beta] [data-show=both] .focus:not([data-scrolled]) #jump-messages,body[data-profile=beta] [data-show=notes] #jump-messages,body[data-profile=beta] [data-show=messages] .focus #jump-notes{display:grid}
+ body[data-profile=beta] [data-show=notes] .focus #jump-notes{display:none}
+ /* The circle beside the title, where there is no message box to hold it. */
+ body[data-profile=beta] .focus:not([data-scrolled])>.task-heading>.step-task~#done~.task-heading-editor{flex-basis:calc(100% - 104px)}
+ body[data-profile=beta] .focus:not([data-scrolled])>.task-heading>.step-task~.step-task~#done~.task-heading-editor{flex-basis:calc(100% - 156px)}
+ body[data-profile=beta] [data-phone-pane=task][data-show=notes]>.task-pane>#messages-rail{display:flex;flex:none;align-items:center;justify-content:center;gap:var(--g-8);width:100%;min-height:44px;padding:var(--g-4) var(--g-16) calc(var(--g-4) + env(safe-area-inset-bottom));border:0;border-top:var(--w-line) solid var(--line);border-radius:0;background:var(--side);color:var(--ink);font-size:var(--t-body);font-weight:600}
+ html[data-keyboard] body[data-profile=beta] [data-show=notes]>.task-pane>#messages-rail{display:none}
+}
+@media(min-width:760px){body[data-profile=beta] .panel-row{display:none}}
+/* Slid past a panel's least width, the bar it will leave shows at once, filled, while the edge is still held; letting go closes it. */
+body[data-profile=beta] .layout[data-edge-shut] .panel-edge[data-held]{display:block;opacity:0}
+body[data-profile=beta] .layout[data-edge-shut=side]>#side-rail,body[data-profile=beta] .layout[data-edge-shut=notes]>.task-pane>#notes-rail,body[data-profile=beta] .layout[data-edge-shut=messages]>.task-pane>#messages-rail{background:var(--wash);color:var(--accent-ink)}
+/* Notes above and messages below, in one column: the edge between them lies across it, and stays under the title or over the message box when
+   where they meet is out of sight. */
+#across-edge{display:none}
+@media(min-width:760px){
+ body[data-profile=beta] [data-show=both] .focus>#across-edge{display:block;position:sticky;top:var(--task-head,0px);bottom:var(--box-tall,0px);left:auto;z-index:2;flex:none;width:auto;height:var(--g-12);transform:none;background:var(--page-fill);cursor:row-resize}
+ body[data-profile=beta] .focus>#across-edge::after{top:calc(50% - 2px);left:calc(50% - 20px);width:40px;height:4px}
+ body[data-profile=beta] .focus>#across-edge:is(:hover,:active)::before{inset:calc(50% - 1px) 0 auto;width:auto;height:2px}
+ body[data-profile=beta] .focus>#across-edge+.conversation{margin-top:0}
+}
+@container task (min-width:820px){body[data-profile=beta] [data-show=both] .focus:has(>#message-form)>#across-edge{display:none}}
+@media(min-width:760px) and (pointer:coarse){body[data-profile=beta] .focus>#across-edge>i{top:calc(50% - 22px);left:calc(50% - 44px);width:88px;height:44px}}

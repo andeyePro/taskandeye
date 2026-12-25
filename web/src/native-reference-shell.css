@@ -1,0 +1,167 @@
+.workspace-primary-actions{display:flex;align-items:center;gap:0;flex-shrink:0}
+.workspace-primary-actions>.toolbar-icon{border:var(--w-line) solid var(--line);background:var(--page);text-decoration:none;width:36px}
+.workspace-primary-actions>#capture-link{border-radius:var(--r-8) 0 0 var(--r-8)}
+.workspace-primary-actions>#next{border-radius:0 var(--r-8) var(--r-8) 0;border-left:0}
+#next{display:inline-flex;align-items:center;align-self:stretch;gap:var(--g-2);padding:0 var(--g-8) 0 var(--g-8);white-space:nowrap}
+#next svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.toolbar-icon{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;padding:var(--g-4);border:0;background:transparent;color:inherit}
+.toolbar-icon svg{width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke-20);stroke-linecap:round;stroke-linejoin:round}
+#search-toggle{margin-left:var(--g-4)}
+#sidebar-search[hidden]{display:none}
+#sidebar-search{min-width:0;max-height:45dvh;overflow:auto;margin-inline:calc(-1*var(--g-8));padding-inline:var(--g-8)}
+.native-toolbar-settings .sidebar-status{padding:var(--g-8) var(--g-4)}
+.native-toolbar-settings #workspace-name-display{display:block;padding:var(--g-4);color:var(--soft)}
+.native-toolbar-settings #show-archived-branches{width:100%}
+.breadcrumb-top,.task-navigation [aria-current]{color:var(--soft);font-weight:400}
+@media(min-width:760px){
+ .focus{padding-bottom:0}
+ .task-title,.title-input{font-size:var(--t-title)}
+ .detail-scroll{display:flex;flex-direction:column;padding:0 var(--g-48) var(--g-12)}
+ .detail-scroll>*{flex-shrink:0}
+ .task-details{margin-top:0}
+ .conversation{min-height:94px}
+ .outline-menu-trigger{background:var(--field);border-radius:var(--r-8);padding:var(--g-4) var(--g-12);min-width:92px}
+ .outline-menu-popup{min-width:172px;max-width:172px}
+ /* Native rows are compact (TaskWorkspace.swift: a title of at most two lines over a caption line, 5 pt above and below). */
+ .outline-row{padding:0 var(--g-8)}
+ .outline-row .task-row-title{line-height:1.25}
+ .outline-row .task-row-meta{line-height:1.2}
+ .status-segments{margin:0 0 var(--g-16)}
+ .status-segments label{flex:1 1 auto}
+ .status-segments span{padding:var(--g-4) var(--g-8);font-size:var(--t-small);white-space:nowrap}
+ /* Native: a plain Composer label, then a two-segment Batch / This task control. */
+ .reply-composer-mode{border:0;padding:0;width:auto;margin:var(--g-8) auto 0;background:transparent;align-items:center}
+ .reply-composer-mode::before{content:'Composer';margin-right:var(--g-8);font-size:var(--t-body)}
+ .reply-composer-mode button{flex:0 0 auto;min-width:74px;font-size:var(--t-body);background:var(--field);border-radius:0}
+ .reply-composer-mode button:first-of-type{border-radius:var(--r-8) 0 0 var(--r-8)}
+ .reply-composer-mode button:last-of-type{border-radius:0 var(--r-8) var(--r-8) 0}
+ .reply-composer-mode button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:none;border-radius:var(--r-8)}
+ .conversation-title #toggle-archived:not([aria-pressed=true]){background:var(--field);border-color:transparent}
+ .batch-prompt{padding:0}
+ /* Native completion control: a grey pill holding the glyph; priority flag reads larger and bold. A completed row keeps its
+    filled circle and tick, as the native checkmark.circle.fill does (walk-through 2). */
+ .conversation-heading .conversation-completion{width:37px;min-height:22px;border-radius:var(--r-8);background:var(--field);color:var(--ink)}
+ .conversation-heading .completion-circle.completed{background:var(--ink);border-color:var(--ink);color:var(--page)}
+ .task-row-priority{font-weight:600}
+ .task-row-priority>span{font-size:var(--t-body);margin-right:var(--g-4)}
+ .batch-prompt p{margin:0;padding:var(--g-8) var(--g-24);border:var(--w-line) solid var(--line);border-bottom:0;border-radius:var(--r-8) var(--r-8) 0 0;background:var(--side)}
+ .native-toolbar-overflow:not([popover]){gap:var(--g-8)}
+}
+@media(max-width:759px){
+ .workspace-toolbar{flex-wrap:wrap}
+ .sidebar-toggle{min-width:44px;min-height:44px}
+ .toolbar-icon{min-width:44px;min-height:44px;width:44px;height:44px}
+ #search-toggle{margin-left:auto}
+ .native-toolbar-settings .time-filter{flex-wrap:wrap}
+}
+.native-toolbar-overflow[popover]>.toolbar-icon{display:flex;gap:var(--g-8)}
+.native-toolbar-overflow[popover]>.toolbar-icon::after{content:attr(aria-label)}
+
+.focus > #outline-birth{display:flex;flex-direction:column;min-height:0;height:100%}
+#outline-birth > p{margin:var(--g-8) var(--g-16);color:var(--soft)}
+#outline-birth .detail-scroll{flex:1;min-height:0;overflow:auto}
+/* D6: native window toolbar. The sidebar's tint runs up into the toolbar; the content half is plain,
+   with the separator under it only; controls are capsules rather than bordered boxes.
+   --toolbar-split is the visible sidebar width (generated per width in scripts/build.mjs). */
+@media(min-width:760px){
+ .workspace-toolbar{border-bottom:0;background:linear-gradient(var(--line),var(--line)) no-repeat right bottom/calc(100% - var(--toolbar-split,0px)) 1px,linear-gradient(90deg,var(--side) var(--toolbar-split,0px),var(--page) var(--toolbar-split,0px))}
+ .workspace-primary-actions{border-radius:var(--r-full);background:var(--page);box-shadow:var(--lift-low)}
+ .workspace-primary-actions>#capture-link,.workspace-primary-actions>#next,.workspace-primary-actions>.toolbar-icon{border:0;background:transparent}
+ .workspace-primary-actions>#capture-link{border-radius:var(--r-full) 0 0 var(--r-full)}
+ .workspace-primary-actions>#next{border-radius:0 var(--r-full) var(--r-full) 0}
+ .workspace-toolbar>.sidebar-toggle,.workspace-toolbar .toolbar-icon:not(.workspace-primary-actions>*),.workspace-toolbar-actions>button{border:0;border-radius:var(--r-full);background:var(--page);box-shadow:var(--lift-low)}
+}
+/* Phones: the logo mark stays; its name goes (it remains for assistive technology) so My next task fits on one row. */
+@media(max-width:759px){#next{font-size:var(--t-body);padding:0 var(--g-8);gap:0}#next svg{display:none}.workspace-toolbar>.brand .brand-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media(max-width:379px){#next{font-size:var(--t-body);padding:0 var(--g-8)}}
+/* Beta: My next task is the one filled control; every other toolbar control, + included, is a quiet glyph with a hover fill.
+   The brand leaves the toolbar (it remains the page heading for assistive technology; About carries the mark). */
+body[data-profile=beta] .workspace-toolbar :is(#search-toggle,.workspace-toolbar-actions>button){border-color:transparent;background:transparent;box-shadow:none}
+body[data-profile=beta] .workspace-toolbar :is(#search-toggle,.workspace-toolbar-actions>button):hover:not(:disabled){background:var(--field)}
+body[data-profile=beta] :is(.workspace-toolbar>.brand,.workspace-toolbar>.brand>*){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:760px){
+/* One colour from end to end, with one line under it: its buttons are wider than the side panel, so a bar divided where that ends was cut by them. */
+body[data-profile=beta] .workspace-toolbar{background:linear-gradient(var(--line),var(--line)) no-repeat bottom/100% 1px,var(--side)}}
+body[data-profile=beta] .workspace-primary-actions{gap:var(--g-8);border-radius:0;background:transparent;box-shadow:none}
+body[data-profile=beta] .workspace-primary-actions .toolbar-icon{position:relative;width:32px;border:0;border-radius:var(--r-full);background:transparent;box-shadow:none}
+body[data-profile=beta] .workspace-primary-actions .toolbar-icon:hover{background:var(--field)}
+body[data-profile=beta] .workspace-primary-actions #next{align-self:center;justify-content:center;width:32px;min-width:32px;height:32px;padding:0;border:0;border-radius:var(--r-full);background:var(--accent-fill);color:var(--on-accent);font-weight:600}
+body[data-profile=beta] .workspace-primary-actions #next:hover:not(:disabled){background:var(--accent-deep)}
+body[data-profile=beta] :is(#next,#post-next,.next-round) svg{width:var(--i-20);height:var(--i-20);stroke-width:2}
+body[data-profile=beta] .workspace-primary-actions #next:disabled{cursor:default}
+body[data-profile=beta] .next-group{display:flex;align-items:center;flex:none;gap:var(--g-4)}
+body[data-profile=beta] [data-energy]>.next-group{padding-right:var(--g-4);border-radius:var(--r-full);outline:var(--w-ring) solid var(--accent);outline-offset:-1.5px}
+body[data-profile=beta] .next-group:has(#next[data-mode]){outline-color:var(--mode)}
+body[data-profile=beta] .workspace-primary-actions .next-group>.energy-btn{border-block:var(--w-bold) solid transparent;background-clip:padding-box;padding:0}
+body[data-profile=beta] .workspace-primary-actions .next-group>button:focus-visible{outline-offset:-5px}
+body[data-profile=beta] .workspace-primary-actions .next-group>#next:focus-visible{outline-color:var(--on-accent)}
+body[data-profile=beta] .workspace-toolbar .bar-glyph{width:24px;height:24px;stroke-width:1.8;overflow:visible}
+body[data-profile=beta] .time-available-badge{position:absolute;top:-3px;right:-5px;padding:0 var(--g-4);border-radius:var(--r-full);background:var(--ink);color:var(--page);font-size:var(--t-small);font-weight:600;line-height:15px}
+body[data-profile=beta] #time-available{anchor-name:--time-available}
+body[data-profile=beta] .time-available-menu{position:fixed;inset:52px auto auto 16px;margin:0;padding:var(--g-4);background:var(--page);color:var(--ink);border:var(--w-line) solid var(--line);border-radius:var(--r-8);box-shadow:var(--lift)}
+@supports(top:anchor(bottom)){body[data-profile=beta] .time-available-menu{position-anchor:--time-available;inset:auto;top:calc(anchor(bottom) + 6px);left:anchor(left);position-try-fallbacks:flip-inline}}
+body[data-profile=beta] .time-available-menu .sidebar-status{padding:0;font-size:var(--t-body);color:var(--ink)}
+/* Quick wins first, under them: a switch, and how short and how long as one line. While it is on the clock wears a filled bolt. */
+.quick-first{display:grid;gap:var(--g-4);font-size:var(--t-body)}
+.quick-first p{display:flex;align-items:center;gap:var(--g-4);margin:0;color:var(--soft)}
+.quick-first select{width:auto;min-height:var(--h);font-size:var(--t-body)}
+.quick-first-switch{display:flex;align-items:center;gap:var(--g-8);min-height:var(--h);margin:0;cursor:pointer}
+@media(max-width:759px),(pointer:coarse){.quick-first-switch,.quick-first select{min-height:var(--h-touch)}}
+.quick-first-switch>svg{width:16px;height:16px;flex:none;color:var(--soft)}
+.quick-first[data-on] .quick-first-switch>svg{color:var(--accent-ink)}
+.quick-first-switch>.b-switch{margin-left:auto}
+body[data-profile=beta] .time-available-menu .quick-first{margin-top:var(--g-8);padding:var(--g-8) var(--g-4) 0;border-top:var(--w-line) solid var(--line)}
+body[data-profile=beta] .quick-first-badge{position:absolute;right:-4px;bottom:-3px;display:grid;place-items:center;width:16px;height:16px;border-radius:var(--r-full);background:var(--accent);color:var(--on-accent)}
+body[data-profile=beta] .quick-first-badge>svg{width:12px;height:12px;stroke:none}
+/* Beta Time available: five segments, Any 5 15 30 60, in the shared pill style; the chosen one is filled. */
+body[data-profile=beta] .time-available-menu{padding:var(--g-8)}
+body[data-profile=beta] .time-segments{display:flex;gap:var(--g-8);min-width:0;margin:0;padding:0;border:0}
+body[data-profile=beta] .time-segments label{position:relative;display:grid;place-items:center;min-width:40px;height:var(--h);padding:0 var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-full);background:transparent;cursor:pointer;font-variant-numeric:tabular-nums}
+body[data-profile=beta] .time-segments input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+body[data-profile=beta] .time-segments label:hover{background:var(--field)}
+body[data-profile=beta] .time-segments label:has(:checked){border-color:transparent;background:var(--accent);color:var(--on-accent);font-weight:600}
+body[data-profile=beta] .time-segments label:has(:focus-visible){outline:var(--w-focus) solid var(--accent-ink);outline-offset:var(--g-2)}
+body[data-profile=beta] .workspace-toolbar-actions>#outline-next{display:none}
+/* New task switched off (Settings, top-bar-setting.ts): out of the bar, and in a phone's ⋯ only. */
+body[data-profile=beta] .workspace-toolbar[data-no-new-task] .workspace-primary-actions>#capture-link{display:none}
+@media(min-width:760px){html body[data-profile=beta] .workspace-toolbar button[data-unfold=capture-link]{display:none}}
+/* A phone toolbar too crowded even for icons (fitToolbar): each control named in data-fold goes to ⋯, where its stand-in shows. */
+html body[data-profile=beta] :is([data-fold~=ask-help] #ask-help,[data-fold~=capture-link] #capture-link,[data-fold~=where-i-am] #where-i-am,[data-fold~=time-available] #time-available,[data-fold~=awaiting-open] #awaiting-open){display:none}
+html body[data-profile=beta] .workspace-toolbar:not([data-fold~=ask-help]) button[data-unfold=ask-help],html body[data-profile=beta] .workspace-toolbar:not([data-fold~=capture-link],[data-no-new-task]) button[data-unfold=capture-link],html body[data-profile=beta] .workspace-toolbar:not([data-fold~=where-i-am]) button[data-unfold=where-i-am],html body[data-profile=beta] .workspace-toolbar:not([data-fold~=time-available]) button[data-unfold=time-available],html body[data-profile=beta] .workspace-toolbar:not([data-fold~=awaiting-open]) button[data-unfold=awaiting-open]{display:none}
+@media(min-width:760px){body[data-profile=beta] .workspace-toolbar-actions>#native-settings{display:inline-grid}}
+body[data-profile=beta] #native-toolbar-more svg{stroke-width:3.2}
+/* Beta Settings, and the phone ⋯ menu that holds its items: one vertical menu, each row an icon and one word. */
+body[data-profile=beta] .native-toolbar-settings{padding:var(--g-8) 0;min-width:240px}
+body[data-profile=beta] .native-toolbar-settings:popover-open{display:flex;flex-direction:column;align-items:stretch}
+body[data-profile=beta] .native-toolbar-settings>button{display:flex;align-items:center;justify-content:flex-start;width:100%;padding:0 var(--g-12);border:0;border-radius:0;background:transparent;text-align:left;font-size:var(--t-body);font-weight:400}
+body[data-profile=beta] .native-toolbar-settings>button:hover:not(:disabled){background:var(--field)}
+body[data-profile=beta] :is(.native-toolbar-settings,.native-toolbar-overflow[popover])>button:not([hidden]){display:flex;align-items:center;justify-content:flex-start;gap:var(--g-8);padding:0 var(--g-12)}
+body[data-profile=beta] :is(.native-toolbar-settings,.native-toolbar-overflow[popover])>button svg{flex:none;width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke-20);stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:760px){body[data-profile=beta] .native-toolbar-settings>button{min-height:36px}}
+/* Beta phones: an ellipsis for More, 44 px glyphs, and no Next in list in More (its shortcut needs a keyboard).
+   The side panel's button leads the bar in both panes. */
+@media(max-width:759px){
+ body[data-profile=beta] #native-toolbar-overflow #outline-next{display:none}
+ body[data-profile=beta] #native-toolbar-more{width:44px;height:44px}
+ body[data-profile=beta] .workspace-primary-actions{gap:var(--g-2)}
+ body[data-profile=beta] .workspace-primary-actions .toolbar-icon{width:44px}
+ body[data-profile=beta] .workspace-primary-actions #next{width:44px;min-width:44px;height:44px;padding:0;font-size:var(--t-read)}
+ body[data-profile=beta] #next svg{display:block}
+ body[data-profile=beta] .time-segments label{flex:1 1 0;min-width:44px;height:var(--h-touch);padding:0}
+ body[data-profile=beta] .workspace-toolbar-actions{margin-left:auto}
+ /* The row's controls share the width with one gap between each, the list button's and ⋯'s included (the row's space-evenly gives its
+    two ends the same gap), the outlined group one control among them, every icon 44 px wide (app/energy.css). */
+ body[data-profile=beta] .workspace-shell:not(._._) .workspace-toolbar{column-gap:0}
+ body[data-profile=beta] .workspace-toolbar>.workspace-primary-actions{flex:1 1 0;min-width:0;justify-content:space-evenly;gap:0}
+ body[data-profile=beta] #search-toggle{margin-left:0}
+ body[data-profile=beta] #phone-pane{order:-1;justify-content:center;width:44px;padding:0;border:0;border-radius:var(--r-full);background:transparent}
+ body[data-profile=beta] #phone-pane>svg{width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke-20);stroke-linecap:round;stroke-linejoin:round}
+ body[data-profile=beta] .next-group{gap:0}
+ /* A running timer's pill gives up its task's name before anything else leaves the row. */
+ body[data-profile=beta] .workspace-toolbar .active-timer-pill{flex:0 1 auto;min-width:150px}
+ body[data-profile=beta] .workspace-toolbar [data-fit="3"]>.active-timer-pill{flex:none;gap:0;min-width:0;padding-left:0}
+ body[data-profile=beta] [data-fit="3"]>.active-timer-pill>a{display:none}
+ body[data-profile=beta] [data-fit="3"]>.active-timer-pill>button{width:36px}
+}
+/* Beta phone: Time available spans the screen under the toolbar, 8 px from each edge, its five segments shared evenly. */
+@media(max-width:759px){html body[data-profile=beta] .time-available-menu{inset:56px 8px auto;width:auto;max-width:none}}

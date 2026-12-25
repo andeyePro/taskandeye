@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f4f7" media="(prefers-color-scheme:light)">
+  <meta name="theme-color" content="#1d1d23" media="(prefers-color-scheme:dark)">
+  <meta name="description" content="Your tasks, notes and conversations.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./app-icon-180.png">
+  <link rel="stylesheet" href="./app.css">
+  <title>Task&I</title>
+</head>
+<body>
+  <button type="button" id="skip-to-task" class="skip-link">Skip to the task</button>
+  <main id="app"><p role="status">Preparing your workspace…</p></main>
+  <p id="notice" role="status" aria-live="polite"></p>
+  <footer>Saved on this device. Export a backup or explicitly sync to keep a copy elsewhere.</footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,2124 @@
+{
+  "kind" : "Actual unmodified Mac AppSupport APIs; invented inputs only",
+  "links" : [
+    {
+      "id" : "canonical",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "body-before",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "Before\n\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\nAfter"
+    },
+    {
+      "id" : "duplicate",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "ordered-targets",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000102",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        },
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000102>)\n\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000102>)\n\n"
+    },
+    {
+      "id" : "cross-task",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000002"
+        }
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000002/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "legacy",
+      "targets" : [
+        {
+          "messageID" : "legacy:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/legacy:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa>)\n\n"
+    },
+    {
+      "id" : "one-final-newline",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n"
+    },
+    {
+      "id" : "no-final-newline",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)"
+    },
+    {
+      "id" : "crlf",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\r\n\r\n"
+    },
+    {
+      "id" : "label-case",
+      "targets" : [
+
+      ],
+      "text" : "[reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "label-spacing",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to  comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "no-angle",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101)\n\n"
+    },
+    {
+      "id" : "end-space",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>) \n\n"
+    },
+    {
+      "id" : "escaped",
+      "targets" : [
+
+      ],
+      "text" : "\\[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "even-backslash",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "\\\\[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "odd-three-slashes",
+      "targets" : [
+
+      ],
+      "text" : "\\\\\\[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "inline-code",
+      "targets" : [
+
+      ],
+      "text" : "`[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n`"
+    },
+    {
+      "id" : "double-inline-code",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "``[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n``"
+    },
+    {
+      "id" : "unclosed-inline",
+      "targets" : [
+
+      ],
+      "text" : "`[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "escaped-inline-tick",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "\\`[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "paired-prior-ticks",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "`code` [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "combining-tick",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "`́[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "combining-paired-ticks",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "`́word`́ [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "backtick-fence",
+      "targets" : [
+
+      ],
+      "text" : "```\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n```"
+    },
+    {
+      "id" : "tilde-fence",
+      "targets" : [
+
+      ],
+      "text" : "~~~\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n~~~"
+    },
+    {
+      "id" : "closed-fence",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "```\ncode\n```\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "mismatched-fence",
+      "targets" : [
+
+      ],
+      "text" : "```\ncode\n~~~\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "four-fence-three-close",
+      "targets" : [
+
+      ],
+      "text" : "````\ncode\n```\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "indent4",
+      "targets" : [
+
+      ],
+      "text" : "    [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "indent3",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "   [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "tab-indent",
+      "targets" : [
+
+      ],
+      "text" : "\t[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "blockquote",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "> [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "list",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "- [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "list-indented",
+      "targets" : [
+
+      ],
+      "text" : "- list\n\n    [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "strong",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "**[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n**"
+    },
+    {
+      "id" : "outer-link",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "[outer [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n](https://example.invalid)"
+    },
+    {
+      "id" : "image-alt",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "![outer [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n](https://example.invalid/image)"
+    },
+    {
+      "id" : "html-comment",
+      "targets" : [
+
+      ],
+      "text" : "<!--\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n-->"
+    },
+    {
+      "id" : "html-div",
+      "targets" : [
+
+      ],
+      "text" : "<div>\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n</div>"
+    },
+    {
+      "id" : "html-span",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "<span>[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n</span>"
+    },
+    {
+      "id" : "html-script",
+      "targets" : [
+
+      ],
+      "text" : "<script>\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n</script>"
+    },
+    {
+      "id" : "reference-definition",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "[ref]: [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "marker-collision",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "https://taskandeye.invalid/__multi_reply_candidate__\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "unicode-prefix",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "日本語 café\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "malformed-then-valid",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<broken\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "empty-destination",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "[Reply to comment](<>)\n\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "uppercase",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-00000000010A>)\n\n"
+    },
+    {
+      "id" : "uuid-version0",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-0000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "uuid-variant0",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-0000-000000000101>)\n\n"
+    },
+    {
+      "id" : "encoded",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/%300000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "query",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101?x=1>)\n\n"
+    },
+    {
+      "id" : "fragment",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101#x>)\n\n"
+    },
+    {
+      "id" : "trailing-slash",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101/>)\n\n"
+    },
+    {
+      "id" : "legacy-uppercase",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/legacy:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA>)\n\n"
+    },
+    {
+      "id" : "legacy-short",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/legacy:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa>)\n\n"
+    },
+    {
+      "id" : "tick-run-1",
+      "targets" : [
+
+      ],
+      "text" : "`[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n`"
+    },
+    {
+      "id" : "tick-run-2",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "``[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n``"
+    },
+    {
+      "id" : "tick-run-3",
+      "targets" : [
+
+      ],
+      "text" : "```[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n```"
+    },
+    {
+      "id" : "tick-run-4",
+      "targets" : [
+
+      ],
+      "text" : "````[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n````"
+    },
+    {
+      "id" : "tick-run-5",
+      "targets" : [
+
+      ],
+      "text" : "`````[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n`````"
+    },
+    {
+      "id" : "tick-run-6",
+      "targets" : [
+
+      ],
+      "text" : "``````[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n``````"
+    },
+    {
+      "id" : "tick-run-7",
+      "targets" : [
+
+      ],
+      "text" : "```````[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n```````"
+    },
+    {
+      "id" : "tick-run-8",
+      "targets" : [
+
+      ],
+      "text" : "````````[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n````````"
+    },
+    {
+      "id" : "space-indent-0",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "space-indent-1",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : " [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "space-indent-2",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "  [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "space-indent-3",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "   [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "space-indent-4",
+      "targets" : [
+
+      ],
+      "text" : "    [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "space-indent-5",
+      "targets" : [
+
+      ],
+      "text" : "     [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "space-indent-6",
+      "targets" : [
+
+      ],
+      "text" : "      [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "closed-fence-crlf-prefix",
+      "targets" : [
+
+      ],
+      "text" : "```\r\ncode\r\n```\r\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "paragraph-crlf-indent4",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "x\r\n    [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "paragraph-lf-indent4",
+      "targets" : [
+
+      ],
+      "text" : "x\n    [Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "paragraph-crlf-tab",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "x\r\n\t[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "paragraph-lf-tab",
+      "targets" : [
+
+      ],
+      "text" : "x\n\t[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "paragraph-crlf-double-ticks",
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "text" : "x\r\n``[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+    },
+    {
+      "id" : "destination-final-newline",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101\n>)\n\n"
+    },
+    {
+      "id" : "task-only-address",
+      "targets" : [
+
+      ],
+      "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001>)\n\n"
+    }
+  ],
+  "platform" : "Version 27.0.1 (Build 26A434)",
+  "semantics" : [
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "canonical-older",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "remote-referrer",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "deleted-referrer",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : true,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "deleted-target",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : true,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "target-new-generation",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 100,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "equal-sequence-older-generation",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "future-sequence",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 3,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "cross-task-referrer",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000002",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "cross-task-target",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000002",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "inactive-referrer",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "`[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n`"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "equal-sequence-generation-1",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "equal-sequence-generation-2",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "equal-sequence-generation-3",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 3,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "missing-target",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "legacy-link",
+        "legacyMessageIDs" : [
+          "legacy:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/legacy:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "legacy:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "unknown-legacy-link",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/legacy:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "replyTo-plain",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "replyTo" : "00000000-0000-7000-8000-000000000101",
+            "sequence" : 2,
+            "text" : "Reply"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "replyTo-remote",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "replyTo" : "00000000-0000-7000-8000-000000000101",
+            "sequence" : 2,
+            "text" : "Reply"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "replyTo-deleted",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : true,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "replyTo" : "00000000-0000-7000-8000-000000000101",
+            "sequence" : 2,
+            "text" : "Reply"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "replyTo-future-target-sequence",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 3,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "replyTo" : "00000000-0000-7000-8000-000000000101",
+            "sequence" : 2,
+            "text" : "Reply"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "replyTo-self",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "replyTo" : "00000000-0000-7000-8000-000000000102",
+            "sequence" : 2,
+            "text" : "Reply"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000102",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "replyTo-generation-1",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "replyTo" : "00000000-0000-7000-8000-000000000101",
+            "sequence" : 2,
+            "text" : "Reply"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "replyTo-generation-2",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "replyTo" : "00000000-0000-7000-8000-000000000101",
+            "sequence" : 2,
+            "text" : "Reply"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "replyTo-generation-3",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 3,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "replyTo" : "00000000-0000-7000-8000-000000000101",
+            "sequence" : 2,
+            "text" : "Reply"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "replyTo-deleted-target",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : true,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "replyTo" : "00000000-0000-7000-8000-000000000101",
+            "sequence" : 2,
+            "text" : "Reply"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "replyTo-legacy",
+        "legacyMessageIDs" : [
+          "legacy:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "messages" : [
+          {
+            "deleted" : true,
+            "generation" : 2,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "replyTo" : "legacy:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sequence" : 2,
+            "text" : "Reply"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "legacy:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "replyTo-missing",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "replyTo" : "00000000-0000-7000-8000-000000000101",
+            "sequence" : 2,
+            "text" : "Reply"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102",
+        "00000000-0000-7000-8000-000000000103"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "combined-dedup",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000103",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "replyTo" : "00000000-0000-7000-8000-000000000101",
+            "sequence" : 3,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000103>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000101",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        },
+        {
+          "messageID" : "00000000-0000-7000-8000-000000000103",
+          "nodeID" : "00000000-0000-7000-8000-000000000001"
+        }
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ],
+      "input" : {
+        "archived" : [
+
+        ],
+        "id" : "duplicate-first-target-deleted",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : true,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          },
+          {
+            "deleted" : false,
+            "generation" : 2,
+            "localAuthored" : true,
+            "messageID" : "00000000-0000-7000-8000-000000000102",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 2,
+            "text" : "[Reply to comment](<taskandeye://node/00000000-0000-7000-8000-000000000001/message/00000000-0000-7000-8000-000000000101>)\n\n"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101",
+        "00000000-0000-7000-8000-000000000102"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101"
+      ],
+      "input" : {
+        "archived" : [
+          {
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "text" : "Original"
+          }
+        ],
+        "id" : "archive-same",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101"
+      ],
+      "input" : {
+        "archived" : [
+          {
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "text" : "Previous"
+          }
+        ],
+        "id" : "archive-different",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "Original"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101"
+      ],
+      "input" : {
+        "archived" : [
+          {
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "text" : "café"
+          }
+        ],
+        "id" : "archive-nfd-exact",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "café"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101"
+      ],
+      "input" : {
+        "archived" : [
+          {
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "text" : "café"
+          }
+        ],
+        "id" : "archive-nfd-diff-nfc",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "café"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101"
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101"
+      ],
+      "input" : {
+        "archived" : [
+          {
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "text" : "A\r\nB"
+          }
+        ],
+        "id" : "archive-crlf-exact",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "A\r\nB"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+
+      ]
+    },
+    {
+      "history" : [
+        "00000000-0000-7000-8000-000000000101"
+      ],
+      "input" : {
+        "archived" : [
+          {
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "text" : "A\r\nB"
+          }
+        ],
+        "id" : "archive-crlf-diff-lf",
+        "legacyMessageIDs" : [
+
+        ],
+        "messages" : [
+          {
+            "deleted" : false,
+            "generation" : 1,
+            "localAuthored" : false,
+            "messageID" : "00000000-0000-7000-8000-000000000101",
+            "nodeID" : "00000000-0000-7000-8000-000000000001",
+            "sequence" : 1,
+            "text" : "A\nB"
+          }
+        ],
+        "nodeID" : "00000000-0000-7000-8000-000000000001"
+      },
+      "targets" : [
+
+      ],
+      "visible" : [
+        "00000000-0000-7000-8000-000000000101"
+      ]
+    }
+  ],
+  "sourceSHA256" : {
+    "ConversationVisibility.swift" : "b787f932db66915bb2a6e94675357052f13bd7065da4e2d40638f3916bc3e133",
+    "DeepLinks.swift" : "7b3bc1853831cb5b4b1b84e6efd2ed07da5b49a38072359e94200d970643bdbf",
+    "MultiReply.swift" : "e1b7b771f27351d4e2f39c46f8fe9aa5e97f7051c2765135c56389c6e722f11e"
+  }
+}

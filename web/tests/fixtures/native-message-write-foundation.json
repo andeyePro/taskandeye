@@ -1,0 +1,862 @@
+{
+  "cases" : [
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : null,
+      "id" : "send-ascii",
+      "input" : {
+        "count" : 1,
+        "pattern" : "A new message"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : null,
+      "id" : "send-nfc",
+      "input" : {
+        "count" : 1,
+        "pattern" : "café new"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 1,
+      "afterMessageCount" : 0,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : "SurfaceError(code: taskandeyeServer.ErrorCode.validation, message: \"op-record-v1 section 12: nfc\", details: taskandeyeCore.JSONValue.object([taskandeyeCore.JSONObjectEntry(key: \"reason\", value: taskandeyeCore.JSONValue.string(\"record_invalid\"))]))",
+      "id" : "send-nfd",
+      "input" : {
+        "count" : 1,
+        "pattern" : "café new"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 1,
+      "afterMessageCount" : 0,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "send-empty",
+      "input" : {
+        "count" : 1,
+        "pattern" : ""
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 1,
+      "afterMessageCount" : 0,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "send-space",
+      "input" : {
+        "count" : 1,
+        "pattern" : " \t\r\n"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 1,
+      "afterMessageCount" : 0,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "send-nel",
+      "input" : {
+        "count" : 1,
+        "pattern" : ""
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 0,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : null,
+      "id" : "send-bom",
+      "input" : {
+        "count" : 1,
+        "pattern" : "﻿"
+      },
+      "operation" : "send",
+      "readError" : "ActivityError(code: \"invalid_activity\", definitivePrewrite: false)",
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 1,
+      "afterMessageCount" : 0,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "send-zero-width",
+      "input" : {
+        "count" : 1,
+        "pattern" : "​"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 1,
+      "afterMessageCount" : 0,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "send-nbsp",
+      "input" : {
+        "count" : 1,
+        "pattern" : " "
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 1,
+      "afterMessageCount" : 0,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "send-em-space",
+      "input" : {
+        "count" : 1,
+        "pattern" : " "
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : null,
+      "id" : "send-nul",
+      "input" : {
+        "count" : 1,
+        "pattern" : "\u0000"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : null,
+      "id" : "send-crlf",
+      "input" : {
+        "count" : 1,
+        "pattern" : "A\r\nB"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : null,
+      "id" : "send-tab",
+      "input" : {
+        "count" : 1,
+        "pattern" : "A\tB"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : null,
+      "id" : "send-ascii-8000",
+      "input" : {
+        "count" : 8000,
+        "pattern" : "x"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 1,
+      "afterMessageCount" : 0,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "send-ascii-8001",
+      "input" : {
+        "count" : 8001,
+        "pattern" : "x"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : null,
+      "id" : "send-emoji-8000",
+      "input" : {
+        "count" : 8000,
+        "pattern" : "🙂"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 1,
+      "afterMessageCount" : 0,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "send-emoji-8001",
+      "input" : {
+        "count" : 8001,
+        "pattern" : "🙂"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 1,
+      "afterMessageCount" : 0,
+      "beforeHead" : 1,
+      "beforeMessageCount" : 0,
+      "error" : "ActivityError(code: \"activity_full\", definitivePrewrite: false)",
+      "id" : "send-escaped-nul-8000",
+      "input" : {
+        "count" : 8000,
+        "pattern" : "\u0000"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 3,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : null,
+      "id" : "edit-ascii",
+      "input" : {
+        "count" : 1,
+        "pattern" : "A new message"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 3,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : null,
+      "id" : "edit-nfc",
+      "input" : {
+        "count" : 1,
+        "pattern" : "café new"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : "SurfaceError(code: taskandeyeServer.ErrorCode.validation, message: \"op-record-v1 section 12: nfc\", details: taskandeyeCore.JSONValue.object([taskandeyeCore.JSONObjectEntry(key: \"reason\", value: taskandeyeCore.JSONValue.string(\"record_invalid\"))]))",
+      "id" : "edit-nfd",
+      "input" : {
+        "count" : 1,
+        "pattern" : "café new"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "edit-empty",
+      "input" : {
+        "count" : 1,
+        "pattern" : ""
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "edit-space",
+      "input" : {
+        "count" : 1,
+        "pattern" : " \t\r\n"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "edit-nel",
+      "input" : {
+        "count" : 1,
+        "pattern" : ""
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 3,
+      "afterMessageCount" : 0,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : null,
+      "id" : "edit-bom",
+      "input" : {
+        "count" : 1,
+        "pattern" : "﻿"
+      },
+      "operation" : "edit",
+      "readError" : "ActivityError(code: \"invalid_activity\", definitivePrewrite: false)",
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "edit-zero-width",
+      "input" : {
+        "count" : 1,
+        "pattern" : "​"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "edit-nbsp",
+      "input" : {
+        "count" : 1,
+        "pattern" : " "
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "edit-em-space",
+      "input" : {
+        "count" : 1,
+        "pattern" : " "
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 3,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : null,
+      "id" : "edit-nul",
+      "input" : {
+        "count" : 1,
+        "pattern" : "\u0000"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 3,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : null,
+      "id" : "edit-crlf",
+      "input" : {
+        "count" : 1,
+        "pattern" : "A\r\nB"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 3,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : null,
+      "id" : "edit-tab",
+      "input" : {
+        "count" : 1,
+        "pattern" : "A\tB"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 3,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : null,
+      "id" : "edit-ascii-8000",
+      "input" : {
+        "count" : 8000,
+        "pattern" : "x"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "edit-ascii-8001",
+      "input" : {
+        "count" : 8001,
+        "pattern" : "x"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 3,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : null,
+      "id" : "edit-emoji-8000",
+      "input" : {
+        "count" : 8000,
+        "pattern" : "🙂"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "edit-emoji-8001",
+      "input" : {
+        "count" : 8001,
+        "pattern" : "🙂"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : "ActivityError(code: \"activity_full\", definitivePrewrite: false)",
+      "id" : "edit-escaped-nul-8000",
+      "input" : {
+        "count" : 8000,
+        "pattern" : "\u0000"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : null,
+      "id" : "edit-nfc-same",
+      "input" : {
+        "count" : 1,
+        "pattern" : "café"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : true,
+      "unchanged" : true
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : null,
+      "id" : "edit-canonical-equivalent",
+      "input" : {
+        "count" : 1,
+        "pattern" : "café"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "café"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : true
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : null,
+      "id" : "edit-hangul-equivalent",
+      "input" : {
+        "count" : 1,
+        "pattern" : "가"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 1,
+          "pattern" : "가"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : true
+    },
+    {
+      "afterHead" : 2,
+      "afterMessageCount" : 1,
+      "beforeHead" : 2,
+      "beforeMessageCount" : 1,
+      "error" : "ActivityError(code: \"invalid_request\", definitivePrewrite: false)",
+      "id" : "edit-equivalent-over-scalar-limit",
+      "input" : {
+        "count" : 5000,
+        "pattern" : "é"
+      },
+      "operation" : "edit",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 5000,
+          "pattern" : "é"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    },
+    {
+      "afterHead" : 4,
+      "afterMessageCount" : 3,
+      "beforeHead" : 4,
+      "beforeMessageCount" : 3,
+      "error" : "ActivityError(code: \"activity_full\", definitivePrewrite: false)",
+      "id" : "send-aggregate-full",
+      "input" : {
+        "count" : 8000,
+        "pattern" : "y"
+      },
+      "operation" : "send",
+      "readError" : null,
+      "setup" : [
+        {
+          "count" : 8000,
+          "pattern" : "x"
+        },
+        {
+          "count" : 8000,
+          "pattern" : "x"
+        },
+        {
+          "count" : 8000,
+          "pattern" : "x"
+        }
+      ],
+      "storedEqualsInputUTF8" : false,
+      "unchanged" : false
+    }
+  ],
+  "kind" : "Actual unmodified LocalWorkspace send/edit API; invented disposable data only",
+  "platform" : "Version 27.0.1 (Build 26A434)"
+}

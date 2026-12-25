@@ -1,0 +1,1 @@
+textarea[data-link-drop] { outline: var(--w-focus) solid var(--accent-ink); outline-offset: calc(-1*var(--w-focus))}

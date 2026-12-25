@@ -1,0 +1,17 @@
+/* Where I am (app/places.ts) and Settings › Places (app/settings-places.ts). */
+.where-i-am svg{flex:none}
+html body .workspace-primary-actions>.where-i-am{display:inline-flex;align-items:center;justify-content:center;gap:var(--g-4)}
+html body .workspace-primary-actions>.where-i-am.on{color:var(--accent-ink);font-weight:600}
+.where-i-am .where-name{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body)}
+.where-menu button[role=menuitemcheckbox][aria-checked=true]::before{content:'✓';position:absolute;left:10px}
+.place-card{display:grid;border-bottom:var(--w-line) solid var(--line)}
+.settings-list>.place-card:last-child{border-bottom:0}
+.place-card>.device-row{border-bottom:0}
+.place-detail{display:grid;gap:var(--g-8);padding:0 0 var(--g-12)}
+.place-detail p.settings-note{margin:0}
+.place-link{display:flex;gap:var(--g-8);align-items:center}
+.place-link>input{text-overflow:ellipsis;flex:1;min-width:0;min-height:32px;font-size:var(--t-small)}
+.place-geo{display:flex;flex-wrap:wrap;gap:var(--g-8);align-items:center}
+.place-geo>small{color:var(--soft);font-size:var(--t-small)}
+.place-geo select{min-height:32px}
+@media(max-width:759px),(pointer:coarse){.place-link>input,.place-geo select{min-height:44px;font-size:var(--t-read)}}

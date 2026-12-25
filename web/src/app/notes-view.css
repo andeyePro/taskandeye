@@ -1,0 +1,23 @@
+/* A task's notes, drawn until they are pressed (app/notes-view.ts). At rest the text box lies unseen under them, the same size, for Tab
+   and a screen reader to reach; typed in, it takes their place. */
+.notes-field{position:relative}
+.notes-view{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--t-read);line-height:1.4;cursor:text;unicode-bidi:plaintext;text-align:start;min-height:1.4em}
+.notes-view:focus{outline:none}
+.notes-view:focus-visible{outline:var(--w-focus) solid var(--accent-ink);outline-offset:var(--g-2);border-radius:var(--r-4)}
+.notes-view a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.notes-field:is([data-editing],[data-empty])>:is(.notes-view,.notes-copy){display:none}
+body[data-profile=beta] .notes-field:not([data-editing],[data-empty])>label>textarea{position:absolute;inset:0;width:100%;height:100%!important;min-height:0;overflow:hidden;opacity:0;pointer-events:none;field-sizing:fixed}
+.notes-field:not([data-editing])>label>.message-look{display:none}
+.notes-field [data-look]>textarea{-webkit-text-fill-color:transparent}
+.notes-field [data-look]>textarea::selection{background:color-mix(in srgb,var(--accent) 35%,transparent);-webkit-text-fill-color:transparent}
+.notes-field:has(>label>[data-search-hit]):not([data-editing])>.notes-view{background:var(--mark);box-shadow:0 0 0 4px var(--mark)}
+.notes-copy{position:relative;z-index:1;float:right;display:grid;place-items:center;width:28px;height:28px;min-height:0;margin:calc(-1*var(--g-2)) 0 0 var(--g-8);padding:0;border:0;border-radius:var(--r-full);background:none;color:var(--soft)}
+.notes-copy:hover{background:var(--field);color:var(--ink)}
+.notes-copy svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
+.notes-view :is(.copy-box,table){clear:right}
+@media(max-width:759px),(pointer:coarse){.notes-copy{width:44px;height:44px;margin:calc(-1*var(--g-12)) calc(-1*var(--g-12)) 0 0}}
+/* Copied: the button is a tick for a moment. */
+[data-copied]{color:var(--accent-ink)!important}
+[data-copied]>svg{visibility:hidden}
+[data-copied]{position:relative}
+[data-copied]::before{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:var(--t-body);font-weight:700}

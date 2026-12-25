@@ -1,0 +1,26 @@
+body[data-profile=beta] #notice#notice:not(:empty):not(:has(>.notice-quiet)){display:flex;align-items:center;gap:var(--g-4);border:0;border-radius:var(--r-full);background:var(--raised);color:var(--ink);box-shadow:var(--lift)}
+body[data-profile=beta] #notice#notice>span{order:0;flex:0 1 auto;align-self:center}
+body[data-profile=beta] #notice#notice>.next-prompt-actions{order:1;display:flex;flex:none;align-items:center;gap:var(--g-4);margin:0}
+body[data-profile=beta] #notice#notice>:is(button,a),body[data-profile=beta] #notice#notice>.next-prompt-actions>button{order:1;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--g-4);min-width:0;height:28px;min-height:0;margin:0;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:transparent;color:var(--accent-ink);font:inherit;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;opacity:1}
+body[data-profile=beta] #notice#notice>button[aria-label="Dismiss notice"]{order:2;width:28px;padding:0;color:var(--soft);font-size:var(--t-read);font-weight:400}
+body[data-profile=beta] #notice#notice :is(button,a):hover{background:var(--field)}
+body[data-profile=beta] #notice#notice>#focus-left{order:3}
+body[data-profile=beta] #notice#notice>#focus-left button{color:inherit}
+@media(max-width:759px){
+ body[data-profile=beta] #notice#notice:not(:empty):not(:has(>.notice-quiet)){flex-wrap:nowrap;padding:0 0 0 var(--g-16);border-radius:var(--r-12)}
+ body[data-profile=beta] #notice#notice>span{min-width:0;padding-block:var(--g-8)}
+ body[data-profile=beta] #notice#notice>:is(button,a),body[data-profile=beta] #notice#notice>.next-prompt-actions>button{height:44px}
+ body[data-profile=beta] #notice#notice>button[aria-label="Dismiss notice"]{width:44px}
+ /* Two choices take a row of their own, under the words and ×, starting where the words start. */
+ body[data-profile=beta] #notice#notice:is(:has(>.next-prompt-actions>button+button),:has(>#focus-left:not([hidden]))){flex-wrap:wrap}
+ body[data-profile=beta] #notice#notice>span:is(:has(~.next-prompt-actions>button+button),:has(~#focus-left:not([hidden]))){flex:1 0 calc(100% - 64px)}
+ body[data-profile=beta] #notice#notice>.next-prompt-actions:has(>button+button){order:3;flex:1 0 100%;margin:0}
+ body[data-profile=beta] #notice#notice>div.next-prompt-actions>button:first-child:has(+button){padding-left:0}
+ body[data-profile=beta] #notice#notice>#focus-left{order:4}
+}
+/* What a window says of a change made in it, with Undo beside it: the page's notice would lie under it. */
+.undo-line{position:sticky;inset-block-end:var(--g-8);z-index:3;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--g-4);width:fit-content;max-width:calc(100% - var(--g-16));margin:var(--g-8) auto;padding:var(--g-4) var(--g-16);border-radius:var(--r-12);background:var(--raised);color:var(--ink);box-shadow:var(--lift)}
+.undo-line .next-prompt-actions{display:flex;margin:0}
+.undo-line button{min-height:28px;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:transparent;color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
+.undo-line button:hover{background:var(--field)}
+@media(max-width:759px){.undo-line button{min-height:var(--h-touch)}}

@@ -1,0 +1,48 @@
+/* A table or a box of text in a note or a message (native-inline.ts, wide.ts): wider than its panel, it moves sideways in its own frame, with
+   a shade on each side where there is more and a button that shows it across the window. */
+.wide{position:relative;max-width:100%;margin:var(--g-8) 0}
+.wide-frame{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.message-blocks .wide-frame td,.message-blocks .wide-frame th,.wide-view td,.wide-view th{overflow-wrap:break-word;vertical-align:top}
+.notes-view .wide{clear:right}
+[data-cell=some]{min-width:9em}[data-cell=long]{min-width:14em}
+.message-blocks pre.wide-frame{white-space:pre;overflow-wrap:normal}
+.copy-box.wide>.copy-box-button{background:var(--side);border-radius:var(--r-8)}
+.wide-frame:focus-visible{outline:var(--w-focus) solid var(--accent-ink);outline-offset:var(--g-2)}
+.wide::before,.wide::after{content:"";position:absolute;z-index:1;top:0;bottom:var(--wide-foot,0px);width:16px;pointer-events:none;opacity:0}
+.wide::before{left:0;background:linear-gradient(90deg,var(--shade),transparent)}
+.wide::after{right:0;background:linear-gradient(-90deg,var(--shade),transparent)}
+.wide[data-more~=left]::before,.wide[data-more~=right]::after{opacity:1}
+.wide[data-over]{--wide-foot:var(--h)}
+.wide-open:not([hidden]){display:flex;align-items:center;gap:var(--g-4);min-height:var(--h);margin:0 0 0 auto;padding:0 var(--g-8);border:0;border-radius:var(--r-8);background:none;color:inherit;font-size:var(--t-small);font-weight:600}
+.wide-open:hover{text-decoration:underline}
+/* Its words are the style sheet's, so the message's own text stays as it was written. */
+.wide-open::after{content:"Show all"}
+.wide-open svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke-16);stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:759px),(pointer:coarse){.wide[data-over]{--wide-foot:var(--h-touch)}.wide-open:not([hidden]){min-height:var(--h-touch)}}
+/* A bubble with one in it may be as wide as the conversation. */
+html body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])[data-wide]{max-width:calc(100% - var(--g-16))}
+@media(hover:hover){@container (min-width:440px){html body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])[data-wide]{max-width:calc(100% - 92px)}}}
+/* A wide list puts a message's buttons beside it: under this one, which leaves them no room there. */
+@container (min-width:860px){
+ html body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])[data-wide]{--inflow:1}
+ html body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])[data-wide]>.message-actions{top:calc(100% + 2px);padding:var(--g-2);background:var(--raised);box-shadow:var(--lift)}
+ html body[data-profile=beta] .message-list>[data-side=other][data-wide]>.message-actions{left:0}
+ html body[data-profile=beta] .message-list>[data-side=own][data-wide]>.message-actions{right:0}
+ html body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])[data-wide]:not([data-run-start])>header{bottom:100%;left:0;right:auto;margin-bottom:var(--g-2);padding:0}
+ html body[data-profile=beta] .message-list>:is([data-side=own],[data-side=other])[data-wide]:not([data-run-start],:focus-within)>header{opacity:0}
+}
+/* Across the window. */
+.wide-view{box-sizing:border-box;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);border:0;background:var(--page);color:var(--ink)}
+.wide-view[open]{display:flex;flex-direction:column}
+.wide-view>header{display:flex;justify-content:flex-end;flex:none;padding:var(--g-8)}
+.wide-view>header>button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--r-full);background:var(--field);color:var(--ink)}
+.wide-view>header svg{width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke-20);stroke-linecap:round}
+.wide-view>div{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 var(--g-24) var(--g-24);font-size:var(--t-read);line-height:1.4}
+.wide-view>div:focus-visible{outline:var(--w-line) solid var(--accent-ink);outline-offset:calc(-1*var(--w-line))}
+.wide-view table{margin:0 auto;border-collapse:separate;border-spacing:0;border:solid var(--line);border-width:var(--w-line) 0 0 var(--w-line)}
+.wide-view :is(td,th){max-width:60ch;padding:var(--g-8) var(--g-12);border:solid var(--line);border-width:0 var(--w-line) var(--w-line) 0;text-align:start}
+.wide-view th{position:sticky;top:0;background:var(--side)}
+.wide-view pre{width:fit-content;min-width:min(100%,60ch);margin:0 auto;padding:var(--g-16);border-radius:var(--r-8);background:var(--side);white-space:pre}
+.wide-view pre,.wide-view code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.wide-view a{color:var(--accent-ink)}
+@media(max-width:759px){.wide-view>div{padding-inline:var(--g-12)}}
