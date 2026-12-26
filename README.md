@@ -10,6 +10,10 @@ It is beta software. Expect rough edges, and keep a backup of anything you put i
 This is the source of the web app at [task.andeye.com](https://task.andeye.com): what runs
 in your browser, and the program an AI agent uses to connect.
 
+**Licence, and before you contribute:** the code is AGPL-3.0-only. Contributions
+also need the [andeye CLA](CLA.md), which lets andeye Ltd license them under other
+terms as well, including commercial ones.
+
 ## What is here
 
 | Part | Where |
