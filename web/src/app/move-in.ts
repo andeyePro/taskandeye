@@ -1,3 +1,4 @@
+import{aiHidden}from'../hide-ai';
 import{MOVE_MAX_BYTES,MoveProblem,count,dayText,momentText,moveIn,notesOf,readMove,refuse,titleOf,total,withoutFinished,type Move,type MoveApp,type MoveRow}from'../move-in';
 import{interviewPrompt,readAnswer}from'../move-answer';
 import{escapeHtml as esc}from'../plain-links';
@@ -21,7 +22,7 @@ let pasted='';
 export function openMoveIn():void{
  if(document.getElementById('move-in'))return;
  const dialog=document.createElement('dialog'),view=workspaceView;
- let step:Step='choose',app:MoveApp='Todoist',move:Move|null=null,finished=true,shown=PAGE,problem='',busy=false;
+ const first:Step=aiHidden()?'files':'choose';let step:Step=first,app:MoveApp='Todoist',move:Move|null=null,finished=true,shown=PAGE,problem='',busy=false;
  dialog.id='move-in';dialog.className='task-help';dialog.setAttribute('aria-labelledby','move-in-title');
  const chosen=():MoveRow[]=>finished?move!.rows:withoutFinished(move!.rows);
  const facts=(r:MoveRow):string=>[r.state==='done'?'Done':r.state==='dropped'?'Cancelled':'',r.due!==undefined?`Deadline ${momentText(r.due)}`:'',r.aim!==undefined?`Target ${momentText(r.aim)}`:'',r.start!==undefined?`Not before ${dayText(r.start)}`:'',r.importance?`Importance ${r.importance}`:'',r.estimate!==undefined?`${r.estimate} min`:'',...r.tags].filter(Boolean).map(esc).join(' · ');
@@ -32,7 +33,7 @@ export function openMoveIn():void{
  };
  const body:Record<Step,()=>string>={
   choose:()=>`<div class="move-ways"><button type="button" data-go="files"><strong>Everything</strong><span>All your tasks, from the other app’s own file.</span></button><button type="button" data-go="ai"><strong>Clean slate</strong><span>Your own AI asks what still matters. You bring only that.</span></button></div><p>You see the list before anything is added.</p>`,
-  files:()=>`<div class="move-apps" role="group" aria-label="The app you’re leaving">${APPS.map(a=>`<button type="button" class="secondary" data-app="${a}" aria-pressed="${a===app}">${a}</button>`).join('')}</div>${HOW[app]}<p>The files are read on this device and sent nowhere.</p><p class="move-problem" role="alert">${esc(problem)}</p><footer><button type="button" class="quiet" data-go="choose">Back</button><label class="file-button primary">Choose files<input id="move-in-files" type="file" multiple></label></footer>`,
+  files:()=>`<div class="move-apps" role="group" aria-label="The app you’re leaving">${APPS.map(a=>`<button type="button" class="secondary" data-app="${a}" aria-pressed="${a===app}">${a}</button>`).join('')}</div>${HOW[app]}<p>The files are read on this device and sent nowhere.</p><p class="move-problem" role="alert">${esc(problem)}</p><footer>${first==='files'?'':'<button type="button" class="quiet" data-go="choose">Back</button>'}<label class="file-button primary">Choose files<input id="move-in-files" type="file" multiple></label></footer>`,
   ai:()=>`<ol><li>Copy the prompt into an AI you use, such as Claude or ChatGPT.<span class="move-path"><button type="button" class="secondary" data-copy="prompt">Copy the prompt</button></span><details><summary>Read the prompt</summary><pre tabindex="0">${esc(interviewPrompt())}</pre></details></li><li>Answer its questions. It knows only what you tell it: Task&amp;I sends it nothing.</li><li><label for="move-in-answer">Paste its answer here.</label><textarea id="move-in-answer" rows="6" spellcheck="false" autocapitalize="off" aria-describedby="move-in-problem">${esc(pasted)}</textarea></li></ol><p id="move-in-problem" class="move-problem" role="alert">${esc(problem)}</p><footer><button type="button" class="quiet" data-go="choose">Back</button><button type="button" class="primary" data-check>See the list</button></footer>`,
   preview:()=>{
    const rows=chosen(),n=total(rows),done=total(move!.rows,r=>r.state!=='open');

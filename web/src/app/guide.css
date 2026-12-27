@@ -1,0 +1,19 @@
+/* The guide's own steps (guide.ts), and a control shown in Help as it looks where it is pressed. */
+.guide-control{display:inline-grid;place-items:center;box-sizing:border-box;width:24px;height:24px;margin:0 var(--g-2);border-radius:var(--r-full);vertical-align:middle}
+.guide-control svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:var(--stroke-16);stroke-linecap:round;stroke-linejoin:round}
+.guide-next{background:var(--accent-fill);color:var(--on-accent)}
+.guide-plain{color:var(--ink)}.guide-plain svg{width:20px;height:20px;stroke-width:var(--stroke-20)}
+.guide-to{display:inline-flex;align-items:center;gap:var(--g-4);padding:0 var(--g-8);border:var(--w-line) dashed var(--line);border-radius:var(--r-full);vertical-align:middle}.guide-to svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:var(--stroke-16);stroke-linecap:round;stroke-linejoin:round}
+.guide-way{min-height:0;padding:0;border:0;background:none;color:var(--accent-ink);font:inherit;text-align:start;text-decoration:underline;text-underline-offset:3px;cursor:pointer}@media(pointer:coarse){.guide-way{min-height:32px}}
+.guide-step{display:grid;gap:var(--g-12);white-space:normal;cursor:default}
+.guide-step :is(p,ol,ul){margin:0}
+.guide-step ol{display:grid;gap:var(--g-12);padding-inline-start:var(--g-24)}
+.guide-step ol>li{padding-inline-start:var(--g-4)}
+.guide-open{min-height:44px;padding:0 var(--g-16);border:0;border-radius:var(--r-full);background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer}
+@media(min-width:760px){.guide-phone{display:none}}
+@media(max-width:759px){.guide-wide{display:none}}
+.guide-step [data-guide-picture]{cursor:help}
+.guide-ring{position:fixed;z-index:9999;pointer-events:none;border:var(--w-focus) solid var(--accent);border-radius:var(--r-full);animation:guide-ring .5s ease-in-out 6 alternate}
+.guide-ring[data-large]{border-radius:var(--r-12)}
+@keyframes guide-ring{to{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.guide-ring{animation:none}}

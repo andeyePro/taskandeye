@@ -1,3 +1,4 @@
+import{aiHidden}from'../hide-ai';
 import{type AgentTicket,type Keyring,agentTicketKeys,decodeAgentTicket,encodeAgentTicket,newAgentTicket}from'../e2ee';
 import{type HostedSession,openSession}from'../hosted/account';
 import{PERSONAS,TIME_PERSONA,connectionPersonas,keepsTime}from'../hosted/agent-journal';
@@ -15,16 +16,20 @@ import{reasonOf,reasons}from'../attach-report';
 import{SELF,AGENT_COLOURS,COLOURS,SWATCH_HEX,colourWarnings,initials,isHex,participant,validEmoji,validName,type Hex,type Swatch,parseHex}from'../participants';
 import{local,selected}from'./state';
 import{timeAndISeen}from'./time-and-i';
+import{tryAgain,wakes,setWakeKey}from'./wake';
+import{message as refused}from'./dom';
+import{connectWake}from'./wake-setup';
 import'./hosted-agents.css';
 
 type Current={session:HostedSession;ws:string;keyring:Keyring};
 type Persona='claude'|'codex'|typeof TIME_PERSONA;
 const CONNECTS:readonly Persona[]=['claude','codex',TIME_PERSONA];
-type AgentSheets={
+export type AgentSheets={
  transport:HostedTransport;link:()=>Current|null;host:()=>AgentHost|null;round:()=>Promise<void>;
  I:Record<'copy'|'check'|'sync'|'alert',string>;message:(text:string,options?:{quiet?:boolean})=>void;
  sheet:(title:string,body:string,closable?:boolean)=>HTMLDialogElement;choose:(ids:string[])=>Promise<string>;busy:(title:string,text:string)=>unknown;
  problem:(e:unknown)=>void;sure:(at:HTMLElement,question:string,yes:string)=>Promise<boolean>;openPanel:(note?:string)=>Promise<void>;
+ wakes:()=>boolean;
 };
 let ui:AgentSheets;
 export const initAgentSheets=(sheets:AgentSheets)=>{ui=sheets;setAgentMadeConnections({list:agentMade,disconnect});};
@@ -55,7 +60,7 @@ const modelLine=(gid:string)=>{const m=modelFor(gid);if(!m)return '';
  return `<small class="hosted-agent-model"${m.behind?' data-behind':''}>${esc(m.behind?`On ${m.text}`:m.allowed?`${m.text}, any model allowed`:m.text)}${allow}</small>`;};
 const bindModels=()=>document.querySelectorAll<HTMLButtonElement>('#hosted-dialog [data-model-allow]').forEach(b=>b.onclick=()=>void allowModel(b.dataset.modelAllow!,b.dataset.allowed!=='true').catch(ui.problem));
 export function refreshModels():void{document.querySelectorAll<HTMLElement>('#hosted-dialog [data-model-of]').forEach(e=>{e.innerHTML=modelLine(e.dataset.modelOf!);});bindModels();}
-const agentRow=(g:AgentGrant,s:Shown)=>{const sees=g.root===null?'Can see the whole workspace':`Can see ${scopeTitle(g.root)} and children`,named=participantName(s.id),reviewer=reviews(local.workspace,g.gid),by=ui.host()?.connectedBy(g.gid),contact=ui.host()?.contactOf(g.gid),failed=ui.host()?.failureOf(g.gid),health=failed!==undefined?`<small class="hosted-agent-health hosted-warn" data-failing="true">${esc(`Can’t reach ${participantName(`grant:${g.gid}`)||g.label}: ${failed}`)}</small>`:contact?`<small class="hosted-agent-health" data-listening="${contact.listening}">${esc(healthText(g.gid,named||g.label,contact))}</small>`:'',also=health+`<span data-model-of="${esc(g.gid)}">${modelLine(g.gid)}</span>`+(by?`<small class="hosted-agent-by">Connected by ${esc(byName(by.by,by.by_name))}</small>`:'')+(reviewer?'<small>Reviews other agents’ changes</small>':'');
+const agentRow=(g:AgentGrant,s:Shown)=>{const sees=g.root===null?'Can see the whole workspace':`Can see ${scopeTitle(g.root)} and children`,named=participantName(s.id),reviewer=reviews(local.workspace,g.gid),by=ui.host()?.connectedBy(g.gid),contact=ui.host()?.contactOf(g.gid),failed=ui.host()?.failureOf(g.gid),health=failed!==undefined?`<small class="hosted-agent-health hosted-warn" data-failing="true">${esc(`Can’t reach ${participantName(`grant:${g.gid}`)||g.label}: ${failed}`)}</small>`:contact?`<small class="hosted-agent-health" data-listening="${contact.listening}">${esc(healthText(g.gid,named||g.label,contact))}</small>`:'',also=health+(wakes(g.gid)?`<span class="hosted-wake-try"><button type="button" class="hosted-inline" data-wake-again="${esc(g.gid)}">Wake Claude now</button> <small role="status"></small></span>`:'')+`<span data-model-of="${esc(g.gid)}">${modelLine(g.gid)}</span>`+(by?`<small class="hosted-agent-by">Connected by ${esc(byName(by.by,by.by_name))}</small>`:'')+(reviewer?'<small>Reviews other agents’ changes</small>':'');
  const review=button('',reviewer?`Stop ${grantName(g)} reviewing`:`Let ${grantName(g)} review other agents’ changes`,G.review,` data-reviewer="${esc(g.gid)}" aria-pressed="${reviewer}"`);
  return `<li>${face(s,g.label)}<span>${named?`<strong>${esc(named)}</strong><small>${esc(sees)}</small>`:`<strong>${esc(sees)}</strong>`}${also}</span><span class="hosted-row-actions">${review}${button('',`Disconnect ${grantName(g)}`,G.unplug,` data-revoke-agent="${esc(g.gid)}" data-danger`)}</span></li>`;};
 
@@ -69,14 +74,15 @@ const howTo=(who:string,question=`How do I connect ${who}?`)=>`<button type="but
 const timeRow=(g:AgentGrant)=>{const at=timeAndISeen(g.gid),failed=ui.host()?.failureOf(g.gid),health=failed!==undefined?`<small class="hosted-warn" data-failing="true">${esc(`Can’t reach Time&I: ${failed}`)}</small>`:`<small>${at===null?'Has not checked in today':`Last checked in ${esc(new Date(at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}`}</small>`;
  return `<li class="hosted-time-and-i" data-time-and-i="${esc(g.gid)}">${G.timeandi}<span><strong>Time&amp;I</strong><small>${g.root===null?'Sees every task’s title':`Sees the titles in ${esc(scopeTitle(g.root))}`}, and records time</small>${health}</span><span class="hosted-row-actions">${button('',`Disconnect Time&I: ${scopeTitle(g.root)}`,G.unplug,` data-revoke-agent="${esc(g.gid)}" data-danger`)}</span></li>`;};
 export function agentSection(grants:AgentGrant[]):string{
- const add=`<li class="hosted-agent-add">${G.terminal}<span><strong>Agents</strong></span><span class="hosted-row-actions">${CONNECTS.map(connect).join('')}<button id="hosted-agent-skill" type="button" class="hosted-agent-connect" aria-label="Connect Claude on claude.ai and phone" title="Connect Claude on claude.ai and phone">${G.claude}Claude on claude.ai and phone</button></span></li><li class="hosted-agent-how"><span>${['Claude','Codex','another agent'].map(w=>howTo(w)).join(' ')}</span></li>`,shown=new Set<string>();
+ const noAi=aiHidden(),add=noAi?`<li class="hosted-agent-add">${G.timeandi}<span><strong>Time&amp;I</strong></span><span class="hosted-row-actions">${connect(TIME_PERSONA)}</span></li>`:`<li class="hosted-agent-add">${G.terminal}<span><strong>Agents</strong></span><span class="hosted-row-actions">${CONNECTS.map(connect).join('')}<button id="hosted-agent-skill" type="button" class="hosted-agent-connect" aria-label="Connect Claude on claude.ai and phone" title="Connect Claude on claude.ai and phone">${G.claude}Claude on claude.ai and phone</button></span></li><li class="hosted-agent-how"><span>${['Claude','Codex','another agent'].map(w=>howTo(w)).join(' ')}</span></li>`,shown=new Set<string>();
  const people=participantsShown(),me=people[0]!,all=[...grants].sort((a,b)=>a.created.localeCompare(b.created)),sorted=all.filter(g=>!keepsTime(g)),rows=sorted.map(g=>agentRow(g,people.find(s=>s.id===`grant:${g.gid}`)!)).join('')+sorted.flatMap(g=>g.personas).filter(p=>!shown.has(p)&&shown.add(p)).map(authorityRows).join('')+all.filter(keepsTime).map(timeRow).join('');
  const after=etaAfter(),steps=[...new Set([5,10,15,30,60,...after===null?[]:[after]])].sort((a,b)=>a-b),eta=`<li class="hosted-agent-eta"><label>Ask for an ETA after <select id="hosted-eta-after"><option value="off"${after===null?' selected':''}>Never</option>${steps.map(n=>`<option value="${n}"${n===after?' selected':''}>${n} minutes</option>`).join('')}</select></label></li>`;
- return `<ul class="hosted-list hosted-agents"><li class="hosted-you">${face(me,SELF)}<span><strong>${SELF}</strong></span></li>${rows}${add}${eta}</ul>`;
+ return `<ul class="hosted-list hosted-agents"><li class="hosted-you">${face(me,SELF)}<span><strong>${SELF}</strong></span></li>${rows}${add}${noAi?'':eta}</ul>`;
 }
 export function bindAgentSection(act:(id:string,run:(b:HTMLButtonElement)=>Promise<void>)=>void):void{
  for(const p of CONNECTS)act(`hosted-agent-${p}`,()=>connectNow(p,p===TIME_PERSONA?null:selected));
- act('hosted-agent-skill',()=>connectSkill());
+ act('hosted-agent-skill',()=>ui.wakes()?connectWake(ui,`<div class="hosted-agent-grant">${G.claude}<strong>Claude</strong>${G.arrow}${scopeSelect('What Claude can see',selected)}</div>`,()=>connectSkill()):connectSkill());
+ document.querySelectorAll<HTMLButtonElement>('#hosted-dialog [data-wake-again]').forEach(b=>b.onclick=()=>{const said=b.nextElementSibling as HTMLElement;said.textContent='Starting Claude…';b.disabled=true;void tryAgain(b.dataset.wakeAgain!).then(()=>{said.textContent='Started.';},e=>{said.textContent='';refused((e as Error).message,{sticky:true,at:b});}).finally(()=>{b.disabled=false;});});
  document.getElementById('hosted-eta-after')?.addEventListener('change',e=>setEtaAfter(((v:string)=>v==='off'?null:Number(v))((e.target as HTMLSelectElement).value)));
  document.querySelectorAll<HTMLButtonElement>('#hosted-dialog [data-revoke-agent]').forEach(b=>b.onclick=()=>void disconnect(b.dataset.revokeAgent!,b).catch(ui.problem));
  bindModels();
@@ -393,8 +399,9 @@ async function disconnect(gid:string,at:HTMLElement):Promise<void>{
  ui.busy('Disconnect',`Disconnecting ${name}…`);
  current.keyring=await revokeGrant(current.session,ui.transport,current.keyring,current.ws,gid);
  await changeParticipant(`grant:${gid}`,null);
+ const woken=wakes(gid);if(woken)await setWakeKey(gid,null);
  if(reviews(local.workspace,gid))await changeReviewers(list=>list.filter(r=>r.gid!==gid));
  current.session=await openSession(ui.transport,current.session.u,current.session.device);
  ui.host()?.setGrants(await agentGrants(current.session,current.keyring));
- await ui.openPanel(`${name} disconnected${undone}`);
+ await ui.openPanel(`${name} disconnected${undone}${woken?'. Task&I has forgotten its key. At claude.ai/code/routines, delete the scheduled task too':''}`);
 }

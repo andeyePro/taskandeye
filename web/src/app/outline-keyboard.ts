@@ -10,13 +10,6 @@ export function outlineKeyboardKey(e:KeyboardEvent,touch=false):'create'|'indent
  if(e.defaultPrevented||e.repeat||e.isComposing||e.keyCode===229||e.altKey||e.ctrlKey||e.metaKey||e.getModifierState('AltGraph'))return null;
  return e.key==='Enter'&&(touch||!e.shiftKey)?'create':e.key==='Tab'?(e.shiftKey?'outdent':'indent'):null;
 }
-// Beta new-row title: Enter or Cmd/Ctrl+Enter saves and opens the task, Shift+Enter saves and starts the next sibling.
-// A phone has no Shift+Return, so its toggle can make plain Enter start the next sibling too.
-export function outlineTitleKey(e:KeyboardEvent,returnAddsNext=false,touch=false):'open'|'next'|'indent'|'outdent'|null{
- if(e.key!=='Enter')return outlineKeyboardKey(e)as'indent'|'outdent'|null;
- if(e.defaultPrevented||e.repeat||e.isComposing||e.keyCode===229||e.altKey||e.getModifierState('AltGraph'))return null;
- return e.shiftKey&&!touch?e.metaKey||e.ctrlKey?null:'next':returnAddsNext&&!e.metaKey&&!e.ctrlKey?'next':'open';
-}
 // Tab stays a focus key on saved rows (WCAG 2.1.2); row indent uses Alt+] / Alt+[.
 export function outlineRowMoveKey(e:KeyboardEvent):'indent'|'outdent'|null{
  if(e.defaultPrevented||e.repeat||e.isComposing||e.keyCode===229||!e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return null;

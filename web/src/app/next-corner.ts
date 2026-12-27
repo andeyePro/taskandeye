@@ -1,5 +1,6 @@
+import{NEXT_GLYPH}from'./bar-glyphs';
 import'./next-corner.css';
-export const NEXT_GLYPH='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7"/></svg>';
+export{NEXT_GLYPH};
 // In a strip of its own, so it never covers what is above it.
 export const nextCorner=(id:string):string=>`<div class="next-corner"><button type="button" id="${id}" class="next-round" data-press-next aria-label="Next" title="Next (⌘. or Ctrl+., Option-.)">${NEXT_GLYPH}</button></div>`;
 // What the message box's › does now: with something to send it is Send and next, with a small ↑ in it, else Next as at the top,

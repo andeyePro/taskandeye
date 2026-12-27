@@ -11,13 +11,14 @@ import{logProblem}from'../hosted/problem-log';
 import{brokenRule,noteProblem}from'../hosted/problem-report';
 import{type Preview,combineAdded,onlyAdded,conflictHoldKey,differences,loadConflictHold,mergeRestored,mergeStale,resolveConflict,saveConflictHold,withMerges,wouldDrop,droppedText,pressed,broughtBack}from'../conflicts';
 import{addCopies}from'../add-copies';
-import{withoutSample}from'../sample';
+import{ownToJoin,withoutSample}from'../sample';
 import{type Workspace,validate}from'../model';
 import type{Settled}from'../merge';
 import{escapeHtml as esc}from'../plain-links';
 import{LATER_KEYS}from'../send-pace';
+import{whenQuiet}from'../pace';
 import{type Local,SaveConflict,equalRecord,backupName,backup,backupRecoveryArchive,encodeBackup}from'../storage';
-import{type SyncResult,Conflict,TimerCollision,WrongWorkspace,answered,discardRejected,noteCreated,prepareSync,settleSync,sync,unchangedSince}from'../sync';
+import{type SyncResult,Conflict,EditsArrived,TimerCollision,WrongWorkspace,answered,discardRejected,noteCreated,prepareSync,settleSync,sync,unchangedSince}from'../sync';
 import{fetchImage,readImage,uploadImages}from'../image-store';
 import type{ImageBytes}from'../message-images';
 import{reconcileTimerEnd,takeOverServiceTimer}from'../timer-reconcile';
@@ -27,7 +28,7 @@ import{type BroughtBack,anythingMissing,bringBack,bringBackPreview,broughtBackTe
 import type{Recovery}from'../storage';
 export let accountInfo:AccountStatus|null=null;
 const DRAWN=new Set<string>([...LATER_KEYS,'tasks','messages','entries','timer']);
-let hostedLink:{scope:string;request:typeof fetch;created:(operationId:string)=>void;base?:(version:number)=>Promise<unknown|null>;restored?:(version:number)=>Promise<unknown|null>;news?:()=>boolean|null}|null=null;
+let hostedLink:{scope:string;request:typeof fetch;created:(operationId:string)=>void;base?:(version:number)=>Promise<unknown|null>;restored?:(version:number)=>Promise<unknown|null>;news?:()=>boolean|null;typedIn?:()=>Promise<boolean>}|null=null;
 export function setHostedLink(link:typeof hostedLink):void{hostedLink=link;}
 const noteFor=(scope:string|undefined)=>hostedLink&&scope===hostedLink.scope?hostedLink.created:undefined;
 const requestFor=(scope:string|undefined):typeof fetch|undefined=>hostedLink&&scope===hostedLink.scope?hostedLink.request:undefined;
@@ -261,12 +262,14 @@ async function syncOnce(mode:string,token:string,scope?:string,quiet=false,ask=t
         // Another device's copy is known to be there: a send on the one before it would go up whole only to be refused.
         if(local.dirty&&local.syncVersion>0&&news()===true&&await mergeOntoService(token,scope,undefined,true)){preview=null;conflictHeld=false;saveConflictHold(null);if(quiet)backgroundRender();else render();return;}
       }
+      if(quiet)await whenQuiet();
       if(mode!=='pull'&&scope&&!local.syncScope)binding=await prepareTaskDraftBinding(scope);
       // Explicit pull is an accepted replacement, but never drops an uncertain PUT.
       const sent = mode === 'pull' ? { ...structuredClone(local), dirty: false, syncBound: false, syncVersion: 0, syncScope:scope } : await commitNoting(scope,current=>{if(binding&&JSON.stringify([current.syncScope??null,current.workspace.id])!==binding.change.source!.scope)throw new Error('The account or workspace changed. Review the draft records again.');return prepareSync({...current,...(scope?{syncScope:scope}:{})});},!!binding,binding?{view:binding.view,taskEdit:binding.change}:{});
       if(binding){binding.finish(true);binding=null;if(!quiet)message('Syncing this device…');}
       // Image bytes go first so another device can show what this upload references; a failure retries next sync.
       if(mode!=='pull')imagesFailed=await uploadImages(sent.workspace,scope,token).then(()=>{imagesFull=undefined;return false;},e=>{imagesFull=fullMessage(e);return imagesFull===undefined;});
+      if(quiet)await whenQuiet();
       const result = await sync(sent, token, requestFor(scope)).catch(async e=>{if(e instanceof WrongWorkspace){await commit(current=>discardRejected(current,sent));render();}throw e;});
       if(result.apart!==undefined){await mergeOntoService(token,scope,result);if(quiet)backgroundRender();else render();return;}
       const adoptingWorkspace=!sent.outgoing&&result.workspace!==null;
@@ -281,6 +284,7 @@ async function syncOnce(mode:string,token:string,scope?:string,quiet=false,ask=t
       // Another tab's ordinary save landing while this one adopted another device's copy refuses the adoption (it replaces the
       // record): this round is let go quietly and this tab carries on from that save; the next round brings the copy again,
       // with that change. Nothing was sent, so nothing is uncertain.
+      if(quiet)await whenQuiet();
       const settled=await commit(current=>{const next=settleSync(current,sent,result,!!globalThis.TASKANDEYE_HOSTED);return keep&&adoptingWorkspace?{...next,workspace:addCopies(next.workspace,withoutSample(current)),dirty:true}:next;},adoptingWorkspace,{replaceWorkspace:adoptingWorkspace,keepView:newerCopy}).then(()=>true,async e=>{if(sent.outgoing)answered.delete(sent.outgoing.operationId);if(newerCopy&&e instanceof SaveConflict&&e.record==='active'){await adoptNewerSave();return false;}throw e;});
       if(!settled){backgroundRender();return;}
       conflictHeld=false;if(globalThis.TASKANDEYE_HOSTED)saveConflictHold(null);
@@ -292,10 +296,16 @@ async function syncOnce(mode:string,token:string,scope?:string,quiet=false,ask=t
 }
 async function mergeOntoService(token:string,scope?:string,read?:SyncResult,unsent=false):Promise<boolean>{
   const remote=read??await sync({...local,outgoing:null,dirty:false,syncBound:true},token,requestFor(scope));
+  // Joining a workspace another device began: what is half typed is kept under this one's id, so it is finished first.
+  const joins=!!remote.workspace&&remote.workspace.id!==local.workspace.id;
+  if(joins&&hostedLink?.typedIn&&!await hostedLink.typedIn())throw new EditsArrived();
+  // The task open here comes along under its own id, so the view, the caret and what is typed next stay with it.
+  const keepView=joins&&ownToJoin(local.workspace,remote.workspace!).tasks.some(t=>t.id===selected);
   const {apart}=remote,shared=apart?await hostedLink?.restored?.(apart):null,restored=shared?{version:apart!,workspace:validate(shared)}:null;
   const kept=apart===undefined?await keptBase(scope):null;
   let merged=false,settled:Settled[]=[],fell:string[]=[],refused:string[]=[];
-  await commitNoting(scope,current=>{settled=[];fell=[];refused=[];const own=ownBase(current)||!kept||kept.version!==current.syncVersion||kept.workspace.id!==current.workspace.id?current:{...current,base:kept};const next=apart===undefined?mergeStale(own,remote,answered,agentJournal()?.actions,settled,Date.now(),undefined,fell,refused):mergeRestored(current,remote,restored,agentJournal()?.actions,settled,Date.now(),fell,refused);merged=next!==null;return next&&unsent?{...next,outgoing:null}:next;},true);
+  await commitNoting(scope,current=>{settled=[];fell=[];refused=[];const own=ownBase(current)||!kept||kept.version!==current.syncVersion||kept.workspace.id!==current.workspace.id?current:{...current,base:kept};const next=apart===undefined?mergeStale(own,remote,answered,agentJournal()?.actions,settled,Date.now(),undefined,fell,refused):mergeRestored(current,remote,restored,agentJournal()?.actions,settled,Date.now(),fell,refused);merged=next!==null;return next&&unsent?{...next,outgoing:null}:next;},true,joins?{replaceWorkspace:true,keepView}:{});
+  if(joins&&!local.workspace.tasks.some(t=>t.id===selected))resetSelection();
   if(merged&&(settled.length||fell.length))logProblem(`${apart===undefined?'Changed on two devices':'The service went back to a backup'}: merged${settled.length?`, ${settled.length} ${settled.length===1?'change both made':'changes both made'} settled by the later or filled-in value`:''}. Both copies are in Saved conflict copies.`,fell.join('; ')||'merged on the copy both devices last held');
   if(merged&&(refused.length||fell.length&&apart===undefined))noteProblem(refused.length?brokenRule(refused[0]!,FELL[fell[0]!]):FELL[fell[0]!]??'other',local.workspace);
   return merged;

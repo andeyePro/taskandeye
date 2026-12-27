@@ -106,16 +106,6 @@ function write(p:HTMLElement,top:number,reason:string,smooth=false):void{
  }
  else{expected={top:to,until:now()+400};glideTop=null;p.scrollTop=to;}
 }
-// A row that opened or closed above the panes (a phone's notice, app/dom.ts) moved them down or up by `by`: each scrolls as
-// much, so what it shows stays where it was on screen. A pane at its top stays there: its start, the title or first row, is
-// what is read, and a row opening above it only nudges it down.
-// Taken before the row changes, and moved from where each pane was then: a row closing makes the panes taller, and the browser
-// has already moved one at its end up by as much.
-export function shiftPanes():(by:number)=>void{
- const tops=new Map([pane(),document.querySelector<HTMLElement>('nav[aria-label="Task outline"]')].flatMap(p=>p?[[p,p.scrollTop] as const]:[]));
- return by=>{for(const [p,top] of tops)if(p.getClientRects().length&&now()>=smoothUntil&&(by<0||top>0))write(p,top+by,'notice-row');};
-}
-
 type Anchor={id:string;offset:number};
 type Place={kind:'opening'}|{kind:'top'}|{kind:'end';last:string|null;gap:number;max:boolean}|{kind:'read';anchors:Anchor[];top:number}|{kind:'field';id:string;top:number};
 let place:Place|null=null,known=new Set<string>(),unseen:string|null=null,revealing:string|null=null;
@@ -274,8 +264,7 @@ export function revealContent(target:HTMLElement,block:'center'|'nearest',reason
  write(p,p.scrollTop+toShow(p,target,block),'reveal:'+reason,!matchMedia('(min-width:760px)').matches);
  capture();
 }
-// The task's own top: beside the conversation, that is another box, and the conversation stays where it is read.
-export function toTop(reason:string):void{const p=taskPane();if(!p)return;if(p===pane())settle(reason);write(p,0,reason,true);}
+export function toTop(reason:string):void{const p=taskPane();if(!p)return;if(p===pane()){settle(reason);revealing=null;seeking=null;}write(p,0,reason,true);}
 export function pageToTop(reason:string):void{const page=document.scrollingElement;if(page&&page.scrollTop>0){note('page-scroll',{r:reason,from:page.scrollTop,to:0});page.scrollTop=0;}}
 export function pageToTask(reason:string):void{return;}
 // Focus in the pane never scrolls it: the box is always in view, and a field elsewhere is revealed only when asked.

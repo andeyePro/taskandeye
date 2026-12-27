@@ -3,8 +3,10 @@
 import{escapeHtml as esc}from'../plain-links';
 import{COPY_ICON}from'../native-inline';
 import{deviceNames}from'../platform';
+import{controlPicture}from'./guide';
 
-export const bold=(text:string):string=>esc(text).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+// Next is shown as it looks, in its purple circle, wherever Help or the guide names it. › between two names is only a way through Settings.
+export const bold=(text:string):string=>esc(text).replace(/\*\*Next\*\*/g,`${controlPicture('next')}<strong>Next</strong>`).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[\s“(])›(?= [a-z])/g,(_,before:string)=>`${before}${controlPicture('next')}<span class="visually-hidden">Next</span>`);
 const command=(text:string,on=''):string=>`<div class="copy-box"${on}><button type="button" class="copy-box-button" data-copy-box aria-label="Copy" title="Copy">${COPY_ICON}</button><pre>${esc(text)}</pre></div>`;
 // A step that sends you to one of these in Settings has a button that goes there (help-bot.ts), in Help's own answer.
 const GO:readonly (readonly [RegExp,string])[]=[[/\bSettings\b.*\bConnected agents\b/,'agents/connected'],[/\bSettings\b.*\bEach agent\b/,'people/agents']];

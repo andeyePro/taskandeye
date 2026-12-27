@@ -101,9 +101,9 @@ body[data-profile=beta] #time-available{anchor-name:--time-available}
 body[data-profile=beta] .time-available-menu{position:fixed;inset:52px auto auto 16px;margin:0;padding:var(--g-4);background:var(--page);color:var(--ink);border:var(--w-line) solid var(--line);border-radius:var(--r-8);box-shadow:var(--lift)}
 @supports(top:anchor(bottom)){body[data-profile=beta] .time-available-menu{position-anchor:--time-available;inset:auto;top:calc(anchor(bottom) + 6px);left:anchor(left);position-try-fallbacks:flip-inline}}
 body[data-profile=beta] .time-available-menu .sidebar-status{padding:0;font-size:var(--t-body);color:var(--ink)}
-/* Quick wins first, under them: a switch, and how short and how long as one line. While it is on the clock wears a filled bolt. */
+/* Quick wins first, under them: a switch, and how many and how short as one line, with what is left. While it is on the clock wears a filled bolt. */
 .quick-first{display:grid;gap:var(--g-4);font-size:var(--t-body)}
-.quick-first p{display:flex;align-items:center;gap:var(--g-4);margin:0;color:var(--soft)}
+.quick-first p{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-4) var(--g-8);margin:0;color:var(--soft)}
 .quick-first select{width:auto;min-height:var(--h);font-size:var(--t-body)}
 .quick-first-switch{display:flex;align-items:center;gap:var(--g-8);min-height:var(--h);margin:0;cursor:pointer}
 @media(max-width:759px),(pointer:coarse){.quick-first-switch,.quick-first select{min-height:var(--h-touch)}}
@@ -122,12 +122,10 @@ body[data-profile=beta] .time-segments label:hover{background:var(--field)}
 body[data-profile=beta] .time-segments label:has(:checked){border-color:transparent;background:var(--accent);color:var(--on-accent);font-weight:600}
 body[data-profile=beta] .time-segments label:has(:focus-visible){outline:var(--w-focus) solid var(--accent-ink);outline-offset:var(--g-2)}
 body[data-profile=beta] .workspace-toolbar-actions>#outline-next{display:none}
-/* New task switched off (Settings, top-bar-setting.ts): out of the bar, and in a phone's ⋯ only. */
-body[data-profile=beta] .workspace-toolbar[data-no-new-task] .workspace-primary-actions>#capture-link{display:none}
-@media(min-width:760px){html body[data-profile=beta] .workspace-toolbar button[data-unfold=capture-link]{display:none}}
+@media(min-width:760px){html body[data-profile=beta] .workspace-toolbar button[data-command=new-task]{display:none}}
 /* A phone toolbar too crowded even for icons (fitToolbar): each control named in data-fold goes to ⋯, where its stand-in shows. */
-html body[data-profile=beta] :is([data-fold~=ask-help] #ask-help,[data-fold~=capture-link] #capture-link,[data-fold~=where-i-am] #where-i-am,[data-fold~=time-available] #time-available,[data-fold~=awaiting-open] #awaiting-open){display:none}
-html body[data-profile=beta] .workspace-toolbar:not([data-fold~=ask-help]) button[data-unfold=ask-help],html body[data-profile=beta] .workspace-toolbar:not([data-fold~=capture-link],[data-no-new-task]) button[data-unfold=capture-link],html body[data-profile=beta] .workspace-toolbar:not([data-fold~=where-i-am]) button[data-unfold=where-i-am],html body[data-profile=beta] .workspace-toolbar:not([data-fold~=time-available]) button[data-unfold=time-available],html body[data-profile=beta] .workspace-toolbar:not([data-fold~=awaiting-open]) button[data-unfold=awaiting-open]{display:none}
+html body[data-profile=beta] :is([data-fold~=ask-help] #ask-help,[data-fold~=where-i-am] #where-i-am,[data-fold~=time-available] #time-available,[data-fold~=awaiting-open] #awaiting-open){display:none}
+html body[data-profile=beta] .workspace-toolbar:not([data-fold~=ask-help]) button[data-unfold=ask-help],html body[data-profile=beta] .workspace-toolbar:not([data-fold~=where-i-am]) button[data-unfold=where-i-am],html body[data-profile=beta] .workspace-toolbar:not([data-fold~=time-available]) button[data-unfold=time-available],html body[data-profile=beta] .workspace-toolbar:not([data-fold~=awaiting-open]) button[data-unfold=awaiting-open]{display:none}
 @media(min-width:760px){body[data-profile=beta] .workspace-toolbar-actions>#native-settings{display:inline-grid}}
 body[data-profile=beta] #native-toolbar-more svg{stroke-width:3.2}
 /* Beta Settings, and the phone ⋯ menu that holds its items: one vertical menu, each row an icon and one word. */
@@ -155,7 +153,7 @@ body[data-profile=beta] :is(.native-toolbar-settings,.native-toolbar-overflow[po
  body[data-profile=beta] .workspace-toolbar>.workspace-primary-actions{flex:1 1 0;min-width:0;justify-content:space-evenly;gap:0}
  body[data-profile=beta] #search-toggle{margin-left:0}
  body[data-profile=beta] #phone-pane{order:-1;justify-content:center;width:44px;padding:0;border:0;border-radius:var(--r-full);background:transparent}
- body[data-profile=beta] #phone-pane>svg{width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke-20);stroke-linecap:round;stroke-linejoin:round}
+ body[data-profile=beta] #phone-pane>svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
  body[data-profile=beta] .next-group{gap:0}
  /* A running timer's pill gives up its task's name before anything else leaves the row. */
  body[data-profile=beta] .workspace-toolbar .active-timer-pill{flex:0 1 auto;min-width:150px}

@@ -1,15 +1,21 @@
 // Press and hold any button on a touch screen and it says its name and what it does (../button-about.ts), as a pointer's tooltip does on a
 // computer; the press it ends in does nothing. Where a long press already opens a menu or a setting, that opens instead, and the menu
 // starts with the same two lines (menuName).
+import{aiHidden,mentionsAi}from'../hide-ai';
 import{ABOUT,buttonTip}from'../button-about';
+import{commandById}from'../commands';
 import{escapeHtml as esc}from'../plain-links';
 import'./button-says.css';
 
 const HOLD=500,STAYS=2500;
 // What has a long press of its own: Next's and the tired buttons' menus, the timer's, a setting's, a row of the list, a message.
 const OWN='#next,#post-next,#corner-next,.energy-btn,#timer,.active-timer-pill,[data-setting],[data-branch],.task-row,[data-pick] .message-text';
-const about=(e:Element):string|undefined=>ABOUT.find(([s])=>e.matches(s))?.[1];
-const tipOf=(e:HTMLElement)=>{const field=e.matches('label')?e.querySelector<HTMLElement>('input'):null,from=field??e;return buttonTip({label:from.getAttribute('aria-label'),text:e.innerText??'',title:e.title||from.title,about:about(from)??about(e)});};
+// A command pinned as a button says what the control it presses says.
+export function aboutOf(e:Element):typeof ABOUT[number]|undefined{
+ const c=e.matches('.command-pinned')?commandById((e as HTMLElement).dataset.command??''):undefined,click=c&&'click'in c.run?c.run.click:'';
+ return click&&ABOUT.find(([s])=>s.split(',').includes(click))||ABOUT.find(([s])=>e.matches(s));
+}
+export const tipOf=(e:HTMLElement)=>{const field=e.matches('label')?e.querySelector<HTMLElement>('input'):null,from=field??e,is=field&&aboutOf(field)||aboutOf(e),says=is&&!(aiHidden()&&mentionsAi(is[1]))?is:undefined;return buttonTip({label:from.getAttribute('aria-label'),text:e.innerText??'',title:e.title||from.title,about:says?.[1],called:says?.[2]});};
 export const menuName=(button:HTMLElement):string=>{const{name,line}=tipOf(button);return `<p class="menu-name"><strong>${esc(name)}</strong>${line?`<span>${esc(line)}</span>`:''}</p>`;};
 
 let timer:ReturnType<typeof setTimeout>|undefined,gone:ReturnType<typeof setTimeout>|undefined,at={x:0,y:0},heldAt=0,tip:HTMLElement|null=null;

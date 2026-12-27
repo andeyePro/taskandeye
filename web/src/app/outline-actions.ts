@@ -21,11 +21,12 @@ import{TASK_DRAG_TYPE}from'../drag-link';
 import{carryTaskLink}from'./task-drag-link';
 import{taskUrl}from'./task-share';
 import{FOCUS_ICON,openFocusSheet}from'./focus';
+import{bindRowBar,dropSlide,endSlide,holdRow,overSlide,selectSeveral,sliding,startSlide}from'./row-bar';
 import'../native-outline-actions.css';
 // ranked: the Importance order while it shows, else null. fixed: an order worked out from more than importance, where a row's place
 // cannot be chosen by moving it.
 const FIXED='The order here is worked out: change a task’s importance or its deadline to move it.';
-type Hooks={refresh:()=>void;branch:(id:string,open:boolean)=>void;reveal:(id:string)=>void;ranked:()=>string[]|null;fixed:()=>boolean};
+type Hooks={refresh:()=>void;branch:(id:string,open:boolean)=>void;reveal:(id:string)=>void;ranked:()=>string[]|null;fixed:()=>boolean;levels:()=>readonly{id:string;depth:number}[]};
 // What an action was asked of: the task, and the workspace as the person saw it.
 type Scope={view:string;account:string;id:string;seen:Workspace};
 // Every item in the task menu carries one of these, so the menu reads at a glance.
@@ -35,7 +36,7 @@ const GLYPH={
  importance:icon('<path d="M10 2.25l2.1 5.6 6 .25-4.7 3.75 1.6 5.8-5-3.35-5 3.35 1.6-5.8L1.9 8.1l6-.25z"/>'),
  expand:icon('<path d="m5 4 5 5 5-5M5 11l5 5 5-5"/>'),collapse:icon('<path d="m5 9 5-5 5 5M5 16l5-5 5 5"/>'),
  back:icon('<path d="M12 4 6 10l6 6"/>'),next:icon('<path d="m8 4 6 6-6 6"/>'),rescale:icon('<path d="M4 10h12M7 7l-3 3 3 3M13 7l3 3-3 3"/>'),
- focus:icon(FOCUS_ICON),top:icon('<path d="M4 4h12M10 8v8M7 11l3-3 3 3"/>'),task:icon('<circle cx="10" cy="10" r="5.5"/>'),
+ focus:icon(FOCUS_ICON),several:icon('<path d="M3 5.5l1.5 1.5L7 4.5M3 13.5L4.5 15 7 12.5M10 6h7M10 14h7"/>'),top:icon('<path d="M4 4h12M10 8v8M7 11l3-3 3 3"/>'),task:icon('<circle cx="10" cy="10" r="5.5"/>'),
 move:menuIcon('move'),complete:menuIcon('complete'),reopen:menuIcon('reopen')
 };
 let dismiss:((restore?:boolean)=>void)|undefined;
@@ -44,7 +45,7 @@ let drag:Scope|undefined;
 // The row a press began on, which is the row a drag from that press carries (see bindOutlineActions).
 let pressed:string|undefined;
 // Whether that press was a touch, and whether the drag it began carries every selected row.
-let touched=false,carrying=false;
+let touched=false,carrying=false,pressX=0;
 // A press that ends without a drag must not name the row for a later drag; a right-click's release lands on the menu, outside the nav.
 // Bound once for the page: the outline nav is rebuilt on every render.
 globalThis.document?.addEventListener('pointerup',()=>{pressed=undefined;touched=false;},{capture:true});
@@ -78,15 +79,17 @@ function typedFirst(ids:Iterable<string>):void{
  if(taskEditStorageFailed())throw new NeedsFirst('What you typed is not saved on this device yet.',{label:'Save again',run:()=>void retryCaptureRecord(taskEditScope()).then(()=>message('Saved.')).catch(error)});
  throw new NeedsFirst(`“${shortTitle(local.workspace.tasks.find(t=>t.id===id)?.title??'')}” has typing that is not saved. Save or discard it first.`,{label:'Open it',run:()=>selectTask(id)});
 }
-async function move(s:Scope,to:OutlineDestination,hooks:Hooks,here:()=>boolean,select=false):Promise<void>{
+// `said`: what to say once it has moved; the phone's list offers Undo after a drag, and says nothing after a word of its bar, whose move is seen.
+async function move(s:Scope,to:OutlineDestination,hooks:Hooks,here:()=>boolean,select=false,said=()=>message('Task location saved on this device.')):Promise<void>{
+ let moved=false;
  if(inNativeMode()){await moveNativeTask(s.id,to);requireWorkspaceView(s.view);if(select)selectTask(s.id);hooks.reveal(s.id);hooks.refresh();refreshPicker('parent');refreshTaskEditorState();return;}
  await undoable(w=>`moved “${w.tasks.find(t=>t.id===s.id)!.title}”`,s.id,current=>{
-  const workspace=moveSince(s.seen,current.workspace,s.id,to,id=>mine.get(id)?.parent);if(!workspace)return null;
+  const workspace=moveSince(s.seen,current.workspace,s.id,to,id=>mine.get(id)?.parent);if(!workspace)return null;moved=true;
   return{...current,workspace,dirty:true,...({})};
  },{publish:true,commit:{view:s.view}});
  made([s.id]);requireWorkspaceView(s.view);if(taskEditScope()!==s.account)throw Error('The account changed after saving. Review the current workspace.');
  if(here()){if(select)selectTask(s.id);hooks.reveal(s.id);}else hooks.refresh();
- refreshPicker('parent');refreshTaskEditorState();message('Task location saved on this device.');
+ refreshPicker('parent');refreshTaskEditorState();if(moved)said();
 }
 // A drop in the rank view renumbers the moved task (and a tie above it, if it must) so it lands where it was dropped, which
 // `place` finds in the order as it is once saved. Null: it says why itself.
@@ -112,12 +115,12 @@ export function bindOutlineActions(hooks:Hooks):void{
  const nav=document.querySelector<HTMLElement>('nav[aria-label="Task outline"]');if(!nav)return;
  const boundView=workspaceView,boundAccount=taskEditScope();
  const current=()=>boundView===workspaceView&&boundAccount===taskEditScope()&&nav.isConnected;
- const open=(row:HTMLElement,origin:HTMLElement,point?:{x:number;y:number})=>{
+ const open=(row:HTMLElement,origin:HTMLElement,point?:{x:number;y:number},first:'main'|'priority'='main')=>{
   if(!current()||document.querySelector('dialog[open]'))return;
   dismiss?.(false);const id=row.dataset.outlineTask!;let s:Scope;try{s=snapshot(id);}catch(e){error(e);return;}
   const menu=document.createElement('div');menu.id='outline-context-menu';menu.className='native-outline-actions';menu.setAttribute('popover','manual');menu.setAttribute('role','menu');menu.setAttribute('aria-label','Task actions');
   const box=origin.getBoundingClientRect(),at=point??{x:box.left,y:box.bottom},above=point?point.y:box.top;document.body.append(menu);
-  let level:'main'|'priority'|'move'='main',page=0,query='',placement:'parent'|'before'|'after'='parent';const allowed=outlineMoveParents(local.workspace,id);
+  let level:'main'|'priority'|'move'=first,page=0,query='',placement:'parent'|'before'|'after'='parent';const allowed=outlineMoveParents(local.workspace,id);
   const close=(restore=true)=>{menu.remove();document.removeEventListener('wheel',scrolled,true);window.removeEventListener('resize',resized);document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',escape,true);if(dismiss===close){dismiss=undefined;menuCurrent=undefined;}if(restore&&current()&&origin.isConnected)origin.focus({preventScroll:true});};
   const scrolled=(e:Event)=>{if(e.target instanceof Node&&!menu.contains(e.target))close(false);},resized=()=>close(false);
   const outside=(e:PointerEvent)=>{if(!menu.contains(e.target as Node))close(false);};
@@ -142,6 +145,7 @@ export function bindOutlineActions(hooks:Hooks):void{
     p.setAttribute('aria-haspopup','menu');if(blocked)p.title="Save or discard this task's draft before changing its importance.";
     // On one of several selected rows, Focus takes them all.
     button('Focus',GLYPH.focus,()=>run(()=>openFocusSheet(bulkSelected(id)?bulkChosen():id)),false,'focus');
+    button('Select several',GLYPH.several,()=>run(()=>selectSeveral(id)));
     button('Copy link',GLYPH.connect,()=>run(async()=>{await navigator.clipboard.writeText(taskUrl(id));message('Task link copied.');}),false,'copy-link');
     button('Move to',GLYPH.move,()=>{level='move';paint();fit();focusFirst();},false,'move').setAttribute('aria-haspopup','menu');
     const t=local.workspace.tasks.find(t=>t.id===id)!;
@@ -197,15 +201,15 @@ export function bindOutlineActions(hooks:Hooks):void{
   paint();menu.showPopover();fit();focusFirst();
  };
  let held=false;
- nav.oncontextmenu=e=>{const target=e.target as HTMLElement,row=target.closest<HTMLElement>('[data-outline-task]');if(held){e.preventDefault();return;}if(row){e.preventDefault();open(row,target.closest<HTMLElement>('button')??row.querySelector<HTMLElement>('[data-task]')!,{x:e.clientX,y:e.clientY});}};
+ nav.oncontextmenu=e=>{const target=e.target as HTMLElement,row=target.closest<HTMLElement>('[data-outline-task]');if(held){e.preventDefault();return;}if(row){e.preventDefault();if(touched&&holdRow(row.dataset.outlineTask!)){held=true;return;}open(row,target.closest<HTMLElement>('button')??row.querySelector<HTMLElement>('[data-task]')!,{x:e.clientX,y:e.clientY});}};
  const signal=bindingSignal(nav);
  // A long touch on a twisty opens its menu where the browser sends no contextmenu for it; the click that ends the touch does not fold it.
  let hold=0,from:[number,number]|null=null;
  nav.addEventListener('pointerdown',e=>{
   clearTimeout(hold);held=false;const twisty=(e.target as Element).closest<HTMLElement>('[data-branch]');if(e.pointerType!=='touch'||!twisty)return;
-  from=[e.clientX,e.clientY];hold=window.setTimeout(()=>{held=true;open(twisty.closest<HTMLElement>('[data-outline-task]')!,twisty,{x:e.clientX,y:e.clientY});},450);
+  from=[e.clientX,e.clientY];hold=window.setTimeout(()=>{held=true;if(holdRow(twisty.closest<HTMLElement>('[data-outline-task]')!.dataset.outlineTask!))return;open(twisty.closest<HTMLElement>('[data-outline-task]')!,twisty,{x:e.clientX,y:e.clientY});},450);
  },{signal});
- nav.addEventListener('pointermove',e=>{if(from&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>10)clearTimeout(hold);},{signal});
+ nav.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&from&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>10)clearTimeout(hold);},{signal});
  for(const kind of['pointerup','pointercancel'])nav.addEventListener(kind,()=>clearTimeout(hold),{signal});
  nav.addEventListener('click',e=>{if(held){held=false;e.preventDefault();e.stopPropagation();}},{signal,capture:true});
  nav.addEventListener('keydown',e=>{if(e.key!=='ContextMenu'&&!(e.shiftKey&&e.key==='F10'))return;const target=e.target as HTMLElement,row=target.closest<HTMLElement>('[data-outline-task]');if(row){e.preventDefault();e.stopPropagation();open(row,target);}}, {signal});
@@ -224,7 +228,7 @@ export function bindOutlineActions(hooks:Hooks):void{
  // A browser starts a drag from whatever row is under the press point when the drag begins, not when the press did.
  // Anything that moves the rows in between can bring a neighbour there, so the drag carries the row pressed.
  const press=(e:Event)=>{pressed=(e.target as Element).closest<HTMLElement>('[data-outline-task]')?.dataset.outlineTask;};
- nav.addEventListener('pointerdown',e=>{press(e);touched=e.pointerType==='touch';},{signal});
+ nav.addEventListener('pointerdown',e=>{press(e);touched=e.pointerType==='touch';pressX=e.clientX;},{signal});
  // WebKit sends no pointerdown for the press after a drag, whose pointer it cancelled and never released.
  nav.addEventListener('mousedown',press,{signal});
  nav.querySelectorAll<HTMLButtonElement>('[data-task]').forEach(b=>{
@@ -232,16 +236,22 @@ export function bindOutlineActions(hooks:Hooks):void{
   b.ondragstart=e=>{try{if(!current())return;drag=snapshot(pressed??b.dataset.task!);dismiss?.(false);carrying=(!touched)&&!hooks.ranked()&&!inNativeMode()&&bulkDragging(drag.id);
    // Marked a moment later, so the drag image still shows the rows as they were: a selection drag fades its rows, a touch drag hides the tick.
    const lifted=carrying?'.bulk-selected[data-outline-task]':touched?`[data-outline-task="${CSS.escape(drag.id)}"]`:'',mark=carrying?'data-outline-carried':'data-outline-lifted';
-   if(lifted)setTimeout(()=>nav.querySelectorAll(lifted).forEach(r=>r.setAttribute(mark,'')));
+   if(touched&&!inNativeMode())startSlide(drag.id,pressX,hooks.levels());
+   if(lifted&&!(sliding()))setTimeout(()=>nav.querySelectorAll(lifted).forEach(r=>r.setAttribute(mark,'')));
    carryTaskLink(e.dataTransfer!,drag.id);}catch(err){drag=undefined;e.preventDefault();error(err);}};
-  b.ondragend=()=>{drag=undefined;carrying=false;pressed=undefined;nav.querySelectorAll('[data-outline-drop],[data-outline-lifted],[data-outline-carried]').forEach(e=>{e.removeAttribute('data-outline-drop');e.removeAttribute('data-outline-lifted');e.removeAttribute('data-outline-carried');});};
+  b.ondragend=()=>{endSlide();drag=undefined;carrying=false;pressed=undefined;nav.querySelectorAll('[data-outline-drop],[data-outline-lifted],[data-outline-carried]').forEach(e=>{e.removeAttribute('data-outline-drop');e.removeAttribute('data-outline-lifted');e.removeAttribute('data-outline-carried');});};
  });
+ for(const kind of['dragenter','dragover']as const)nav.addEventListener(kind,e=>{if(!sliding()||!current())return;overSlide(e);},{signal,capture:true});
+nav.addEventListener('drop',e=>{if(!sliding())return;drag=undefined;if(current())dropSlide(e);else endSlide();},{signal,capture:true});
+bindRowBar(nav,{menu:(row,origin,level)=>open(row,origin,undefined,level),ranked:()=>!!hooks.ranked(),
+   move:(id,to,said)=>{try{const s=snapshot(id);act(s,here=>move(s,to,hooks,here,false,said));}catch(e){error(e);}},
+   step:(id,up)=>{const ranked=hooks.ranked();if(!ranked)return;try{const s=snapshot(id);act(s,here=>rank(s,ranked,order=>rankStep(order,rankValues(),id,up),hooks,here));}catch(e){error(e);}}},signal);
  nav.querySelectorAll<HTMLElement>('[data-outline-task]').forEach(row=>{
   // The rank view has no parent drop: the upper half lands before the row, the lower half after it.
   const destination=(e:DragEvent):OutlineDestination=>{const id=row.dataset.outlineTask!,box=row.getBoundingClientRect(),fraction=(e.clientY-box.top)/box.height;if(hooks.ranked())return{kind:fraction<.5?'before':'after',sibling:id};return fraction<.22?{kind:'before',sibling:id}:fraction>.78?{kind:'after',sibling:id}:{kind:'parent',parent:id};};
   // WebKit sends a drop only to a target that has accepted the drag, and a drag that enters a new element is not followed by a dragover until the next mouse move.
-  row.ondragenter=e=>{if(drag&&current())e.preventDefault();};
-  row.ondragover=e=>{if(!drag||!current())return;e.preventDefault();if(hooks.fixed())return;const to=destination(e);if(!(carrying&&row.classList.contains('bulk-selected')))row.dataset.outlineDrop=hooks.ranked()&&row.hasAttribute('data-rank-one')?'parent':to.kind;e.dataTransfer!.dropEffect='move';};
+  row.ondragenter=e=>{if(sliding())return;if(drag&&current())e.preventDefault();};
+  row.ondragover=e=>{if(!drag||!current()||(sliding()))return;e.preventDefault();if(hooks.fixed())return;const to=destination(e);if(!(carrying&&row.classList.contains('bulk-selected')))row.dataset.outlineDrop=hooks.ranked()&&row.hasAttribute('data-rank-one')?'parent':to.kind;e.dataTransfer!.dropEffect='move';};
   row.ondragleave=()=>row.removeAttribute('data-outline-drop');
   row.ondrop=e=>{const s=drag,all=carrying;drag=undefined;carrying=false;row.removeAttribute('data-outline-drop');if(!s||!current())return;e.preventDefault();if(hooks.fixed()){message(FIXED);return;}if(e.dataTransfer?.getData(TASK_DRAG_TYPE)!==s.id||!all&&row.dataset.outlineTask===s.id)return;const to=destination(e),ranked=hooks.ranked();
    if(all){void bulkDrop(to).catch(error);return;}

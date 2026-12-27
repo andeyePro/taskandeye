@@ -1,0 +1,9 @@
+/* A task being named in its row of the tree (row-naming.ts): the row as it will be, its name a field. */
+body[data-profile=beta] .row-naming{background:var(--wash);align-items:flex-start}
+.row-name-box{flex:1;min-width:0}
+body[data-profile=beta] .row-name{display:block;box-sizing:border-box;width:100%;min-height:28px;max-height:none;margin:0;padding:var(--g-4) var(--g-8);border:0;border-radius:var(--r-8);outline:0;background:transparent;color:var(--ink);font:inherit;font-size:var(--t-body);line-height:20px;resize:none;overflow:hidden;field-sizing:content}
+body[data-profile=beta] .row-naming:focus-within{outline:var(--w-focus) solid var(--accent-ink);outline-offset:calc(-1*var(--w-focus))}
+.row-name-box>.typed-date{padding:0 var(--g-8) var(--g-4)}
+@media(max-width:759px){body[data-profile=beta] .row-name{min-height:44px;padding-block:var(--g-12);font-size:var(--t-read)}}
+/* While one is named the list ends at the keyboard, as the task does (style.css), so the row is never behind it. */
+@media(max-width:759px){body[data-profile=beta] .workspace-shell:has(.layout[data-phone-pane=outline] .row-naming:focus-within){position:fixed;top:var(--kb-top,0px);bottom:var(--kb-inset,0px);left:0;right:0;height:auto;overflow:hidden}}

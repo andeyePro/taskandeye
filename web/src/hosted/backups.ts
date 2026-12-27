@@ -7,7 +7,7 @@ export type BackupFolder = {
   requestPermission(o: { mode: 'readwrite' }): Promise<PermissionState>;
   getFileHandle(name: string, o?: { create?: boolean }): Promise<{ createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void>; abort(): Promise<void> }> }>;
 };
-export type BackupPlan = { every: 'day' | 'week'; encrypt: BackupKey | null; folder: BackupFolder | null; last: number | null };
+export type BackupPlan = { every: 'day' | 'week'; encrypt: BackupKey | null; folder: BackupFolder | null; last: number | null; account?: string | null };
 
 const DAY = 86_400_000;
 export const backupDue = (plan: BackupPlan, now: number): boolean => plan.last === null || now - plan.last >= (plan.every === 'week' ? 7 * DAY : DAY) - 3_600_000;

@@ -1,6 +1,8 @@
 import{openTaskPopover}from'../task-content-preferences';
-import{activeOutlineDraft,bindOutlineKeyboard}from'./outline-create';
+import{bindOutlineKeyboard}from'./outline-create';
+import{isNaming,namingDraft,namingRow,seekNaming,treeView}from'./row-naming';
 import{bindOutlineActions}from'./outline-actions';
+import{holdRow}from'./row-bar';
 import{error,message,on}from'./dom';
 import{undoable,undoNotice}from'./undo';
 import{OutlineView,type OutlineRow}from'../outline-view';
@@ -23,7 +25,7 @@ import type{BlockedBy}from'../blocked';
 import{Lifecycle,lifecycleFlags}from'../lifecycle';
 import{completedRange}from'../completed-window';
 import{bindCompletedWhen,completedViewTitle,markCompletedWhen}from'./completed-when';
-import{type Task,type Workspace}from'../model';
+import{newTask,type Task,type Workspace}from'../model';
 import{mergeTargets}from'../task-merge';
 import{hiddenMatches,searchTasks as searchAll,searchWithin as withinSubtree,taskLink,taskPath}from'../navigation';
 import{PAGE_SIZE,type Page,TaskPage}from'../paging';
@@ -39,7 +41,7 @@ import{parentChoices}from'../task-tree';
 import{option,revealDetails}from'../ui';
 import{revealContent}from'./scroll-keeper';
 import{paneSwitched,showList}from'./native-sidebar';
-import{reveal}from'./panels';
+import{messagesShown,notesShown,reveal}from'./panels';
 import{bindBulkRows,bulkClick,bulkPicking,bulkSelected,keepShown}from'./bulk-select';
 import{bindReview,reviewList}from'./agent-review';
 import{markOutlineFilter,refreshOutlineMenu}from'./outline-menu';
@@ -56,6 +58,7 @@ import{needsFirst}from'../focus';
 import{resolveTaskDates}from'../basic-dates';
 import{ruleText}from'../repeats';
 import{localDisplay}from'./local-date-input';
+import{LEAST_NAME,fitNames}from'../crumb-fit';
 const tinted=(id:string):string=>'';
 let breadcrumbScope='';
 let breadcrumbLimit=4;
@@ -108,37 +111,54 @@ export function breadcrumbPanel(w:Workspace,id:string,panel=false):{navigation:s
   return {navigation:(!crumbs.length)&&!own?'<div class="task-navigation" hidden></div>':`<div class="task-navigation${always||notes.total||notes.marks.some(Boolean)?' crumb-maths':''}${edits?' crumb-edits':''}"${scores&&crumbScoresOpen?' data-scores-open':''}${crumbsAll?' data-all':''}><nav aria-label="Task ancestry"><ol>${''}${own&&scheduled}${earlier}${crumbs.map(t=>`<li>${t.id===id?`<span aria-current="page">${name(t)}</span>`:t.id===review?`<a id="review-parent-link" class="review-parent" href="${esc(taskLink(w.id,t.id))}" aria-label="Review parent: ${esc(t.title)}" title="Review parent: ${esc(t.title)}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 6 4 10l4 4M4 10h7a5 5 0 0 1 5 5"/></svg>${name(t)}</a>`:`<a href="${esc(taskLink(w.id,t.id))}">${name(t)}</a>`}${mark(t)}${t===leaf?sum:''}${next(t)}</li>`).join('')}${own}</ol>${scores}</nav></div>`,reveal:`<button id="reveal-task" type="button">${'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5h9M7.5 10h9M7.5 15h9M3.5 5h.01M3.5 10h.01M3.5 15h.01"/></svg>'}${excluded?'Clear search and show in outline':'Show in outline'}</button>`,importance:''};
 }
 export const importanceTrail=(w:Workspace,id:string):string=>breadcrumbPanel(w,id,true).importance;
-// Hides the earliest levels until the trail fits on one line with no name cut short, counts them on "…(n)" and says after it
-// what they multiply to, so the sum still comes out right. Measured again
-// after each drawing of the trail and each resize; the drawing itself always holds every level.
+let crumbRoom={scope:'',room:false};
+function notesHaveRoom():boolean{
+ const at=document.activeElement;
+ if(crumbRoom.scope===breadcrumbScope&&at instanceof HTMLElement&&at.matches('textarea,input,[contenteditable]')&&at.closest('.focus'))return crumbRoom.room;
+ const focus=document.querySelector<HTMLElement>('.focus'),notes=document.getElementById('notes-panel');let room=false;
+ if(focus&&notes&&notesShown()){
+  const own=getComputedStyle(notes).overflowY==='auto';
+  // In one column with the messages, everything shows, or the notes and all that is above them take no more than the first half.
+  room=own?notes.scrollHeight<=notes.clientHeight:focus.scrollHeight<=focus.clientHeight||messagesShown()&&notes.getBoundingClientRect().bottom-focus.getBoundingClientRect().top+focus.scrollTop<=focus.clientHeight/2;
+ }
+ crumbRoom={scope:breadcrumbScope,room};return room;
+}
+let crumbWidth=0,crumbTimer=0;
+// The edge beside the notes, or the list's, moved: fitted again once it rests.
+const crumbWatch=(typeof ResizeObserver==='function')?new ResizeObserver(([e])=>{const w=e!.target.clientWidth;if(w===crumbWidth)return;crumbWidth=w;clearTimeout(crumbTimer);crumbTimer=setTimeout(fitBreadcrumb,120) as unknown as number;}):null;
 function fitBreadcrumb():void{
  const nav=document.querySelector<HTMLElement>('.task-navigation'),ol=nav?.querySelector('ol');
  if(!nav||!ol||!nav.getClientRects().length)return;
- ol.querySelector(':scope>.crumb-earlier')?.remove();delete nav.dataset.tight;
+ crumbWatch?.disconnect();crumbWidth=nav.clientWidth;crumbWatch?.observe(nav);
+ ol.querySelector(':scope>.crumb-earlier')?.remove();delete nav.dataset.tight;nav.style.removeProperty('--crumb-max');
  const crumbs=[...ol.children].filter((li):li is HTMLElement=>!li.matches('.crumb-schedule')&&!li.querySelector('.crumb-own'));
  for(const li of crumbs)li.hidden=false;
- if(nav.hasAttribute('data-all')||nav.hasAttribute('data-scores-open'))return;
- const fits=()=>{
-  const shown=[...ol.children].filter(e=>e.getClientRects().length),lines=shown.map(e=>{const r=e.getBoundingClientRect();return r.top+r.bottom;});
-  return Math.max(...lines)-Math.min(...lines)<=8&&![...ol.querySelectorAll<HTMLElement>('li>*,.crumb-name')].some(e=>e.getClientRects().length&&e.scrollWidth>e.clientWidth+1);
- };
- if(fits())return;
- const more=document.createElement('li'),button=document.createElement('button');more.className='crumb-earlier';button.id='breadcrumb-earlier';button.type='button';more.append(button);ol.insertBefore(more,crumbs[0]??null);
- const product=document.createElement('span');product.className='crumb-factor';
+ if(nav.hasAttribute('data-all')||nav.hasAttribute('data-scores-open')||!crumbs.length)return;
+ const lines=[...ol.children].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return r.top+r.bottom;});
+ if(Math.max(...lines)-Math.min(...lines)<=8&&![...ol.querySelectorAll<HTMLElement>('li>*,.crumb-name')].some(e=>e.getClientRects().length&&(e.scrollWidth>e.clientWidth+1||e.getClientRects().length>1)))return;
+ if(notesHaveRoom())return;
+ const more=document.createElement('li'),button=document.createElement('button'),product=document.createElement('span');
+ more.className='crumb-earlier';button.id='breadcrumb-earlier';button.type='button';product.className='crumb-factor';more.append(button);
  button.onclick=()=>{crumbsAll=true;render();};
- for(let n=1;n<crumbs.length;n++){
-  crumbs[n-1].hidden=true;
-  const words=`Show ${n} earlier level${n===1?'':'s'}`;button.textContent=`…(${n})`;button.setAttribute('aria-label',words);button.title=words;
-  const times=crumbs.slice(0,n).reduce((all,li)=>all*Number(/^×([\d.]+)$/.exec(li.querySelector('.crumb-importance')?.textContent??'')?.[1]??1),1);
+ const say=(n:number)=>{
+  const words=`Show ${n} more level${n===1?'':'s'}`;button.textContent=`…(${n})`;button.setAttribute('aria-label',words);button.title=words;
+  const times=crumbs.slice(1,1+n).reduce((all,li)=>all*Number(/^×([\d.]+)$/.exec(li.querySelector('.crumb-importance')?.textContent??'')?.[1]??1),1);
   if(times===1)product.remove();else{product.textContent=`×${times.toLocaleString('en',{useGrouping:false,maximumSignificantDigits:6})}`;button.after(' ',product);}
-  if(fits())return;
+ };
+ // 1: the task's own name, which the title under it says, goes. 2: so does the sum's middle, before any level does.
+ let fit={cap:Infinity,hidden:0};
+ for(const tight of ['1','2']){
+  nav.dataset.tight=tight;if(crumbs.length>2){say(crumbs.length-2);crumbs[0]!.after(more);}
+  const gap=parseFloat(getComputedStyle(ol).columnGap)||0,wide=(e:Element)=>e.getBoundingClientRect().width,names=crumbs.map(li=>wide(li.querySelector('.crumb-name')!)),beside=crumbs.map((li,i)=>wide(li)-names[i]!+gap),others=[...ol.children].filter(e=>e!==more&&!crumbs.includes(e as HTMLElement)&&e.getClientRects().length).reduce((all,e)=>all+wide(e)+parseFloat(getComputedStyle(e).marginRight)+gap,0);
+  fit=fitNames(names,beside,ol.clientWidth-others-1,more.isConnected?wide(more)+gap:0);
+  if(!fit.hidden&&fit.cap>=LEAST_NAME)break;
  }
- if(crumbs.length<2)more.remove();
- nav.dataset.tight='1';if(ol.scrollWidth>ol.clientWidth+1)nav.dataset.tight='2';
+ if(fit.hidden){say(fit.hidden);for(const li of crumbs.slice(1,1+fit.hidden))li.hidden=true;}else more.remove();
+ if(fit.cap<Infinity)nav.style.setProperty('--crumb-max',`${Math.max(24,Math.floor(fit.cap))}px`);
 }
 // The trail as drawn, before fitBreadcrumb hid anything: what a redraw compares with.
 function unfitted(navigation:Element):Node{
- const copy=navigation.cloneNode(true) as Element;copy.removeAttribute('data-tight');
+ const copy=navigation.cloneNode(true) as Element;copy.removeAttribute('data-tight');copy.removeAttribute('style');
  copy.querySelector('ol>.crumb-earlier')?.remove();for(const li of copy.querySelectorAll<HTMLElement>('ol>li'))li.hidden=false;
  return copy;
 }
@@ -314,7 +334,7 @@ export function outline(w: Workspace,shown?:ReturnType<typeof searchTasks>): str
   if(outlineMode()==='review'){visibleRows=[];return reviewList(w);}
   const archived=lifecycleFlags(core,lifecycleView(w)),path=new Set(selected?taskPath(w,selected).map(t=>t.id):[]);
   const display=outlineWorkspace(w);
-  const found=shown??searchTasks(display,searchQuery,searchFilters,outlineStatus),view=outlineView(),active=activeOutlineDraft();
+  const found=shown??searchTasks(display,searchQuery,searchFilters,outlineStatus),view=outlineView(),active=treeView()?namingDraft():null;
   const included=new Set(w.tasks.filter(t=>found.visible.has(t.id)&&(!(archived.get(t.id)!&Lifecycle.inArchive)||showArchivedBranches||!!searchNeedle(searchQuery)||path.has(t.id))).map(t=>t.id));
   if(active){
     const {birth,draft}=active,anchor=birth.to.kind==='parent'?birth.to.parent:birth.to.sibling;
@@ -354,17 +374,17 @@ export function outline(w: Workspace,shown?:ReturnType<typeof searchTasks>): str
       index++;while(index<rows.length&&rows[index].depth>anchor.depth)index++;
     }
     // This row uses the capture's reserved identity only in the viewport, never in the workspace.
-    const source=anchor?.t??display.tasks[0];
+    const source=anchor?.t??display.tasks[0]??(newTask('',null,w));
     if(source)rows.splice(index,0,{id:draft.taskId,t:{...source,id:draft.taskId,title:draft.title},depth:parent?parent.depth+1:0,hasChildren:false,expanded:false,unfinished:false});
   }
   const scope=JSON.stringify([workspaceView,w.id,searchNeedle(searchQuery),searchFilters.scope,searchFilters.author,outlineMode(),peopleFilter]),changed=scope!==outlineScope;
   let reveal=revealOutline||selected!==outlineSelection?selected??undefined:undefined;outlineScope=scope;outlineSelection=selected;
   if(changed&&selected&&found.matches.has(selected))reveal=selected;
   else if(changed&&(searchNeedle(searchQuery)||outlineStatus!=='all'||filtering(peopleFilter)))reveal=rows.find(row=>found.matches.has(row.id))?.id;
-  if(active)reveal=active.draft.taskId;else if(reveal)reveal=rowOf(reveal);
+  reveal=seekNaming()??(reveal&&rowOf(reveal));
   setRevealOutline(false);
   const now=sharedNow(),progress=branchProgress(display.tasks),picking=bulkPicking(),here=hereNames();
-  const rowBody=({id,t,depth,hasChildren,expanded,unfinished}:OutlineRow)=>{if(id===active?.draft.taskId)return `<div class="outline-row selected" data-outline-provisional="${esc(id)}"><svg class="outline-indent" width="${depth*18}" height="1" aria-hidden="true"></svg><span class="branch-space" aria-hidden="true"></span><span class="row-completion" aria-hidden="true">＋</span><button type="button" class="task-row selected" data-outline-draft="${esc(id)}" aria-pressed="true"><span class="task-row-copy"><span class="task-row-title">${esc(active.draft.title||'Untitled task')}</span>${`</span>${rowGlyph('draft')}`}</button></div>`;const hit=found.messageHits.get(t.id),why=held?.get(t.id),due=by==='urgency'&&flat?urgencyChip(t,flat,now):dueChip(t,now,true),flag=false,rank=ranks?.get(t.id),score=flat&&scoreMark(by,flat,t.id),added='',bulk=bulkSelected(t.id),needs=t.state==='done'||t.state==='dropped'?[]:ownNeeds(t,w),need=here&&!doableHere(needs,here)?`<span class="task-row-need${needs.some(n=>n.startsWith('device:')&&unlinkedTie(w,n.slice(7)))?' unlinked':''}" title="${esc(`Needs ${needText(needs,w)}`)}"${rowEdit('device',`Needs ${needText(needs,w)}, edit device`)}>${esc(needs.map(n=>needLabel(w,n)).join(' or '))}</span>`:'';return `<div data-outline-task="${esc(t.id)}" class="outline-row ${!active&&selected===t.id?'selected':''}${bulk?' bulk-selected':''}${marked.has(id)?' in-focus':''}"${rank==='1'?' data-rank-one':''}${hasChildren?' data-parent':''}${why?' data-blocked':''}><svg class="outline-indent" width="${depth*18}" height="1" aria-hidden="true"></svg>${hasChildren&&progress?twisty(t,expanded,progress.get(t.id)??[0,0]):hasChildren?`<button type="button" class="branch-toggle ${unfinished?'unfinished':''}" data-branch="${esc(t.id)}" aria-expanded="${expanded}" aria-label="${expanded?'Collapse':'Expand'} ${esc(t.title||'Untitled task')}"><span aria-hidden="true">${expanded?(unfinished?'▽':'▼'):(unfinished?'▷':'▶')}</span></button>`:'<span class="branch-space" aria-hidden="true"></span>'}${picking?`<span class="bulk-check" aria-hidden="true">${bulk?'<svg viewBox="0 0 20 20"><path d="M5 10.5l3.5 3.5 6.5-7.5"/></svg>':''}</span>`:`<button type="button" class="row-completion" data-row-complete="${esc(t.id)}" aria-label="${t.state==='done'?'Reopen':'Complete'} task: ${esc(t.title||'Untitled task')}" aria-pressed="${t.state==='done'}" ${completionIntent?'disabled':''}><span class="state-dot ${t.state}" aria-hidden="true">${t.state==='done'?'✓':(t.state==='blocked')?'⊘':(t.state==='open')&&progress?.has(t.id)?pie(progress.get(t.id)!):''}</span></button>`}${why?blockerButton(w,t,why):''}<button class="task-row ${!found.matches.has(t.id)?'ancestor-context':''} ${!active&&selected===t.id?'selected':''}" data-task="${esc(t.id)}" aria-pressed="${!active&&selected===t.id}" ${rank?'aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" ':''}${hasChildren?`aria-expanded="${expanded}"`:''} title="${esc(t.title||'Untitled task')}"><span class="task-row-copy">${bulk?'<span class="visually-hidden">Selected: </span>':''}<span class="task-row-title"${tinted(t.id)}>${esc(t.title||'Untitled task')}${''}</span>${(flag||rank||score||due||need||added)?`<span class="task-row-meta">${flag?`<span class="task-row-priority"><span aria-hidden="true">⚑</span> ${esc(priorityLabel(t.priority))}</span>`:''}${rank?`<span class="task-row-priority" title="Ranks at ${esc(rank)}"${rowEdit('priority',`Ranks at ${rank}, edit importance`)}>${orderGlyph('importance')}${esc(rank)}</span>`:''}${score||''}${due}${need}${added}${''}</span>`:''}${flat?rowSum(by,flat,t.id):''}</span>${`${answerGlyph(t)}${workingAvatar(t,true)||awaitingGlyph(t.id)}${notesGlyph(t)}${repeatGlyph(t)}${t.archivedAt!==undefined?rowGlyph('archived'):''}${t.state==='dropped'?abandonedMark(t.id):''}`}</button></div>${hit?`<div class="search-message-hit"><a href="${esc(taskLink(w.id,t.id,hit.reply?undefined:hit.id))}" data-message-hit="${esc(hit.id)}">Message: ${esc(hit.excerpt)}</a></div>`:''}${blocked?.has(t.id)?blockedLine(w,t,blocked.get(t.id)!):''}`;};
+  const rowBody=({id,t,depth,hasChildren,expanded,unfinished}:OutlineRow)=>{if((id===active?.draft.taskId||isNaming(id)))return namingRow(id,depth);if(id===active?.draft.taskId)return `<div class="outline-row selected" data-outline-provisional="${esc(id)}"><svg class="outline-indent" width="${depth*18}" height="1" aria-hidden="true"></svg><span class="branch-space" aria-hidden="true"></span><span class="row-completion" aria-hidden="true">＋</span><button type="button" class="task-row selected" data-outline-draft="${esc(id)}" aria-pressed="true"><span class="task-row-copy"><span class="task-row-title">${esc(active.draft.title||'Untitled task')}</span><span class="task-row-meta">Draft · Not saved</span></span></button></div>`;const hit=found.messageHits.get(t.id),why=held?.get(t.id),due=by==='urgency'&&flat?urgencyChip(t,flat,now):dueChip(t,now,true),flag=false,rank=ranks?.get(t.id),score=flat&&scoreMark(by,flat,t.id),added='',bulk=bulkSelected(t.id),needs=t.state==='done'||t.state==='dropped'?[]:ownNeeds(t,w),need=here&&!doableHere(needs,here)?`<span class="task-row-need${needs.some(n=>n.startsWith('device:')&&unlinkedTie(w,n.slice(7)))?' unlinked':''}" title="${esc(`Needs ${needText(needs,w)}`)}"${rowEdit('device',`Needs ${needText(needs,w)}, edit device`)}>${esc(needs.map(n=>needLabel(w,n)).join(' or '))}</span>`:'';return `<div data-outline-task="${esc(t.id)}" class="outline-row ${(selected===t.id)?'selected':''}${bulk?' bulk-selected':''}${marked.has(id)?' in-focus':''}"${rank==='1'?' data-rank-one':''}${hasChildren?' data-parent':''}${why?' data-blocked':''}><svg class="outline-indent" width="${depth*18}" height="1" aria-hidden="true"></svg>${hasChildren&&progress?twisty(t,expanded,progress.get(t.id)??[0,0]):hasChildren?`<button type="button" class="branch-toggle ${unfinished?'unfinished':''}" data-branch="${esc(t.id)}" aria-expanded="${expanded}" aria-label="${expanded?'Collapse':'Expand'} ${esc(t.title||'Untitled task')}"><span aria-hidden="true">${expanded?(unfinished?'▽':'▼'):(unfinished?'▷':'▶')}</span></button>`:'<span class="branch-space" aria-hidden="true"></span>'}${picking?`<span class="bulk-check" aria-hidden="true">${bulk?'<svg viewBox="0 0 20 20"><path d="M5 10.5l3.5 3.5 6.5-7.5"/></svg>':''}</span>`:`<button type="button" class="row-completion" data-row-complete="${esc(t.id)}" aria-label="${t.state==='done'?'Reopen':'Complete'} task: ${esc(t.title||'Untitled task')}" aria-pressed="${t.state==='done'}" ${completionIntent?'disabled':''}><span class="state-dot ${t.state}" aria-hidden="true">${t.state==='done'?'✓':(t.state==='blocked')?'⊘':(t.state==='open')&&progress?.has(t.id)?pie(progress.get(t.id)!):''}</span></button>`}${why?blockerButton(w,t,why):''}<button class="task-row ${!found.matches.has(t.id)?'ancestor-context':''} ${(selected===t.id)?'selected':''}" data-task="${esc(t.id)}" aria-pressed="${!active&&selected===t.id}" ${rank?'aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" ':''}${hasChildren?`aria-expanded="${expanded}"`:''} title="${esc(t.title||'Untitled task')}"><span class="task-row-copy">${bulk?'<span class="visually-hidden">Selected: </span>':''}<span class="task-row-title"${tinted(t.id)}>${esc(t.title||'Untitled task')}${''}</span>${(flag||rank||score||due||need||added)?`<span class="task-row-meta">${flag?`<span class="task-row-priority"><span aria-hidden="true">⚑</span> ${esc(priorityLabel(t.priority))}</span>`:''}${rank?`<span class="task-row-priority" title="Ranks at ${esc(rank)}"${rowEdit('priority',`Ranks at ${rank}, edit importance`)}>${orderGlyph('importance')}${esc(rank)}</span>`:''}${score||''}${due}${need}${added}${''}</span>`:''}${flat?rowSum(by,flat,t.id):''}</span>${`${answerGlyph(t)}${workingAvatar(t,true)||awaitingGlyph(t.id)}${notesGlyph(t)}${repeatGlyph(t)}${t.archivedAt!==undefined?rowGlyph('archived'):''}${t.state==='dropped'?abandonedMark(t.id):''}`}</button></div>${hit?`<div class="search-message-hit"><a href="${esc(taskLink(w.id,t.id,hit.reply?undefined:hit.id))}" data-message-hit="${esc(hit.id)}">Message: ${esc(hit.excerpt)}</a></div>`:''}${blocked?.has(t.id)?blockedLine(w,t,blocked.get(t.id)!):''}`;};
   // Importance: the priority-1 bookends ride inside the row beside them, so the windowed list keeps one item per task.
   // The With others and unfocused twisties ride in the last row's item before them, as the bookends do, so the windowed list keeps one item per task.
   const toUnfocused=focusing?unfocusedTwisty(unfocused):'',toOthers=focusing?othersTwisty(others):'';
@@ -495,12 +515,13 @@ function refreshOccurrenceContexts():void {
 function revealOccurrence(focus=false,scroll=true):void {
   const active=occurrenceActive,id=selected;if(!active||!id)return;
   // On a phone the list shows while words are typed: the task behind it waits for its own press.
-  if(focus||matchMedia('(min-width:760px)').matches)if(active.source.kind==='message')reveal('messages');else if(active.source.kind==='context'||active.source.kind==='action')reveal('notes');
+  const shown=focus||matchMedia('(min-width:760px)').matches;
+  if(shown)if(active.source.kind==='message')reveal('messages');else if(active.source.kind==='context'||active.source.kind==='action')reveal('notes');
   if(active.source.kind==='message'){
     // A connection reply has no message link, so it is looked for only where it is drawn.
     const find=()=>[...document.querySelectorAll<HTMLElement>('[data-message],[data-connection-reply]')].find(e=>(e.dataset.message??e.dataset.connectionReply)===active.source.id);
     let card=find();
-    if((focus||!card)&&local.workspace.messages?.some(m=>m.id===active.source.id)){setRenderedHash(null);selectTask(id,active.source.id);card=find();}
+    if((focus||!card&&(shown))&&local.workspace.messages?.some(m=>m.id===active.source.id)){setRenderedHash(null);selectTask(id,active.source.id);card=find();}
     else if(!card){if(focus)message('That reply is on another page of this conversation, or in one marked done.');return;}
     const target=focus?card:card?.querySelector<HTMLElement>('mark[aria-current="true"]');
     if(target){if(focus)target.focus({preventScroll:true});if(scroll)revealContent(target,'center','search-match');}return;
@@ -553,7 +574,7 @@ export function collapseOutline():void {
 export const phoneOutline=():boolean=>!!document.querySelector('.layout[data-phone-pane]')&&matchMedia('(max-width:759px)').matches;
 function bindOutlineRows(): void {
   if(outlineMode()==='review'){bindReview(refreshSearch);return;}
-  bindOutlineActions({ranked:()=>rankedView?[...new Set(visibleRows.map(row=>row.t.id).reverse())].reverse():null,fixed:()=>fixedView,refresh:refreshSearch,reveal:revealInOutline,branch:openBranch});
+  bindOutlineActions({ranked:()=>rankedView?[...new Set(visibleRows.map(row=>row.t.id).reverse())].reverse():null,fixed:()=>fixedView,refresh:refreshSearch,reveal:revealInOutline,branch:openBranch,levels:()=>visibleRows.map(r=>({id:r.t.id,depth:r.depth}))});
   document.querySelectorAll<HTMLButtonElement>('[data-branch]').forEach(b=>b.onclick=()=>{outlineViewport.keep(b.dataset.branch!);outlineView().toggle(b.dataset.branch!,b.getAttribute('aria-expanded')!=='true');keepFold();refreshSearch();[...document.querySelectorAll<HTMLButtonElement>('[data-branch]')].find(x=>x.dataset.branch===b.dataset.branch)?.focus({preventScroll:true});});
   treeRows().forEach(b=>{
     // Beta phone layout (walkthrough M6): a tap opens the task, as double-click or Enter does on a
@@ -576,10 +597,10 @@ function bindOutlineRows(): void {
       e.preventDefault();if(target)goToRow(target);
     };
   });
-  const keyboardNav=document.querySelector<HTMLElement>('nav[aria-label="Task outline"]');if(keyboardNav)bindOutlineKeyboard(keyboardNav,{refresh:refreshSearch,reveal:revealInOutline});
+  const keyboardNav=document.querySelector<HTMLElement>('nav[aria-label="Task outline"]');if(keyboardNav)bindOutlineKeyboard(keyboardNav,{refresh:refreshSearch,reveal:revealInOutline,rekey:(from,to)=>outlineViewport.rekey(from,to)});
   // Selecting focuses the row where it is: scrolling it into place moved the rows under a phone's long press, which went
   // on to drag the row that arrived there.
-  if(keyboardNav)bindBulkRows(keyboardNav,{rows:()=>visibleRows.map(row=>row.t.id),refresh:refreshSearch,focus:id=>keyboardNav.querySelector<HTMLElement>(`[data-task="${CSS.escape(id)}"]`)?.focus({preventScroll:true})});
+  if(keyboardNav)bindBulkRows(keyboardNav,{rows:()=>visibleRows.map(row=>row.t.id),refresh:refreshSearch,hold:holdRow,focus:id=>keyboardNav.querySelector<HTMLElement>(`[data-task="${CSS.escape(id)}"]`)?.focus({preventScroll:true})});
 }
 export function bindOutline():void {
   outlineViewport.bind(bindOutlineRows);bindOutlineRows();bindPeopleFilters(refreshSearch);
@@ -587,7 +608,25 @@ export function bindOutline():void {
   const next=document.getElementById('outline-next');if(next)next.onclick=nextOutlineItem;
   const nav=document.querySelector<HTMLElement>('nav[aria-label="Task outline"]');if(nav)nav.onkeydown=e=>{if(e.target!==nav)return;const index=selected?visibleRows.findIndex(row=>row.id===rowOf(selected!)):-1,row=e.key==='Home'?visibleRows[0]:e.key==='End'?visibleRows.at(-1):e.key==='ArrowDown'?visibleRows[index+1]:e.key==='ArrowUp'?visibleRows[Math.max(0,index-1)]:undefined;if(row){e.preventDefault();goToRow(row);}};
 }
-export const refreshSearch=():void=>sharing(drawSearch);
+export const refreshSearch=():void=>{clearTimeout(listTimer);listTimer=undefined;sharing(drawSearch);};
+// The list follows what is typed in the search or a title, but goes over every task to: it waits for a pause between letters, which show at
+// once. A key in the search that is no letter, as Enter, has it drawn first, so what it acts on is what was typed.
+const LIST_PAUSE=250;
+let listTimer:ReturnType<typeof setTimeout>|undefined,pressing=false,listening=false;
+export function listSoon():void{
+ 
+ if(!listening){
+  listening=true;document.addEventListener('pointerdown',()=>{pressing=true;},true);for(const end of['pointerup','pointercancel'])document.addEventListener(end,()=>setTimeout(()=>{pressing=false;}),true);
+  document.addEventListener('keydown',e=>{if(listTimer!==undefined&&(e.target as Element|null)?.id==='search'&&(e.key.length>1&&!['Backspace','Delete','Shift'].includes(e.key)||e.metaKey||e.ctrlKey))refreshSearch();},true);
+ }
+ clearTimeout(listTimer);listTimer=setTimeout(drawList,LIST_PAUSE);
+}
+// Not under a press, whose click would be lost with the row it began on, and a row the keyboard is on keeps it.
+function drawList():void{
+ if(pressing){listTimer=setTimeout(drawList,LIST_PAUSE);return;}
+ const on=document.activeElement?.closest<HTMLElement>('nav[aria-label="Task outline"] [data-task]')?.dataset.task;
+ refreshSearch();if(on)focusOutline(on);
+}
 function drawSearch():void {
   refreshOutlineMenu();followSelection();
   const search=document.getElementById('search') as HTMLInputElement|null;if(search)search.placeholder=searchPlaceholder();
@@ -656,7 +695,7 @@ export function bindBreadcrumb():void {
   fitBreadcrumb();
 }
 export function bindSearch():void {
-  on('search','input', e => { setSearchQuery((e.target as HTMLInputElement).value); refreshSearch(); });
+  on('search','input', e => { setSearchQuery((e.target as HTMLInputElement).value); listSoon(); });
   on('search-within-slot','click',e=>{if(!(e.target as Element).closest('#clear-search-within'))return;dismissSearchScope();resetOccurrences();refreshSearch();document.getElementById('search')!.focus();});
   on('search','keydown',e=>{const key=e as KeyboardEvent;if(key.key!=='Backspace'||key.isComposing||!searchWithin||(key.target as HTMLInputElement).value)return;key.preventDefault();document.getElementById('clear-search-within')?.click();});
   on('clear-search','click', () => { resetSearchView(); refreshSearch(); document.getElementById('search')!.focus(); });

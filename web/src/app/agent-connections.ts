@@ -24,6 +24,13 @@ export const setModels=(read:typeof modelsOf,allow:typeof allowing):void=>{model
 export const allowModel=(gid:string,allowed:boolean):Promise<void>=>allowing(gid,allowed);
 export const modelFor=(gid:string,now=Date.now()):ModelShown|undefined=>modelShown(modelsOf(),gid,now);
 export const contactFor=(gid:string):Contact|undefined=>contactOf(gid);
+// A connection that is started when a message waits (wake.ts) is not one that must be listening: what it is doing instead. next: when it will
+// look; failed: it cannot be started, and why; session: where Claude shows what it did.
+// short: the same beside the To, where there is little room; more: why, in the connection's own row.
+export type Waking={text:string;short:string;more?:string;next?:number;failed?:true;session?:string};
+let wakingOf:(gid:string,now?:number)=>Waking|undefined=()=>undefined;
+export const setWakes=(read:typeof wakingOf):void=>{wakingOf=read;};
+export const wakingFor=(gid:string,now?:number):Waking|undefined=>wakingOf(gid,now);
 // "Listening", or "Not listening since 14:02" (with the day when it was not today).
 export function listeningText(c:Contact,now=Date.now()):string{
  if(c.listening)return 'Listening';
@@ -34,7 +41,8 @@ export function listeningText(c:Contact,now=Date.now()):string{
 // The open permission question of a connection (the ask is on a task it covers): while it waits the agent is stopped on its own terminal.
 export const permissionAsk=(gid:string):AskRecord|undefined=>agentJournal()?.asks.find(a=>isPermissionAsk(a)&&connectionFor(local.workspace,connections() as readonly Grant[],a.agent,a.task)?.gid===gid);
 // How a connection is doing, said as listeningText does, but "waiting for your answer" where it is not listening for that reason.
-export const healthText=(gid:string,name:string,c:Contact,now=Date.now()):string=>!c.listening&&permissionAsk(gid)?waitingText(name):listeningText(c,now);
+const wakeWords=(w:Waking|undefined)=>w&&(w.more?`${w.text}. ${w.more}`:w.text);
+export const healthText=(gid:string,name:string,c:Contact,now=Date.now()):string=>!c.listening&&permissionAsk(gid)?waitingText(name):wakeWords(wakingOf(gid,now))??listeningText(c,now);
 export const connectedPersonas=():string[]=>connections().flatMap(c=>c.personas);
 export const connectedGrants=():readonly GrantedConnection[]=>connections() as readonly Grant[];
 export function agentName(persona:string,task:string,withWrote=true):string{

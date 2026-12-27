@@ -18,9 +18,19 @@ body[data-profile=beta] #notice#notice>#focus-left button{color:inherit}
  body[data-profile=beta] #notice#notice>div.next-prompt-actions>button:first-child:has(+button){padding-left:0}
  body[data-profile=beta] #notice#notice>#focus-left{order:4}
 }
+@media(min-width:760px){body[data-profile=beta] .workspace-toolbar>#notice#notice:not(:empty):not(:has(>.notice-quiet)){border-radius:var(--r-12)}}
+/* Next has nothing for one reason (next-empty.ts): the reason, then the count under it. */
+body[data-profile=beta] #notice .next-nothing{display:grid;gap:var(--g-2)}
+body[data-profile=beta] #notice .next-nothing>small{color:var(--soft);font-size:var(--t-small)}
 /* What a window says of a change made in it, with Undo beside it: the page's notice would lie under it. */
 .undo-line{position:sticky;inset-block-end:var(--g-8);z-index:3;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--g-4);width:fit-content;max-width:calc(100% - var(--g-16));margin:var(--g-8) auto;padding:var(--g-4) var(--g-16);border-radius:var(--r-12);background:var(--raised);color:var(--ink);box-shadow:var(--lift)}
 .undo-line .next-prompt-actions{display:flex;margin:0}
 .undo-line button{min-height:28px;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:transparent;color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
 .undo-line button:hover{background:var(--field)}
 @media(max-width:759px){.undo-line button{min-height:var(--h-touch)}}
+/* A press that was refused, said beside what was pressed (refused.ts). */
+.press-refused{position:fixed;inset:auto;margin:0;box-sizing:border-box;display:none;flex-wrap:wrap;align-items:center;gap:var(--g-4) var(--g-8);width:max-content;max-width:min(320px,calc(100vw - 16px));padding:var(--g-8) var(--g-12);border:var(--w-line) solid var(--danger);border-radius:var(--r-8);background:var(--raised);color:var(--ink);box-shadow:var(--lift);font-size:var(--t-body);line-height:1.35;overflow-wrap:anywhere}
+.press-refused:popover-open{display:flex}
+.press-refused button{min-height:32px;margin:0;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:none;color:var(--accent-ink);font:inherit;font-weight:600}
+.press-refused details{flex-basis:100%;color:var(--soft)}.press-refused summary{width:fit-content;cursor:pointer}
+@media(max-width:759px),(pointer:coarse){.press-refused button{min-height:44px}}

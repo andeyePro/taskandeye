@@ -25,3 +25,4 @@ export * from './feedback';
 export * from './marker';
 export * from './problem-log';
 export * from './email-inbox';
+export * from './wake';

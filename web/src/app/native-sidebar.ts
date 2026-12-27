@@ -1,7 +1,6 @@
 import{bindEdge,dropEdge}from'./edges';
-import{panelGlyph}from'./bar-glyphs';
+import{taskPageGlyph,treeGlyph}from'./bar-glyphs';
 const KEY='taskandeye.native-sidebar.layout.v1';
-export const SIDE_PANEL_GLYPH=panelGlyph('side');
 export const sidePanelName=(shown:boolean):string=>shown?'Hide side panel':'Show side panel';
 // Native NavigationSplitView opens the sidebar at 197 points; the beta gives titles a little more room.
 const SIDEBAR_IDEAL=240;
@@ -126,7 +125,7 @@ export function showPhonePane(pane:'task'|'outline'):void {
   if(switching)paneScroll?.leave(phonePane);
   phonePane=pane;
   const button=document.getElementById('phone-pane'),layout=document.querySelector<HTMLElement>('.layout');
-  if(button&&layout){layout.dataset.phonePane=phonePane;const shown=phonePane==='outline';button.setAttribute('aria-expanded',String(shown));button.setAttribute('aria-label',sidePanelName(shown));button.title=sidePanelName(shown);}
+  if(button&&layout){layout.dataset.phonePane=phonePane;const shown=phonePane==='outline';button.setAttribute('aria-expanded',String(shown));button.setAttribute('aria-label',sidePanelName(shown));button.title=sidePanelName(shown);if(switching)button.innerHTML=shown?taskPageGlyph():treeGlyph();}
   if(switching)paneScroll?.show(pane);
   // After a render that switched the pane has drawn the task it switched to.
   queueMicrotask(()=>document.dispatchEvent(new CustomEvent('phone-pane',{detail:switching})));

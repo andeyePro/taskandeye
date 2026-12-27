@@ -52,6 +52,8 @@ async function openWith(envelope, contentKey) {
   return envelope.h.z === 'deflate-raw' ? new Uint8Array(inflateRawSync(body, {maxOutputLength: MAX_INFLATED})) : body;
 }
 
+export const envelopeVersion = bytes => decodeBinary(bytes).h.ver;
+
 export async function openGrantEnvelope(input, connection, gk, kind) {
   const envelope = input instanceof Uint8Array ? decodeBinary(input) : parseEnvelope(input);
   expectHeader(envelope.h, connection, kind);

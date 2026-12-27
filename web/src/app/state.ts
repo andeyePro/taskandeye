@@ -1,3 +1,4 @@
+import{hideAiFor}from'../hide-ai';
 import{FLAT_ORDERS,type FlatOrder,type Order}from'../orders';
 import{count,spent}from'../busy';
 import{trueNow}from'../clock';
@@ -18,6 +19,7 @@ import{NO_PEOPLE_FILTER,type PeopleFilter}from'../outline-filters';
 import{DEFAULT_SEARCH,type OutlineStatus,type SearchOptions}from'../search-policy';
 import{type Local,type TaskEditWrite,SaveConflict,StorageStalled,WorkspaceReplaced,dropHeldTab,heldTabs,holdTab,newestCopies,copyLocal,storageTiming,deviceIdentity,equalRecord,openStored,read,write,writeTaskEditRecord}from'../storage';
 export let local: Local;
+hideAiFor(()=>local?.workspace);
 export let browserDeviceId:string;
 export let timerView=crypto.randomUUID();
 // Runtime identity changes only after a whole-workspace replacement persists.
@@ -153,6 +155,7 @@ export function commit(transform: (current: Local) => Local | null, publishAfter
         const at=trueNow();if(!options.undo)stampHandovers(local.workspace,candidate.workspace,at);stampEdits(local.workspace,candidate.workspace,at);
       }
       if(options.replaceWorkspace)delete candidate.parentReviewQueue;
+      // Checked here, so not again as the write begins; the write checks it once more as it is stored.
       const upgraded=upgradeWorkspaceEdit(local.workspace,options.replaceWorkspace&&!options.restoring?keepDeclaredFeatures(local.workspace,candidate.workspace):candidate.workspace,options.restoring,true);
       if(upgraded!==candidate.workspace&&!equalRecord(upgraded,candidate.workspace)){candidate.workspace=upgraded;candidate.dirty=true;}
       if(candidate.workspace.id===local.workspace.id)candidate.workspace=keepUnchanged(local.workspace,candidate.workspace,equalRecord);
@@ -164,7 +167,7 @@ export function commit(transform: (current: Local) => Local | null, publishAfter
       const replacing=!!options.restoring||!!options.replaceWorkspace&&!options.keepView;
       // The new marker is this tab's only once the write has landed: a refused replacing write leaves the record, and this tab, on the old one.
       const written=replacing?{...candidate,replacement:crypto.randomUUID()}:candidate;
-      try { if(replacedElsewhere)throw new WorkspaceReplaced();const writing=write(written,options.restoring,options.taskEdit,replacing);count('save');spent(performance.now()-began);const generation = await writing; if(publishAfterSave)completionRevisions.publish(local.workspace,candidate.workspace);local = { ...written, generation };savedWorkspace=local.workspace;if(publishAfterSave&&timerChanged)timerView=crypto.randomUUID();if(options.replaceWorkspace&&!options.keepView){taskEditDisplay.clear();completionRevisions=new CompletionRevisions();resetSearchView();workspaceView=crypto.randomUUID();peopleFilter=NO_PEOPLE_FILTER;activeEdit=null;activeHistory=null;conversationTask='';conversationPage=-1;historyPage=-1;completionIntent=null;} clearFailure(); }
+      try { if(replacedElsewhere)throw new WorkspaceReplaced();const writing=write(written,options.restoring,options.taskEdit,replacing,written.workspace);count('save');spent(performance.now()-began);const generation = await writing; if(publishAfterSave)completionRevisions.publish(local.workspace,candidate.workspace);local = { ...written, generation };savedWorkspace=local.workspace;if(publishAfterSave&&timerChanged)timerView=crypto.randomUUID();if(options.replaceWorkspace&&!options.keepView){taskEditDisplay.clear();completionRevisions=new CompletionRevisions();resetSearchView();workspaceView=crypto.randomUUID();peopleFilter=NO_PEOPLE_FILTER;activeEdit=null;activeHistory=null;conversationTask='';conversationPage=-1;historyPage=-1;completionIntent=null;} clearFailure(); }
       catch (e) {
         let problem=e??new Error('Local save failed.');
         if(e instanceof SaveConflict){

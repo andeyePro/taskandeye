@@ -10,7 +10,7 @@ const seen=(...tasks)=>({replies:[],marks:[],seen:{base:-Infinity,tasks:new Map(
 const ask=(taskId,extra={})=>({id:'q-'+taskId,taskId,author:'agent:claude',model:'invented',createdAt:NOW-2*H,text:'Which invented name shall we use?',replyTo:null,needsYou:true,...extra});
 const his=(taskId,at,extra={})=>({id:'h-'+taskId+'-'+at,taskId,author:'local',model:null,createdAt:at,text:'Invented words.',replyTo:null,...extra});
 const next=(w,talk=seen(),options={})=>m.nextCandidates(core,w,[],NOW,options.available??0,0,new Set(),0,talk,options.here===undefined?['windows']:options.here,null,options.focus??null),ids=(...a)=>next(...a).map(c=>c.task.id);
-const waits=(w,talk=seen())=>m.nextWaits(core,w,[],NOW,0,new Set(),0,talk,['windows'],null);
+const waits=(w,talk=seen(),here=['windows'])=>m.nextWaits(core,w,[],NOW,0,new Set(),0,talk,here,null);
 
 function big(){
  let seed=11;const rand=n=>(seed=seed*48271%2147483647)%n,tasks=[task('launch','30000',{dependencies:['website','api','flat','tests','source']}),task('website','2000'),task('page','5',{parent:'website',tags:['agent:claude'],originSource:'agent:claude'}),
@@ -20,13 +20,13 @@ function big(){
 }
 const FIVE=['website','tests','source','api','flat'];
 test('the five questions come first, by what each holds up, and without the question each is as it was',()=>{
- const plain=space(big()),w=space(big(),FIVE.map(id=>ask(id)));
- for(const id of FIVE.filter(id=>id!=='flat'))assert.ok(!ids(plain).includes(id),id+' is not offered for its own sake');
- const list=next(w);assert.deepEqual(new Set(list.slice(0,5).map(c=>c.task.id)),new Set(FIVE));for(const id of FIVE)assert.equal(waits(w).get(id),undefined,id);
+ const plain=space(big()),w=space(big(),FIVE.map(id=>ask(id))),mac={here:['mac']};
+ for(const id of FIVE.filter(id=>id!=='flat'))assert.ok(!ids(plain,seen(),mac).includes(id),id+' is not offered for its own sake');
+ const list=next(w,seen(),mac);assert.deepEqual(new Set(list.slice(0,5).map(c=>c.task.id)),new Set(FIVE));for(const id of FIVE)assert.equal(waits(w,seen(),['mac']).get(id),undefined,id);
  for(const c of list.slice(0,5)){assert.match(m.nextReasonText(c,NOW,'en-GB'),/^Claude needs an answer: Which invented name shall we use\?/);assert.equal(c.answered.id,'q-'+c.task.id);assert.match(m.priorityWhy(c),/, \+ (30000|50000) from “Invented (launch|api)”, which this blocks = Priority \d+$/);}
- assert.deepEqual(ids(w).slice(5),ids(plain).filter(id=>!FIVE.includes(id)),'nothing else moves');
+ assert.deepEqual(ids(w,seen(),mac).slice(5),ids(plain,seen(),mac).filter(id=>!FIVE.includes(id)),'nothing else moves');
 });
-for(const[why,extra,more]of[['its steps',{},[task('step','1',{parent:'it',tags:['agent:claude'],originSource:'agent:claude'})]],['a task it needs first',{dependencies:['first']},[task('first','1',{tags:['agent:claude'],originSource:'agent:claude'})]],['Blocked',{state:'blocked'},[]],['an agent',{tags:['agent:claude'],originSource:'agent:claude'},[]],['a device',{tags:['on:mac']},[]],['a place',{tags:['at:place:'+STUDIO]},[]],['a start set before the question',{holdUntil:NOW+DAY,edited:{holdUntil:NOW-DAY}},[]],['the time he has',{estimate:500},[]]])
+for(const[why,extra,more]of[['its steps',{},[task('step','1',{parent:'it',tags:['agent:claude'],originSource:'agent:claude'})]],['a task it needs first',{dependencies:['first']},[task('first','1',{tags:['agent:claude'],originSource:'agent:claude'})]],['Blocked',{state:'blocked'},[]],['an agent',{tags:['agent:claude'],originSource:'agent:claude'},[]],['a start set before the question',{holdUntil:NOW+DAY,edited:{holdUntil:NOW-DAY}},[]],['the time he has',{estimate:500},[]]])
  test(`${why} does not hold back a question, and holds the task again once it is answered`,()=>{
   const tasks=()=>[task('it','50',extra),...more,task('other','9',{estimate:5})],options={available:15};
   assert.deepEqual(ids(space(tasks()),seen(),options),['other']);assert.deepEqual(ids(space(tasks(),[ask('it')]),seen('it'),options),['it','other'],'read or not');
@@ -34,6 +34,16 @@ for(const[why,extra,more]of[['its steps',{},[task('step','1',{parent:'it',tags:[
  });
 test('a message to the Assistant, or a diary entry, written after a question is no answer to the agent that asked it',()=>{
  for(const to of['agent:claude#assistant','diary'])assert.deepEqual(ids(space([task('it','50',{state:'blocked'}),task('other','9')],[ask('it'),his('it',NOW-H,{to})]),seen('it')),['it','other'],to);
+});
+test('a question on a task for a Mac is offered on the Mac, and named on his iPhone, which leaves it out unless he is live there; a place keeps none away',()=>{
+ const w=space([task('it','50',{tags:['on:mac']}),task('other','9')],[ask('it')]),phone=['phone','iphone'],mac=['computer','mac'],on=(here,talk=seen())=>ids(w,talk,{here}),named=(x,here,place=null)=>m.urgentElsewhere(core,x,[],NOW,new Set(),0,seen(),here,place);
+ assert.deepEqual(on(phone),['other']);assert.deepEqual(on(mac),['it','other']);assert.equal(waits(w,seen(),phone).get('it'),'device');assert.equal(waits(w,seen(),mac).get('it'),undefined);
+ assert.deepEqual(named(w,phone).map(c=>c.task.id),['it']);assert.deepEqual(named(w,mac),[]);assert.equal(m.elsewhereText(w,named(w,phone),NOW,'en-GB'),'Needs a Mac and Claude needs an answer: Invented it');
+ const live={...seen(),live:new Map([['it',NOW-MIN]])};assert.deepEqual(on(phone,live),['it','other']);assert.equal(waits(w,live,phone).get('it'),undefined);
+ // Blocked and with an agent as well: neither holds it on the Mac, and the Mac alone holds it here.
+ const more=space([task('it','50',{tags:['on:mac','agent:claude'],state:'blocked'})],[ask('it')]);assert.deepEqual([ids(more,seen(),{here:mac}),ids(more,seen(),{here:phone}),waits(more,seen(),phone).get('it')],[['it'],[],'device']);
+ const studio=space([task('it','50',{tags:['at:place:'+STUDIO]}),task('other','9')],[ask('it')]);assert.deepEqual(ids(studio),['it','other']);assert.equal(waits(studio).get('it'),undefined);assert.deepEqual(named(studio,mac),[]);
+ assert.deepEqual(named(space([task('it','50',{tags:['on:mac']})]),phone),[],'with no question it is not urgent');
 });
 test('a start he sets once the question is there puts it off, on the task or above it; closed and archived tasks ask nothing',()=>{
  const set={holdUntil:NOW+DAY,edited:{holdUntil:NOW-H}};

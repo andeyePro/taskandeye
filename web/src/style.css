@@ -47,14 +47,14 @@ input,textarea,select{width:100%;min-width:0;border:var(--w-line) solid var(--ed
 .task-navigation:not(.crumb-edits) .crumb-earlier:after{content:none}
 :is(.task-navigation,.flag-trail) .crumb-next:hover{background:var(--field);color:var(--ink)}
 @media(max-width:759px),(pointer:coarse){:is(.task-navigation,.flag-trail) .crumb-next{width:32px;min-height:44px}}
-/* Beta: "…(n)" stands for the earliest levels only where the line is too short for them all (app/outline.ts fitBreadcrumb). */
+/* Beta: the trail wraps where the notes have room for it; else data-tight is one line with some of every name, and "…(n)" stands for levels in
+   the middle with no room at all (app/outline.ts fitBreadcrumb). */
 .task-navigation li[hidden]{display:none!important}
 body[data-profile=beta] .task-navigation #breadcrumb-earlier{min-height:0;padding:0;border:0;background:none;color:var(--accent-ink);font:inherit;font-size:inherit;cursor:pointer}
 body[data-profile=beta] .task-navigation[data-tight] ol{flex-wrap:nowrap;overflow:hidden}
-body[data-profile=beta] .task-navigation[data-tight] li{display:inline-flex;align-items:center;flex:none;white-space:nowrap}
-body[data-profile=beta] .task-navigation[data-tight] li:has(>a){flex:0 1 auto;min-width:3em}
-body[data-profile=beta] .task-navigation[data-tight] li>a{flex:0 1 auto;min-width:0;overflow:hidden}
-body[data-profile=beta] .task-navigation[data-tight] li>a>.crumb-name{display:block;overflow:hidden;text-overflow:ellipsis}
+body[data-profile=beta] .task-navigation[data-tight] li{display:inline-flex;align-items:center;flex:none;white-space:nowrap;max-width:none}
+body[data-profile=beta] .task-navigation[data-tight] li>a{flex:none;overflow:hidden}
+body[data-profile=beta] .task-navigation[data-tight] li>a>.crumb-name{display:block;max-width:var(--crumb-max,none);overflow:hidden;text-overflow:ellipsis}
 body[data-profile=beta] .task-navigation[data-tight] .crumb-own>.crumb-name,body[data-profile=beta] .task-navigation[data-tight="2"] .crumb-own>:not(.crumb-total:last-child){display:none}
 body[data-profile=beta] .task-navigation[data-all] ol{flex-wrap:wrap}
 body[data-profile=beta] .task-navigation[data-all] li{white-space:normal}
@@ -246,10 +246,9 @@ dialog.tools-sheet{color:var(--ink)}dialog.tools-sheet:not([open]){display:none}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) .workspace-toolbar{gap:0 var(--g-4);padding:var(--g-4) var(--g-8)}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) .phone-pane-switch{padding:0 var(--g-8);font-size:var(--t-body)}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) #brand-logo{width:28px;height:18px}
- :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation ol{flex-wrap:nowrap}
- :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation li{display:flex;align-items:center;min-width:0;white-space:nowrap}
+ :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation li{display:flex;align-items:center;min-width:0}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation li>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
- :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation a{display:block;line-height:44px;padding-block:0}
+ :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation a{display:block;line-height:28px;padding-block:var(--g-8)}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation .crumb-own{display:flex;align-items:center}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation li:before{line-height:24px}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation .crumb-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -260,7 +259,7 @@ dialog.tools-sheet{color:var(--ink)}dialog.tools-sheet:not([open]){display:none}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation .crumb-own{flex:1 1 auto}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation .crumb-own .crumb-name{contain:inline-size;flex:1 1 0;min-width:3ch}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation li:has(>.crumb-importance-input){flex:none}
- :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation nav{display:flex;align-items:center;gap:var(--g-8)}
+ :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation nav{display:flex;align-items:flex-start;gap:var(--g-8)}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation ol{flex:1 1 auto;min-width:0;margin:0}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation:not([data-scores-open]) :is(.crumb-importance,.crumb-factor,.crumb-total,.crumb-schedule,li:has(>.crumb-own)){display:none}
  :where(body[data-profile=beta]) .workspace-shell:not(._._) .task-navigation .crumb-scores{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:transparent;color:var(--soft);font-size:var(--t-small);font-variant-numeric:tabular-nums}

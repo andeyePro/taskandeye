@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {build} from 'esbuild';
 const kernel=JSON.stringify((await readFile(new URL('../.test-output/link-kernel.wasm',import.meta.url))).toString('base64'));
-const stubs={core:'export const loadCore=async()=>({});',dom:'export const noticeVersion=0,message=()=>{},error=()=>{},on=()=>{},download=()=>{};',outline:'export const refreshBreadcrumb=()=>{},refreshSearch=()=>{};','native-owner':"export const inNativeMode=()=>false,nativeNodeHead=()=>'',submitNativeCommand=()=>{};",
+const stubs={core:'export const loadCore=async()=>({});',dom:'export const noticeVersion=0,message=()=>{},error=()=>{},on=()=>{},download=()=>{};',outline:'export const refreshBreadcrumb=()=>{},refreshSearch=()=>{},listSoon=()=>{};','native-owner':"export const inNativeMode=()=>false,nativeNodeHead=()=>'',submitNativeCommand=()=>{};",
  'native-control':'export const submitNativeControl=()=>{};','agent-connections':'export const connectedPersonas=()=>[];','newer-build':'export class UpdateNeeded extends Error{}export const needsNewerBuild=()=>false,newerWorkspace=async()=>{};','agent-exchange':'export const agentJournal=()=>null;','draft-recovery':'export const prepareTaskDraftBinding=async()=>null;'};
 const {outputFiles}=await build({stdin:{contents:`export * from './src/app/state';export {local as held} from './src/app/state';export {runSync,setHostedLink} from './src/app/sync-account';`,resolveDir:new URL('..',import.meta.url).pathname,loader:'ts'},
  define:{TASKANDEYE_LINK_KERNEL_BASE64:kernel,'globalThis.TASKANDEYE_BETA':'true','globalThis.TASKANDEYE_HOSTED':'true'},bundle:true,write:false,format:'esm',platform:'node',logLevel:'error',

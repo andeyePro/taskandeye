@@ -110,5 +110,5 @@ export function armDenyAgain():void{
   if(current.workspace.id!==workspace)return null;let any=false;
   for(const id of dueAgain(current.workspace,now))any=askAgain(current.workspace,id,now)||any;
   return any?{...current,dirty:true}:null;
- },true).then(()=>{sending=false;backgroundRender();},e=>{sending=false;error(e);});
+ },true).then(()=>{sending=false;backgroundRender();},e=>{sending=false;error(e,'',null);});
 }

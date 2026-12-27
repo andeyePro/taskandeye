@@ -88,11 +88,11 @@ export function createService({origin, fetch = globalThis.fetch, socket = openSo
       return said;
     },
     leases: async (token, ws) => ok(await send('GET', `/w/${ws}/leases`, {token})).leases,
-    async live(token, ws, {onState, onHeard, onClose, listen = false}) {
+    async live(token, ws, {onState, onHeard, onClose, listen = false, gid}) {
       const url = new URL(`${origin}/v1/w/${ws}/live`);
       if (listen) url.searchParams.set('listen', '1');
       url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-      const s = await socket(String(url), {Authorization: `Bearer ${token}`}).catch(async error => {
+      const s = await socket(String(url), {Authorization: `Bearer ${token}`}, gid).catch(async error => {
         if (error.code !== 'socket_refused') throw error;
         refused(await send('GET', `/w/${ws}/live${url.search}`, {token}));
       });

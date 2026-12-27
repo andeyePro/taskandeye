@@ -348,7 +348,7 @@ function chooseCandidates(core:NextCore,w:Workspace,deviceDrafts:Iterable<string
     return{task,reason,...(from?{from}:{}),...(derived?{needed:derived}:{}),...(deadlineFrom?{deadlineFrom}:{}),...(rule?{scheduled:{context,rule}}:{}),...(left!==undefined?{left}:{}),...(answered?{answered}:{}),...(steps?{steps}:{}),...(talk.asked.has(task.id)&&!talk.holds.get(task.id)?.note&&!answered?{waited:now-talk.asked.get(task.id)!}:{}),...(talk.closed.has(task.id)?{closed:talk.closed.get(task.id)!}:{})};
   });
   const live=list.filter(c=>c.reason==='priority'&&c.answered?.live),at=list.findIndex(c=>c.reason==='priority');
-  const offered=(decimal?decimalOrder(w,list,indices,rows,now,quick,unkept,margin,asks):live.length?[...list.slice(0,at),...live,...list.slice(at).filter(c=>!live.includes(c))]:list).filter(c=>c.answered?.live||c.answered?.needs||doableHere(needs(c.task),here)&&(place===false||doableAt(atPlace(c.task),place)));
+  const offered=(decimal?decimalOrder(w,list,indices,rows,now,quick,unkept,margin,asks):live.length?[...list.slice(0,at),...live,...list.slice(at).filter(c=>!live.includes(c))]:list).filter(c=>c.answered?.live||doableHere(needs(c.task),here)&&(place===false||c.answered?.needs||doableAt(atPlace(c.task),place)));
   const reviews=decimal?reviewsDue(w.tasks,now):new Set<string>();
   for(const c of offered)if(reviews.has(c.task.id))c.review=c.task.nextReviewAt!;
   const kept=focus?offered.filter(c=>focus.has(c.task.id)):offered,inFocus=focus?[...kept.filter(c=>firstIds.has(c.task.id)),...criticalOrder(w,kept.filter(c=>!firstIds.has(c.task.id)),chains(w,focus),needed,now,talk.delegated)]:kept;
@@ -523,6 +523,7 @@ function readUrgent(core:NextCore,w:Workspace,deviceDrafts:Iterable<string>,now:
   const all=nextCandidates(core,w,deviceDrafts,now,0,0,unkept,margin,conversation,null,false,null),found=all.flatMap(c=>{
     // A Deny message nobody checked (Answered.unchecked) is warned about outside the focus, as a deadline is.
     const unchecked=c.answered?.unchecked===true&&!!focusIds&&!focusIds.has(c.task.id);
+    if(c.answered?.needs&&!c.answered.live&&!doableHere(needs(c.task),here))return[{c,at:warnDate(c,needed,unkept)??c.answered.at}];
     if(c.answered&&!unchecked||doableHere(needs(c.task),here)&&doableAt(atPlace(c.task),place)&&(!focusIds||focusIds.has(c.task.id)))return [];
     const due=warnDate(c,needed,unkept);return unchecked||c.reason!=='priority'||c.rushed||due!==null&&due<dayEnd?[{c,at:due??-Infinity}]:[];
   });
@@ -549,11 +550,11 @@ function putOffOverdue(core:NextCore,w:Workspace,deviceDrafts:Iterable<string>,n
 export function elsewhereText(w:Workspace,urgent:readonly NextCandidate[],now=Date.now(),locale?:string):string{
   const c=urgent[0],devices=deviceNeeds(w)(c.task),where=placeNeeds(w)(c.task),here=hereNames(),byPlace=where.length>0&&(!devices.length||here!==null&&doableHere(devices,here)),{due,needed}=c.needed?{due:c.needed.at,needed:c.needed}:effectiveDeadline(c.deadlineFrom??c.task,neededBy(w)),soft=!needed&&resolveTaskDates(c.deadlineFrom??c.task).kind==='softTarget',more=urgent.length-1;
   const name=(t:Task)=>t.title.trim().split('\n')[0]||'Untitled task',source=needed?` for ${name(needed.for)}`:c.deadlineFrom?`, from ${name(c.deadlineFrom)}`:'';
-  const when=`${due===null?soft?'past target':'overdue':due<now?`${soft?'past target':'overdue'} since ${moment(due,now,locale)}`:`${soft?'target':'due'} ${moment(due,now,locale,'today')}`}${source}`;
+  const when=c.answered?.needs&&(due===null||due>=now)?`and ${c.answered.agent} needs an answer`:`${due===null?soft?'past target':'overdue':due<now?`${soft?'past target':'overdue'} since ${moment(due,now,locale)}`:`${soft?'target':'due'} ${moment(due,now,locale,'today')}`}${source}`;
   if(c.setAside!==undefined)return `Set aside until ${moment(c.setAside,now,locale)}, ${when}: ${name(c.task)}${more?` · ${more} more urgent`:''}`;
   const outside=focusIds&&!focusIds.has(c.task.id)&&doableHere(devices,here)&&doableAt(where,activePlace(w));
   if(c.answered?.unchecked)return `${outside?'Outside your focus, nobody':'Nobody'} checked this: ${name(c.task)}${more?` · ${more} more urgent`:''}`;
-  return `${outside?'Outside your focus':`Needs ${byPlace?placeNeedText(w,where):needText(devices,w)}`}, ${when}: ${name(c.task)}${more?` · ${more} more urgent ${outside?`${more===1?'task':'tasks'} outside your focus`:`${more===1?'task needs':'tasks need'} another ${byPlace?'place':'device'}`}`:''}`;
+  return `${outside?'Outside your focus':`Needs ${byPlace?placeNeedText(w,where):needText(devices,w)}`}${c.answered?.needs&&(due===null||due>=now)?' ':', '}${when}: ${name(c.task)}${more?` · ${more} more urgent ${outside?`${more===1?'task':'tasks'} outside your focus`:`${more===1?'task needs':'tasks need'} another ${byPlace?'place':'device'}`}`:''}`;
 }
 export type NextWait='done'|'abandoned'|'steps'|'agent'|'theirs'|'reply'|'time'|'blocked'|'held'|'device'|'place'|'deny'|'review';
 const NEXT_WAITS:readonly(NextWait|null)[]=[null,'done','abandoned','steps','agent','reply','time','blocked','held'];
@@ -569,7 +570,7 @@ function readWaits(core:NextCore,w:Workspace,deviceDrafts:Iterable<string>,now:n
   if(n!==w.tasks.length)throw new Error('Invalid priority navigation result.');
   const needs=deviceNeeds(w),atPlace=placeNeeds(w),{meetings,points}=meetingWaits(w);
   w.tasks.forEach((t,i)=>{const said=NEXT_WAITS[out[i]],wait=said==='reply'&&!talk.asked.has(t.id)&&(meetings.has(t.id)||points.has(t.id))?'held':said;if(wait===undefined)throw new Error('Invalid priority navigation result.');if(wait==='agent'&&agentsOwn(t)&&!conversation.working?.has(t.id))waits.set(t.id,talk.asked.has(t.id)?'reply':'theirs');else if(wait)waits.set(t.id,wait==='reply'&&talk.finished.has(t.id)||(wait==='reply'||wait==='agent')&&conversation.awaiting?.has(t.id)?'review':wait==='reply'&&talk.resting.has(t.id)&&!talk.asked.has(t.id)?'deny':wait);else if(!talk.answered.get(t.id)?.live&&!doableHere(needs(t),here))waits.set(t.id,'device');else if(!talk.answered.get(t.id)?.live&&!doableAt(atPlace(t),place))waits.set(t.id,'place');});
-  for(const i of questions(w,talk,now))waits.delete(w.tasks[i].id);
+  for(const i of questions(w,talk,now)){const t=w.tasks[i],live=talk.answered.get(t.id)?.live;if(!live&&!doableHere(needs(t),here))waits.set(t.id,'device');else waits.delete(t.id);}
   return waits;
 }
 export const work=(minutes:number):string=>minutes<60?`${minutes} min`:`${Math.round(minutes/60)} h`;
@@ -732,6 +733,8 @@ export function doneSteps(w:Workspace,parentId:string,cap=8):{steps:Task[];more:
   const when=(t:Task)=>at.get(t.id)??(t.completedAt===undefined?0:Date.parse(t.completedAt)),all=w.tasks.filter(t=>t.parent===parentId&&t.state==='done').reverse().sort((a,b)=>when(b)-when(a));
   return{steps:all.slice(0,cap),more:Math.max(0,all.length-cap)};
 }
+// What this device is called in a sentence: "iPhone", or "device" where it cannot be told.
+export const hereKind=(here:readonly string[]|null):string=>{const kind=here?.filter(n=>Object.hasOwn(DEVICES,n)).at(-1);return kind?DEVICES[kind]:'device';};
 // waits is nextWaits for the same workspace; the message names only the waits that apply.
 // When tasks wait only for time, longer is the task My next task would offer with any time available.
 // here names the device in "Nothing to do on this iPhone".
@@ -741,7 +744,7 @@ export function emptyNextMessage(w:Workspace,waits:ReadonlyMap<string,NextWait>=
   const marked=new Set(w.tasks.filter(t=>t.state==='blocked'&&waits.get(t.id)==='blocked').map(t=>t.id)),kinds=new Set([...waits].filter(([id])=>!marked.has(id)).map(([,wait])=>wait)),reply=kinds.has('reply'),agent=kinds.has('agent');
   if(marked.size&&![...kinds].some(k=>k!=='done'&&k!=='abandoned'&&k!=='steps'))return `Nothing is ready for ${'Next'}. Your open tasks are marked Blocked; unblock one when you can carry on.`;
   if(kinds.has('time')&&longer)return `Nothing fits in ${work(available)}. Your next task takes about ${work(longer.estimate)}.`;
-  if(kinds.has('device')){const elsewhere=w.tasks.filter(t=>waits.get(t.id)==='device'),needs=deviceNeeds(w),kind=here?.filter(n=>Object.hasOwn(DEVICES,n)).at(-1);return `Nothing to do on this ${kind?DEVICES[kind]:'device'}. ${elsewhere.length} ${elsewhere.length===1?'task needs':'tasks need'} ${needText([...new Set(elsewhere.flatMap(needs))],w)}.`;}
+  if(kinds.has('device')){const elsewhere=w.tasks.filter(t=>waits.get(t.id)==='device'),needs=deviceNeeds(w);return `Nothing to do on this ${hereKind(here)}. ${elsewhere.length} ${elsewhere.length===1?'task needs':'tasks need'} ${needText([...new Set(elsewhere.flatMap(needs))],w)}.`;}
   if(kinds.has('place')){const elsewhere=w.tasks.filter(t=>waits.get(t.id)==='place'),needs=placeNeeds(w),n=elsewhere.length;const at=place&&placeName(w,place);return `Nothing to do ${at?`at ${at}`:'here'}. ${n} ${n===1?'task needs':'tasks need'} ${placeNeedText(w,[...new Set(elsewhere.flatMap(needs))])}.`;}
   if(reply||agent)return `Nothing needs you right now. ${reply&&agent?'Your open tasks are waiting for a reply in their conversation, or an agent is working on them.':reply?'Your open tasks are waiting for a reply in their conversation.':'An agent is working on your open tasks.'}`;
   if(kinds.has('theirs')&&![...kinds].some(k=>k==='deny'||k==='review'||k==='blocked'||k==='held'))return 'Nothing needs you right now. What is left is an agent’s own work.';

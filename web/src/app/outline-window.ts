@@ -109,9 +109,9 @@ export class OutlineViewport {
  }
  private spacers(range:OutlineWindowRange):void {
   const host=this.host!;
-  host.querySelector('.outline-spacer-top')!.setAttribute('height',String(Math.max(0,range.top+this.slack)));
-  host.querySelector('.outline-spacer-bottom')!.setAttribute('height',String(range.bottom));
-  host.dataset.windowStart=String(range.start);host.dataset.windowEnd=String(range.end);host.dataset.windowTotal=String(this.rows.length);
+  const set=(e:Element,name:string,value:number):void=>{const text=String(value);if(e.getAttribute(name)!==text)e.setAttribute(name,text);};
+  set(host.querySelector('.outline-spacer-top')!,'height',Math.max(0,range.top+this.slack));set(host.querySelector('.outline-spacer-bottom')!,'height',range.bottom);
+  set(host,'data-window-start',range.start);set(host,'data-window-end',range.end);set(host,'data-window-total',this.rows.length);
   
  }
  private paint(range:OutlineWindowRange):void {
@@ -228,6 +228,12 @@ export class OutlineViewport {
  }
  // A branch opens downwards: the next redraw keeps this row where it was, not the open task's row below it.
  keep(id:string):void {this.anchor=id;}
+ // The row named `from` becomes the row `to`, where it stands: a field typed in goes on being that element (row-naming.ts). False where it isn't drawn.
+ rekey(from:string,to:string):boolean {
+  const item=[...this.host?.querySelectorAll<HTMLElement>('.outline-window-item')??[]].find(item=>item.dataset.windowTask===from),html=this.drawn.get(from);if(!item||html===undefined)return false;
+  for(const e of [item,...item.querySelectorAll<HTMLElement>('*')])for(const a of [...e.attributes])if(a.value===from)a.value=to;
+  this.drawn.delete(from);this.drawn.set(to,html.replaceAll(esc(from),esc(to)));return true;
+ }
  // Collapse all: the next redraw starts the pane at the top, keeping no row where it was.
  home():void {this.homed=true;}
  reveal(id:string):void {

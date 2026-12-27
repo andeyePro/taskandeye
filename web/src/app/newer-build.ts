@@ -1,5 +1,7 @@
 import{SOURCE_COMMIT}from'../build-profile';
 import{message}from'./dom';
+import{forgetThisBuild}from'./keep-build';
+const OFFLINE='No internet connection. Task&I needs it once to finish updating. Your tasks are safe on this device.';
 const TRIED='taskandeye-newer-build-tried',HELD='taskandeye-held-before-update';
 export type HeldDraft={workspaceId:string;taskId:string;text:string};
 // What waits in this tab's session through the reload: message drafts this build could not save, and the field that had focus.
@@ -35,6 +37,15 @@ async function hold(release:string):Promise<HeldDraft[]|null>{
  }catch{held=null;}
  return held;
 }
+async function downloaded():Promise<boolean>{
+ const r=await navigator.serviceWorker?.getRegistration();if(!r)return true;
+ try{await r.update();}catch{return false;}
+ const worker=r.installing??r.waiting;if(!worker)return true;
+ return new Promise(done=>{
+  const look=()=>{if(worker.state==='activated')done(true);else if(worker.state==='redundant')done(false);};
+  worker.addEventListener('statechange',look);setTimeout(()=>done(false),120_000);look();
+ });
+}
 async function leave():Promise<true>{
  await navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});
  leaving=true;location.reload();return true;
@@ -54,15 +65,33 @@ async function update():Promise<boolean>{
  // reloads into it: never a comparison or a choice. Its work syncs after the reload.
  const hosted=!!globalThis.TASKANDEYE_HOSTED,retry=document.createElement('button');retry.type='button';retry.id='newer-build-retry';retry.textContent=hosted?'Update':'Check for the update';
  retry.onclick=()=>{sessionStorage.removeItem(TRIED);checkedAt=0;noticed=false;pressed=true;void check();};
- message(hosted?!held?`${UPDATE_TO_SYNC}. Save or copy what you are typing, then press Update.`:asked&&!newer?`${UPDATE_TO_SYNC}. The update is not out yet: try again in a minute.`:`${UPDATE_TO_SYNC}. Your work here is kept.`:held?'This workspace was saved by a newer Task&I. Reopen the app to update.':'This workspace was saved by a newer Task&I. Save or copy what you are typing, then check for the update.',{sticky:true,actions:retry});
+ message(hosted?!held?`${UPDATE_TO_SYNC}. Save or copy what you are typing, then press Update.`:asked&&!release?`${UPDATE_TO_SYNC}. ${OFFLINE}`:asked&&!newer?`${UPDATE_TO_SYNC}. The update is not out yet: try again in a minute.`:`${UPDATE_TO_SYNC}. Your work here is kept.`:asked&&!release?OFFLINE:held?'This workspace was saved by a newer Task&I. Reopen the app to update.':'This workspace was saved by a newer Task&I. Save or copy what you are typing, then check for the update.',{sticky:true,actions:retry});
  return false;
 }
 export function showNewerBuild(container:HTMLElement):void{
  const section=document.createElement('section');section.className='storage-failure';section.setAttribute('role','alert');
  const h=document.createElement('h1');h.textContent='Task&I needs updating';h.tabIndex=-1;
- const lead=document.createElement('p');lead.textContent='This workspace was saved by a newer Task&I. Reopen the app to update. Nothing has been deleted or changed.';
+ const lead=document.createElement('p');lead.textContent='This workspace was saved by a newer Task&I. Nothing has been deleted or changed.';
  const button=document.createElement('button'),status=document.createElement('p');button.type='button';button.id='newer-build-retry';button.textContent='Check for the update';status.setAttribute('role','status');
- button.onclick=()=>{sessionStorage.removeItem(TRIED);checkedAt=0;noticed=true;void check().then(reloading=>{if(!reloading)status.textContent='No update yet. Try again in a minute.';});};
+ let looking=false;
+ const look=async(asked:boolean):Promise<void>=>{
+  if(looking||leaving){if(asked&&!status.textContent?.startsWith('Downloading'))status.textContent='Looking for the update…';return;}looking=true;
+  try{
+   if(asked)status.textContent='Looking for the update…';
+   const release=await served();
+   if(!release){status.textContent=OFFLINE;return;}
+   if(!SOURCE_COMMIT||release===SOURCE_COMMIT){status.textContent='No update yet. Try again in a minute.';return;}
+   const tried=sessionStorage.getItem(TRIED),next=tried===release&&navigator.serviceWorker?.controller?release+' again':release;
+   if(!asked&&(tried===next||tried===release+' again')){status.textContent='The update did not open your tasks. Press Check for the update to try again.';return;}
+   status.textContent='Downloading the update…';
+   if(!await downloaded()){status.textContent=OFFLINE;return;}
+   sessionStorage.setItem(TRIED,next);leaving=true;location.reload();
+  }finally{looking=false;}
+ };
+ button.onclick=()=>void look(true);
+ const again=()=>{if(!section.isConnected)stop.abort();else if(document.visibilityState==='visible')void look(false);},stop=new AbortController();
+ for(const event of ['online','focus','pageshow'])addEventListener(event,again,{signal:stop.signal});document.addEventListener('visibilitychange',again,{signal:stop.signal});
+ const every=setInterval(again,15_000);stop.signal.addEventListener('abort',()=>clearInterval(every));
  section.append(h,lead,button,status);
  const held=heldBeforeUpdate(),texts=[...held?.drafts.map(d=>d.text)??[],...held?.value&&!held.drafts.some(d=>d.text===held.value)?[held.value]:[]].filter(Boolean);
  if(texts.length){
@@ -74,7 +103,7 @@ export function showNewerBuild(container:HTMLElement):void{
   }
  }
  // This page says it all; the notice would say it twice.
- message('');container.replaceChildren(section);h.focus();
+ message('');container.replaceChildren(section);h.focus();void forgetThisBuild().then(()=>look(false));
 }
 
 let stale=false,staleAt=0,idle=():boolean=>false;

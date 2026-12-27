@@ -1,0 +1,21 @@
+/* Help's two ways to find out what something on the screen is (explain.ts): its list, and the line and card while anything pressed is explained. */
+.explain{display:grid;gap:var(--g-8);min-width:0}
+.explain>button{justify-self:start;min-height:44px;margin:0}
+.explain summary{display:flex;align-items:center;gap:var(--g-8);min-height:44px;font-weight:600;cursor:pointer;list-style:none}
+.explain summary::-webkit-details-marker{display:none}
+.explain summary::before{content:"";flex:none;width:6px;height:6px;margin:0 var(--g-4) 0 var(--g-2);border:solid currentColor;border-width:0 var(--w-bold) var(--w-bold) 0;transform:rotate(-45deg)}
+.explain details[open]>summary::before{transform:rotate(45deg)}
+.explain ul{display:grid;margin:0;padding:0;list-style:none}
+.explain li>button{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:var(--g-12);width:100%;min-height:52px;margin:0;padding:var(--g-4) 0;border:0;border-radius:var(--r-8);background:none;color:inherit;text-align:start;white-space:normal;line-height:1.35}
+.explain li>button>span:last-child{display:grid;gap:var(--g-2);min-width:0;overflow-wrap:anywhere}
+.explain li>button>span:last-child>span{color:var(--soft)}
+.explain-drawn{display:grid;place-items:center;justify-self:center;width:52px;height:44px;border-radius:var(--r-8);overflow:hidden;pointer-events:none}
+@media(hover:hover){.explain li>button:hover{background:var(--wash)}}
+.explain-shade{position:fixed;inset:0;z-index:9998;cursor:help;touch-action:none;-webkit-tap-highlight-color:transparent}
+.explain-bar{position:fixed;left:50%;z-index:10000;display:flex;align-items:center;gap:var(--g-12);width:max-content;max-width:calc(100vw - var(--g-16));padding:var(--g-4) var(--g-4) var(--g-4) var(--g-16);border-radius:var(--r-12);background:var(--accent-fill);color:var(--on-accent);box-shadow:var(--lift);transform:translateX(-50%);font-size:var(--t-body);line-height:1.35;outline:none}
+.explain-bar>p{margin:0}
+body .explain-bar>button{flex:none;min-width:44px;min-height:44px;margin:0;padding:0 var(--g-12);border:var(--w-line) solid currentColor;border-radius:var(--r-8);background:none;color:inherit;font-weight:600}
+.explain-bar>button:focus-visible{outline:var(--w-focus) solid currentColor;outline-offset:var(--g-2)}
+.explain-card{position:fixed;z-index:10001;display:grid;gap:var(--g-2);width:max-content;max-width:min(280px,calc(100vw - var(--g-16)));padding:var(--g-8) var(--g-12);border-radius:var(--r-12);background:var(--ink);color:var(--page);box-shadow:var(--lift);font-size:var(--t-body);line-height:1.35;overflow-wrap:anywhere;pointer-events:none}
+.explain-card[hidden]{display:none}
+.explain-card kbd{font:inherit;font-weight:400}

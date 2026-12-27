@@ -6,7 +6,6 @@ import{type Task,type Workspace}from'../model';
 import{flushTaskEditor}from'./task-editor';
 import{inNativeMode}from'./native-owner';
 import{offerUndo}from'./bulk-select';
-import{provideCaptureExtra}from'./capture';
 import{openTaskPopover}from'../task-content-preferences';
 import{commit,local,render,requireWorkspaceView,selectTask,workspaceView}from'./state';
 import{error,plainError}from'./dom';
@@ -20,11 +19,6 @@ const label=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
 export function templateMenuItem(w:Workspace,t:Task):string{
  return (isTemplate(w,t.id))?`<button type="button" id="template-new" data-template-new="${esc(t.id)}">${STAMP}New from template</button>`:'';
 }
-// New task offers the same sheet once there is a template to start from.
-function templateCaptureItem():string{
- return (templates(local.workspace).length)?`<button type="button" id="capture-template" class="quiet">${STAMP}<span>From template</span></button>`:'';
-}
-
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 function formHtml(w:Workspace,form:TemplateForm):string{
  const folder=templatesFolder(w),choices=captureParentChoices(w).filter(c=>c.id!==folder?.id&&!templates(w).some(t=>t.id===c.id));
@@ -101,14 +95,13 @@ function openTemplateForm(templateId?:string,filled?:Filled):void{
  d.addEventListener('cancel',e=>{e.preventDefault();close();});
 }
 
-// The buttons are drawn in the task's More menu and in New task; one listener serves both wherever they are.
+// The button is in the task's More menu.
 let bound=false;
 export function bindTemplates():void{
- if(bound)return;bound=true;provideCaptureExtra(templateCaptureItem);
+ if(bound)return;bound=true;
  registerTemplateForm((template,answers,created)=>openTemplateForm(template,{answers,created}));
  document.addEventListener('click',e=>{
-  const button=(e.target as Element).closest<HTMLElement>('#template-new,#capture-template');if(!button)return;
-  if(button.id==='capture-template')document.getElementById('capture-keep')?.click();
+  const button=(e.target as Element).closest<HTMLElement>('#template-new');if(!button)return;
   try{openTemplateForm(button.dataset.templateNew);}catch(err){error(err);}
  });
 }

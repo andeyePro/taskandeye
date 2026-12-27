@@ -1,3 +1,5 @@
+import{guideTexts}from'./guide-steps';
+import {aiHidden} from './hide-ai';
 import{copyRecord}from'./copy-record';
 import{validateNativeLive,assertNativeLiveUpgrade,assertNativeProjection,type NativeLive}from'./native-live';
 export{previewNativeLive,applyNativeLive,assertNativeProjection}from'./native-live';
@@ -69,7 +71,7 @@ export type Task = {
 type TimeLogSource='next'|'manual'|'focus'|'time&i';
 export type Entry = { id: string; taskId: string; start: number; end: number; source?:TimeLogSource;actor?:'agent'; device?:string; mac?:string; slice?:string; timerRun?:TimerRun; nativeSource?:{sourceSHA256:string;source:string;sourceRef:string;currentChange:string;note:string|null} };
 type MessageRevision = { id: string; author: 'local'|'fixture-agent'|'imported'; model: null|string; sourceAttribution?:NativeAttribution; createdAt: number; text: string };
-export type Message = Routing & { id: string; taskId: string; author: 'local'|'fixture-agent'|'imported'|AgentAuthor; model: null|string; sourceAttribution?:NativeAttribution; createdAt: number; text: string; images?: MessageImage[]; replyTo: string | null; withdrawnAt?: number; revisions?: MessageRevision[]; archivedRevision?: string; to?: MessageRecipient; live?: true; needsReply?: false; blocking?: boolean; answers?: string[]; needsYou?: boolean; checkAgain?: CheckAgain; rechecks?: string[]; movedFrom?: MovedFrom; wroteOn?: string; assistant?: { model: string; micros: number } };
+export type Message = Routing & { id: string; taskId: string; author: 'local'|'fixture-agent'|'imported'|AgentAuthor; model: null|string; sourceAttribution?:NativeAttribution; createdAt: number; text: string; images?: MessageImage[]; replyTo: string | null; withdrawnAt?: number; revisions?: MessageRevision[]; archivedRevision?: string; to?: MessageRecipient; live?: true; needsReply?: false; blocking?: boolean; answers?: string[]; needsYou?: boolean; checkAgain?: CheckAgain; rechecks?: string[]; movedFrom?: MovedFrom; wroteOn?: string; assistant?: { model: string; micros: number; charged?: number } };
 export type AgentAuthor=`agent:${string}`;
 export type MessageRecipient='owner'|'diary'|`agent:${string}`;
 export const isRecipient=(x:unknown):x is MessageRecipient=>x==='owner'||x==='diary'||recipientOf(x)!==null;
@@ -213,32 +215,14 @@ export function newTask(title: string, parent: string | null = null, w?: Workspa
 }
 // A blank title is never saved: the title from before this edit stays until a non-blank one replaces it.
 export function editTitle(t:Task,value:string,before:string):boolean{const kept=!value.trim();t.title=kept?before:value;return !kept;}
-// What a new device opens on: tasks that teach Task&I by being done. Before changing any wording, give
-// sample.ts the old wording too: it has to recognise the steps an earlier build left on a device.
-export const FIRST_STEPS: { title: string; context: string; steps: [title: string, context: string][] } = {
-  title: 'Learn to use Task&I',
-  context: 'Eight short steps. Press › at the top to go to the next one.\n\nDelete this task whenever you like: the steps won’t come back.',
-  steps: [
-    ['Tick this off, then press ›', 'Press the circle: beside the title above or, on a phone, at the bottom left. That marks the task done.\n\nThen press ›, the purple button at the top. It opens the next thing to do.'],
-    ['Add a task of your own', 'Press + at the top, type something you need to do, then press Return.\n\nCome back here from the list and tick this off. On a phone, the button at the top left shows the list.'],
-    ['Break your task into steps', 'Open your task from the list. Press the + by Notes, type the first small step, then press Return.\n\nA small step is easier to start than a whole job, and › offers you steps, never the whole job.'],
-    ['Give your task a deadline', 'Open your task and press the flag. Choose Deadline, then Tomorrow.\n\n› brings a task forward as its deadline gets closer.'],
-    ['Download a backup', 'Without Plus, your tasks are only in this browser. Clearing its data deletes them.\n\nOpen Settings (the cog, or ⋯ at the top on a phone). Choose Backups, then Download, restore and import, then Download.'],
-    ['See your tasks on another device', 'This needs Plus. Press the cloud icon (on a phone, ⋯ at the top) and create an account if you haven’t yet.\n\nThen open Task&I on the other device, press its cloud icon and choose Sign in.'],
-    ['Find out what your own AI can do here', 'This needs Plus. Claude or Codex can add tasks, do work and ask you questions. You choose what it sees.\n\nhttps://task.andeye.com/docs/agents/what-it-means/'],
-    ['Know where to find help, then delete these steps', 'The guide: https://task.andeye.com/docs/\n\nTo ask us something, open Settings, choose About, then Help & support.\n\nTo delete these steps, open “Learn to use Task&I”, press ⋯ beside its title, then Delete.'],
-  ],
-};
-export function workspace(kind: 'empty' | 'template' | 'demo' | 'steps'): Workspace {
+export function workspace(kind: 'empty' | 'template' | 'demo' | 'steps', noAi = aiHidden()): Workspace {
   const w: Workspace = { format: 'taskandeye-web-validation', version: 1, id: crypto.randomUUID(),
     name: kind === 'empty' || kind === 'steps' ? 'My workspace' : kind === 'demo' ? 'A little momentum' : 'My next project',
     tasks: [], entries: [], timer: null };
   if (kind === 'empty') return w;
   if (kind === 'steps') {
-    const parent = { ...newTask(FIRST_STEPS.title), context: FIRST_STEPS.context };
-    // Each needs a little energy: saying two of them are too much would hold back the rest if they said nothing of it (energy.ts `skipped`).
-    w.tasks.push(parent, ...FIRST_STEPS.steps.map(([title, context]) => ({ ...newTask(title, parent.id), context, bodyEnergy: 1, mindEnergy: 1 })));
-    w.tasks[1].priority = 1;
+    const guide = guideTexts(noAi), parent = { ...newTask(guide.parent.title), context: guide.parent.context };
+    w.tasks.push(parent, ...guide.steps.map(({ title, context }) => ({ ...newTask(title, parent.id), context, priority: 1, bodyEnergy: 1, mindEnergy: 1 })));
     return w;
   }
   const parent = newTask(kind === 'demo' ? 'Plan a weekend away' : 'Project');

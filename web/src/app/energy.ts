@@ -44,14 +44,16 @@ export function energyTouch(now:number):void{
  void commit(current=>touch(current.workspace,now)?{...current,dirty:true}:null,false,{view:workspaceView}).catch(()=>{});
 }
 // Next's moving on from a task, given by task-panel.ts: importing it here would change the order of the page's style sheets.
-let moveOnFrom:(id:string)=>void=()=>{};
-export const provideMoveOn=(f:(id:string)=>void):void=>{moveOnFrom=f;};
+// guideEnds: whether that was the last thing the guide waited for (guide-end.ts), which then shows what comes next itself.
+let moveOnFrom:(id:string)=>void=()=>{},guideEnds=async():Promise<boolean>=>false;
+export const provideMoveOn=(f:(id:string)=>void,ends:()=>Promise<boolean>):void=>{moveOnFrom=f;guideEnds=ends;};
 export async function pressEnergy(axis:Axis):Promise<void>{
  flash(buttonId(axis));
  const id=selected,t=local.workspace.tasks.find(x=>x.id===id);
  if(!id||!t||t.state==='done'||t.state==='dropped'){message(t?'This task is closed. Open another, then say it is too much.':'Open a task first, then say it is too much.');return;}
  const now=Date.now(),workspace=local.workspace.id;
  await commit(current=>current.workspace.id===workspace&&refuse(current.workspace,axis,id,now)?{...current,dirty:true}:null,false,{view:workspaceView});
+ if(await guideEnds())return;
  moveOnFrom(id);document.getElementById('next')?.click();
 }
 async function change(write:(w:Workspace,now:number)=>void):Promise<void>{

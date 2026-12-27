@@ -3,7 +3,7 @@ import{ISSUES_URL,LICENSE_URL,PUBLIC_REPO_URL,SOURCE_COMMIT,VERSION}from'../buil
 import{busyText}from'../busy';
 import{escapeHtml as esc}from'../plain-links';
 import{problemsText,readProblems}from'../hosted/problem-log';
-import{COMMANDS,PLACES,PLACE_NAMES,chordCaps,commandById,commandKey,shownPrefs}from'../commands';
+import{COMMANDS,PLACES,PLACE_NAMES,chordCaps,commandById,commandKey,commandShown,shownPrefs}from'../commands';
 
 const icon=(paths:string)=>`<svg class="sheet-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">${paths}</svg>`;
 const I={
@@ -23,8 +23,7 @@ function shortcuts(apple:boolean):[string,string][]{
 }
 function everyKey(apple:boolean):string{
  const row=(id:string,name:string)=>{const chord=commandKey(shownPrefs.w,commandById(id)!);return chord?`<dt>${keys(...chordCaps(chord,apple))}</dt><dd>${esc(name)}</dd>`:'';};
- const hosted=!!globalThis.TASKANDEYE_HOSTED;
- return `<details id="about-every-key" class="about-every-key"><summary>Every shortcut</summary>${PLACES.map(place=>`<p class="about-place">${esc(PLACE_NAMES[place])}</p><dl>${COMMANDS.filter(c=>c.place===place&&(c.when!=='hosted'||hosted)).map(c=>row(c.id,c.name)).join('')}</dl>`).join('')}</details>`;
+ return `<details id="about-every-key" class="about-every-key"><summary>Every shortcut</summary>${PLACES.map(place=>`<p class="about-place">${esc(PLACE_NAMES[place])}</p><dl>${COMMANDS.filter(c=>c.place===place&&commandShown(c)).map(c=>row(c.id,c.name)).join('')}</dl>`).join('')}</details>`;
 }
 const link=(href:string,label:string,glyph:string,extra='target="_blank" rel="noreferrer"')=>`<a href="${esc(href)}" ${extra} aria-label="${label}" title="${label}">${glyph}</a>`;
 

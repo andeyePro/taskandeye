@@ -1,11 +1,10 @@
 import{onFirstRun}from'../storage';
 import{workspace,type Task}from'../model';
 import{escapeHtml as esc}from'../plain-links';
-import{commit,local,render,resetSelection}from'./state';
+import{commit,local,render,resetSelection,selected}from'./state';
 import{replace}from'./sync-account';
 import{onlySample}from'../sample';
 import{emptied}from'../workspace-import';
-import{keepNewTaskButton}from'./top-bar-setting';
 import{error,root}from'./dom';
 import{noteFirstRun}from'./keep-data';
 import{completionPanel}from'./task-panel';
@@ -41,17 +40,10 @@ export function warnElsewhere(text:string,open:()=>void,lead='',sums?:()=>void):
   openButton.onclick=()=>{close();open();};
   dismiss.onclick=close;
 }
-// After Start empty the keyboard waits on New task: the top bar's, or with that switched off the empty list's own. The new
-// workspace's drafts load and re-render the app once more, so keep it there until the person first acts, or for a few seconds.
-function focusNewTask():void{
-  const keep=()=>{if(!document.activeElement||document.activeElement===document.body)[document.getElementById('capture-link'),document.getElementById('empty-new')].find(e=>e?.getClientRects().length)?.focus();};
-  const watch=new MutationObserver(keep),stop=()=>{watch.disconnect();removeEventListener('pointerdown',stop,true);removeEventListener('keydown',stop,true);};
-  keep();watch.observe(root,{childList:true,subtree:true});addEventListener('pointerdown',stop,true);addEventListener('keydown',stop,true);setTimeout(stop,3000);
-}
 onFirstRun(seeded=>{
   const beta=true,sample=new Set(seeded.tasks.map(t=>t.id)),section=document.createElement(beta?'p':'section');
   section.id='welcome';
-  if(beta){keepNewTaskButton();noteFirstRun();}
+  if(beta)noteFirstRun();
   if(beta){section.className='welcome-line';section.innerHTML='First steps<button type="button" id="welcome-move">Move in from another app</button><button type="button" id="welcome-help" data-ask-help="">Ask Help</button><button type="button" id="welcome-empty" aria-label="Start empty" title="Start empty"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6l8 8M14 6l-8 8"/></svg></button>';}
   else{
     section.className='welcome';section.setAttribute('aria-labelledby','welcome-heading');
@@ -59,11 +51,18 @@ onFirstRun(seeded=>{
     <p>Press My next task (⌘. or Ctrl+.) to open the task to do now. Below is a sample.</p>
     <div class="welcome-actions"><button type="button" id="welcome-sample" class="primary">Explore the sample</button><button type="button" id="welcome-empty">Start empty</button><button type="button" id="welcome-move">Move in from another app</button></div></div>`;
   }
-  const close=()=>{section.remove();observer.disconnect();};
+  const close=()=>{section.remove();observer.disconnect();size?.disconnect();};
+  // Its words go and its room stays for as long as the task under it is the one open, so the title and circle do not jump up under a finger.
+  let kept:string|null|undefined,tall=0;
+  // How tall it stands, known before the drawing that takes it away; its words can fold into two lines after the first look.
+  const size=new ResizeObserver(()=>{if(kept===undefined&&section.offsetHeight)tall=section.offsetHeight;});size?.observe(section);
+  const fade=()=>{kept=selected;section.replaceChildren();section.className='welcome-gone';section.setAttribute('aria-hidden','true');section.style.height=`${tall}px`;if(tall)place();else close();};
   const place=()=>{if(!document.getElementById('start-card'))root.querySelector('.focus')?.prepend(section);};
   // Restoring a backup or opening another workspace answers the welcome's question; in the beta, so does a saved task.
   const observer=new MutationObserver(()=>{
-    if(local.workspace.id!==seeded.id||beta&&local.workspace.tasks.some(t=>!sample.has(t.id)))close();
+    if(kept!==undefined){if(kept===selected&&local.workspace.id===seeded.id)place();else close();}
+    else if(local.workspace.id!==seeded.id)close();
+    else if(beta&&local.workspace.tasks.some(t=>!sample.has(t.id)))fade();
     else if(beta)place();
   });
   section.querySelector<HTMLButtonElement>('#welcome-sample')?.addEventListener('click',()=>{close();document.getElementById('next')?.focus();});
@@ -73,7 +72,7 @@ onFirstRun(seeded=>{
     if(!onlySample(local.workspace)&&!confirm(beta?'Delete these steps, with what you added to them, and start empty?':'Discard your changes to the sample and start empty?'))return;
     close();
     // An ordinary edit to this workspace, not a new one: after sign-up the steps then leave every device and sync goes on.
-    void commit(current=>({...current,workspace:emptied(current.workspace),dirty:true})).then(()=>{resetSelection();render();focusNewTask();}).catch(error);
+    void commit(current=>({...current,workspace:emptied(current.workspace),dirty:true})).then(()=>{resetSelection();render();if(!beta)document.getElementById('capture-link')?.focus();}).catch(error);
   };
   // The welcome joins the page with its first render, never beside "Preparing your workspace…" (walk-through 3).
   const show=()=>{if(beta)place();else root.before(section);observer.observe(root,{childList:true});};
@@ -81,14 +80,13 @@ onFirstRun(seeded=>{
   const rendered=new MutationObserver(()=>{rendered.disconnect();show();});rendered.observe(root,{childList:true});
 });
 // The task pane when no task is selected, or the linked one is unavailable.
-// The beta offers one large ＋ that says what it does, and the first steps while the workspace is empty.
+// The beta's first task is named in the list's own first row, which is ready while the workspace is empty (row-naming.ts).
 export function emptyPane(unavailable:string|null|undefined):string {
-  if(!unavailable)return `<div class="empty empty-start"><button type="button" id="empty-new"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>${local.workspace.tasks.length?'New task':'Add your first task'}</button>${local.workspace.tasks.length?'':'<button type="button" id="empty-help" data-ask-help="">Ask Help how it works</button><button type="button" id="empty-move">Move in from another app</button><button type="button" id="empty-sample">Show the first steps</button>'}${completionPanel()}</div>`;
+  if(!unavailable)return `<div class="empty empty-start">${local.workspace.tasks.length?'<button type="button" id="empty-new" data-command="new-task">New task</button>':''}${local.workspace.tasks.length?'':'<button type="button" id="empty-help" data-ask-help="">Ask Help how it works</button><button type="button" id="empty-move">Move in from another app</button><button type="button" id="empty-sample">Show the first steps</button>'}${completionPanel()}</div>`;
   return `<div class="empty"><h2>${unavailable ? 'Task unavailable' : 'Room for something worthwhile.'}</h2><p>${unavailable ? esc(unavailable) : 'Choose New task, or open a demo to try the flow.'}</p>${completionPanel()}</div>`;
 }
 root.addEventListener('click',e=>{
-  const target=(e.target as Element).closest('#empty-new,#empty-move,#empty-sample');
-  if(target?.id==='empty-new')document.getElementById('capture-link')?.click();
-  else if(target?.id==='empty-move')openMoveIn();
+  const target=(e.target as Element).closest('#empty-move,#empty-sample');
+  if(target?.id==='empty-move')openMoveIn();
   else if(target)void replace(workspace('steps')).catch(error);
 });

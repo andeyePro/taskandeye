@@ -1,13 +1,15 @@
-import{CATEGORIES,SCOPE_WORDS,SETTINGS,categoryOf,searchSettings,type Category,type Setting,type Sheet}from'../settings-registry';
+import{aiHidden,mentionsAi}from'../hide-ai';
+import{chooseHideAi}from'./no-ai';
+import{error}from'./dom';
+import{CATEGORIES,HIDE_AI,SCOPE_WORDS,SETTINGS,categoryOf,searchSettings,type Category,type Setting,type Sheet}from'../settings-registry';
 import{bindStrategyRows,showStrategy,strategyExplain,strategyRow,watchStrategy}from'./strategy';
 import{showAbout}from'./about';
 import{openMoveIn}from'./move-in';
-import{openBackups}from'./workspace-tools';
+import{openBackupSchedule,openBackups}from'./workspace-tools';
 import{risk,showKeepSafe}from'./keep-data';
 import{closeTaskPopover}from'./task-properties';
-import{chooseReturn,returnAddsNext}from'./outline-create';
 import{setTitleNamesTask,titleNamesTask}from'../window-title';
-import{importanceShown,newTaskButtonOn,setImportanceShown,setNewTaskButton}from'./top-bar-setting';
+import{importanceShown,setImportanceShown,setStepArrows,stepArrowsOn}from'./top-bar-setting';
 import{coarsePointer}from'../keyboard-shortcuts';
 import{isMac}from'../platform';
 import{copyScrollLog,scrollLogOn,toggleScrollLog}from'./scroll-keeper';
@@ -31,7 +33,9 @@ const icon=(paths:string)=>`<svg class="sheet-icon" viewBox="0 0 20 20" aria-hid
 const I={close:icon('<path d="M5 5l10 10M15 5 5 15"/>'),back:icon('<path d="M12.5 4 6.5 10l6 6"/>'),open:icon('<path d="m7.5 4 6 6-6 6"/>'),search:icon('<circle cx="8.5" cy="8.5" r="5"/><path d="m12.5 12.5 4 4"/>')};
 const phone=()=>matchMedia('(max-width: 759px)').matches;
 const shownWhen=(when:Setting['when']):boolean=>when===undefined||(when==='hosted'?!!globalThis.TASKANDEYE_HOSTED:when==='hosted-mac'?!!globalThis.TASKANDEYE_HOSTED&&isMac():when==='touch'?coarsePointer():when==='wide'?!phone():when==='logging'?scrollLogOn():when==='clearable'?risk()!==null:local.workspace.priorityPolicy==='decimal-v1');
-export const settingShown=(s:Setting):boolean=>shownWhen(s.when)&&(s.control.kind!=='strategy'||strategyRow(s.control.row)!==null);
+// What a row says, and whether it is there, with AI hidden: only the switch that brings it back mentions it, and that only in a search.
+const explained=(s:Setting):string=>aiHidden()?s.explain.replace(/ No AI\.$/,''):s.explain;
+export const settingShown=(s:Setting):boolean=>shownWhen(s.when)&&(!aiHidden()||s.path===HIDE_AI||!mentionsAi(s.name,explained(s)))&&(s.control.kind!=='strategy'||strategyRow(s.control.row)!==null);
 const shown=():Setting[]=>SETTINGS.filter(settingShown);
 const categories=(list:readonly Setting[]):Category[]=>CATEGORIES.filter(c=>shownWhen(c.when)&&list.some(s=>categoryOf(s)===c));
 const LEGACY:Partial<Record<string,string>>={'backups/download-restore':'open-workspace-tools','about/source':'open-about'};
@@ -40,7 +44,7 @@ function control(s:Setting):string{
  const c=s.control,id=`settings-${s.path.replace('/','-')}`;
  switch(c.kind){
   case 'strategy':{const parts=strategyRow(c.row)!;return `<div class="settings-control">${parts.control}</div>${parts.after??''}`;}
-  case 'switch':{const on=c.id==='window-title'?titleNamesTask():c.id==='scroll-log'?scrollLogOn():c.id==='focus-time'?focusTimeOn():c.id==='away-apps'?awayAppsOn():c.id==='away-idle'?awayIdleOn():c.id==='new-task-button'?newTaskButtonOn():c.id==='show-importance'?importanceShown():c.id==='problem-reports'?reportsOn():c.id==='diary-readable'?diaryReadable(local.workspace):c.id==='show-side-panel'?sidebarVisible():c.id==='show-notes'?notesShown():c.id==='show-messages'?messagesShown():returnAddsNext();return `<div class="settings-control"><label class="b-switch"><input type="checkbox" role="switch" id="${id}" data-switch="${c.id}" aria-labelledby="${id}-name" aria-describedby="${id}-explain" ${on?'checked':''} ${c.id==='away-idle'&&!awayIdleSupported()?'disabled':''}></label></div>`;}
+  case 'switch':{const on=c.id==='window-title'?titleNamesTask():c.id==='scroll-log'?scrollLogOn():c.id==='focus-time'?focusTimeOn():c.id==='away-apps'?awayAppsOn():c.id==='away-idle'?awayIdleOn():c.id==='step-arrows'?stepArrowsOn():c.id==='show-importance'?importanceShown():c.id==='problem-reports'?reportsOn():c.id==='diary-readable'?diaryReadable(local.workspace):c.id==='show-side-panel'?sidebarVisible():c.id==='hide-ai'?aiHidden():c.id==='show-notes'?notesShown():messagesShown();return `<div class="settings-control"><label class="b-switch"><input type="checkbox" role="switch" id="${id}" data-switch="${c.id}" aria-labelledby="${id}-name" aria-describedby="${id}-explain" ${on?'checked':''} ${c.id==='away-idle'&&!awayIdleSupported()?'disabled':''}></label></div>`;}
   case 'action':return `<div class="settings-control"><button type="button" class="settings-action" id="${id}" data-action="${c.id}" aria-describedby="${id}-name" ${c.id==='reset-sidebar'&&!sidebarChosen()||c.id==='reset-panels'&&!widthChosen()?'disabled':''}>${esc(c.label)}</button></div>`;
   case 'link':return `<div class="settings-control">${c.chat&&hostedPastChats()?'<button type="button" class="settings-action" data-past-chats>Past chats</button>':''}<a class="settings-open" href="${esc(c.href)}"${c.href==='/docs/'?'':' target="_blank" rel="noreferrer"'} data-link${c.chat?'="chat"':''} aria-labelledby="${id}-name" aria-describedby="${id}-explain">${I.open}</a></div>`;
   case 'editor':return `<div class="settings-editor settings-body" data-editor="${c.id}"></div>`;
@@ -52,13 +56,13 @@ const NEEDS_ACCOUNT=new Set<string>(['agents','you','pair','passkeys','email','r
 function rowMarkup(s:Setting,crumb=false):string{
  const id=`settings-${s.path.replace('/','-')}`,name=s.control.kind==='strategy'?strategyRow(s.control.row)!.name:s.name;
  return `<div class="settings-row" data-path="${s.path}" data-setting="${s.path}" data-kind="${s.control.kind}"${s.control.kind==='strategy'?` data-strategy="${s.control.row}"`:''} tabindex="-1">
-  <div class="settings-text">${crumb?`<span class="settings-crumb">${esc(categoryOf(s).name)}</span>`:''}<span class="settings-name" id="${id}-name">${esc(name)}</span>${s.control.kind==='strategy'?`<span class="settings-explain" id="${id}-explain">${strategyExplain(s.control.row,strategyRow(s.control.row)!,'span')}</span>`:`<span class="settings-explain" id="${id}-explain">${esc(s.explain)}</span>`}<span class="settings-scope">${esc(SCOPE_WORDS[s.scope])}${NEEDS_ACCOUNT.has(s.control.kind==='sheet'?s.control.open:'')&&!local.syncScope?'. Sign in first':''}</span></div>${control(s)}</div>`;
+  <div class="settings-text">${crumb?`<span class="settings-crumb">${esc(categoryOf(s).name)}</span>`:''}<span class="settings-name" id="${id}-name">${esc(name)}</span>${s.control.kind==='strategy'?`<span class="settings-explain" id="${id}-explain">${strategyExplain(s.control.row,strategyRow(s.control.row)!,'span')}</span>`:`<span class="settings-explain" id="${id}-explain">${esc(explained(s))}</span>`}<span class="settings-scope">${esc(SCOPE_WORDS[s.scope])}${NEEDS_ACCOUNT.has(s.control.kind==='sheet'?s.control.open:'')&&!local.syncScope?'. Sign in first':''}</span></div>${control(s)}</div>`;
 }
 // Strategy's own sheet, from the category that holds its rows.
 const usedIn=(c:Category)=>c.path==='strategy'?`<button type="button" class="settings-used-in" id="open-strategy" data-open="strategy">Strategy sheet${I.open}</button>`:'';
 const group=(c:Category,list:readonly Setting[],open=foldOpen('settings',c.path,c.path==='strategy'))=>`<section class="settings-group" aria-labelledby="settings-group-${c.path}" data-setting="${c.path}"><div class="settings-group-head"><h3 id="settings-group-${c.path}">${foldButton(c.path,`settings-rows-${c.path}`,esc(c.name),open)}</h3>${usedIn(c)}</div><div class="settings-rows sheet-fold-body" id="settings-rows-${c.path}"${open?'':' hidden'}>${list.filter(s=>categoryOf(s)===c).map(s=>rowMarkup(s)).join('')}</div></section>`;
 
-type View={query:string;category:string|null};
+type View={query:string;category:string|null;hid?:true};
 let open:{dialog:HTMLDialogElement;view:View;draw:(focus?:string)=>void;shut:()=>void}|null=null;
 function body(view:View):{html:string;count?:number;title:string;back:boolean}{
  const list=shown();
@@ -67,11 +71,12 @@ function body(view:View):{html:string;count?:number;title:string;back:boolean}{
   const found=searchSettings(view.query,list),rows=list.filter(s=>found.some(m=>m.setting===s));
   return{title:'Settings',back:false,count:found.length,html:!found.length?'<p class="settings-none">No settings match.</p>':phone()?`<div class="settings-rows settings-results" id="settings-results">${found.map(m=>rowMarkup(m.setting,true)).join('')}</div>`:categories(rows).map(c=>group(c,rows,true)).join('')};
  }
- const cats=categories(list);
- if(!phone())return{title:'Settings',back:false,html:cats.map(c=>group(c,list)).join('')};
+ // Just switched on, it stays until Settings is closed.
+ const plain=aiHidden()&&!view.hid?list.filter(s=>s.path!==HIDE_AI):list,cats=categories(plain);
+ if(!phone())return{title:'Settings',back:false,html:cats.map(c=>group(c,plain)).join('')};
  const c=cats.find(x=>x.path===view.category);
  if(!c)return{title:'Settings',back:false,html:`<nav class="settings-categories" aria-label="Settings">${cats.map(x=>`<button type="button" class="settings-category" data-category="${x.path}" data-setting="${x.path}"><span><strong>${esc(x.name)}</strong><small>${esc(x.explain)}</small></span>${I.open}</button>`).join('')}</nav>`};
- return{title:c.name,back:true,html:`<p class="settings-lead">${esc(c.explain)}</p>${usedIn(c)}<div class="settings-rows">${list.filter(s=>categoryOf(s)===c).map(s=>rowMarkup(s)).join('')}</div>`};
+ return{title:c.name,back:true,html:`<p class="settings-lead">${esc(c.explain)}</p>${usedIn(c)}<div class="settings-rows">${plain.filter(s=>categoryOf(s)===c).map(s=>rowMarkup(s)).join('')}</div>`};
 }
 const announce=(n:number)=>n===0?'No settings found':n===1?'1 setting found':`${n} settings found`;
 // Where focus goes back to: the Settings button, or ⋯ when it holds it.
@@ -121,10 +126,11 @@ export function openSettings(path='',closed?:()=>void):void{
   // Notes or messages: one of them always shows, so switching off the last one switches the other on.
   else if(box.dataset.switch==='show-notes'||box.dataset.switch==='show-messages'){togglePanel(box.dataset.switch==='show-notes'?'notes':'messages');draw(`[data-switch="${box.dataset.switch}"]`);return;}
   else if(box.dataset.switch==='problem-reports'){if(!setReports(box.checked))box.checked=reportsOn();return;}
+  else if(box.dataset.switch==='hide-ai'){view.hid=true;void chooseHideAi(box.checked).catch(error).finally(()=>{draw('[data-switch="hide-ai"]');render();});return;}
   else if(box.dataset.switch==='diary-readable'){void chooseDiary(box);return;}
   else if(box.dataset.switch==='away-apps')setAwayApps(box.checked);
   else if(box.dataset.switch==='away-idle'){void chooseAwayIdle(box);return;}
-  else if(box.dataset.switch==='window-title')setTitleNamesTask(box.checked);else if(box.dataset.switch==='new-task-button')setNewTaskButton(box.checked);else if(box.dataset.switch==='show-importance')setImportanceShown(box.checked);else chooseReturn(box.checked);render();
+  else if(box.dataset.switch==='window-title')setTitleNamesTask(box.checked);else if(box.dataset.switch==='step-arrows')setStepArrows(box.checked);else if(box.dataset.switch==='show-importance')setImportanceShown(box.checked);render();
  });
  // Enter on a row presses its control, or its arrow; a row whose control is a choice takes focus into it.
  const activate=(row:HTMLElement)=>{const target=row.querySelector<HTMLElement>('[data-open],[data-action],[data-switch],[data-link]');if(target||row.matches('[data-category]'))(target??row).click();else row.querySelector<HTMLElement>('input,button,select')?.focus();};
@@ -179,7 +185,7 @@ export function openSheet(sheet:Sheet,path?:string):void{
  switch(sheet){
   case 'backups':openBackups();break;
   case 'backups-more':openBackups(path==='workspace/name'?'workspace-name':'start-heading');break;
-  case 'backup-plan':openBackups('hosted-backup-setup');break;
+  case 'backup-plan':openBackupSchedule();break;
   case 'move-in':openMoveIn();break;
   case 'keep-safe':showKeepSafe();break;
   case 'strategy':showStrategy(invoker);break;

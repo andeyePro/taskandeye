@@ -45,7 +45,7 @@ const tokens=read('tokens.css'),block=re=>Object.fromEntries([...re.exec(tokens)
 const light=block(/^:root\{([^}]*)\}/m),dark={...light,...block(/prefers-color-scheme:dark\)\{:root\{([^}]*)\}/)};
 test('every name used is defined, and every token is used',()=>{
  const css=files.map(read).join('\n'),defined=new Set([...css.matchAll(/--([\w-]+)\s*:/g)].map(m=>m[1])),used=new Set([...css.matchAll(/var\(--([\w-]+)/g)].map(m=>m[1]));
- const measured=['pc-on','box-height','look-height','task-head','box-tall','side-props','toolbar-h','toolbar-split','settings-top','settings-height','c','fg','kb-inset','kb-vvh','kb-top','vv-top','tint','messages-w','card','card-ribbon','card-words'];
+ const measured=['pc-on','box-height','look-height','task-head','box-tall','side-props','toolbar-h','toolbar-split','settings-top','settings-height','c','fg','kb-inset','kb-vvh','kb-top','vv-top','tint','messages-w','card','card-ribbon','card-words','crumb-max'];
  assert.deepEqual([...used].filter(n=>!defined.has(n)&&!measured.includes(n)),[]);
  assert.deepEqual(Object.keys(light).filter(n=>!used.has(n)),[]);
 });

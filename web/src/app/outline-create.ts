@@ -1,46 +1,28 @@
 import{DEFAULT_PRIORITY}from'../decimal-priority';
-import{outlineKeyboardKey,outlineTitleKey,outlineRowMoveKey,outlineGraph,keyboardDestination,destinationParent,currentBirth,draftDestination,draftDateKeys,OutlinePlaceChanged,type OutlineFields,type OutlineBirth}from'./outline-keyboard';
+import{outlineKeyboardKey,outlineRowMoveKey,outlineGraph,keyboardDestination,destinationParent,currentBirth,draftDestination,draftDateKeys,OutlinePlaceChanged,type OutlineFields,type OutlineBirth}from'./outline-keyboard';
 import{moveSince}from'../outline-moves';
 import{captureHasChanges}from'../device-capture';
-import{recorded,taskTitleField,taskNotesField,captureRecord,prepareOutlineCaptureRecord,changeCaptureRecord,positionCaptureRecord,retryCaptureRecord,saveCaptureRecord,taskEditScope,taskEditExport,discardCaptureRecord,refreshTaskEditorState}from'./task-editor';
-import{local,requireWorkspaceView,selectTask,workspaceView,resetSearchView,render,selected,outlineMode,searchQuery}from'./state';
-import{firstThings,idle as nothingSaving,ready,settle,shortTitle,stillHere}from'./settle';
-import{searchNeedle}from'../search-occurrences';
+import{recorded,captureRecord,prepareOutlineCaptureRecord,changeCaptureRecord,positionCaptureRecord,retryCaptureRecord,saveCaptureRecord,taskEditScope,taskEditExport,discardCaptureRecord,refreshTaskEditorState}from'./task-editor';
+import{local,requireWorkspaceView,selectTask,workspaceView,resetSearchView,render,selected}from'./state';
+import{firstThings,idle as nothingSaving,ready,settle,stillHere}from'./settle';
 import{inNativeMode}from'./native-owner';
 import{moveNativeTask}from'./native-control';
 import{outlineRowsShown,treeRows}from'./outline';
 import{downloadJson,error,message}from'./dom';
 import{recordDiscard,undoNotice}from'./undo';
-import{TYPED_DATE,showTypedDate}from'./typed-date-chip';
+import{showTypedDate}from'./typed-date-chip';
+import{bindNaming,nameBelow,readyRow,treeView}from'./row-naming';
 import{bindTextareaField}from'../textarea-fields';
 import{escapeHtml as esc}from'../plain-links';
 import{coarsePointer,isPrimaryShortcut}from'../keyboard-shortcuts';
-import{focusField,pageToTop}from'./scroll-keeper';
-type Hooks={reveal:(id:string)=>void;refresh?:()=>void};
+import{focusField}from'./scroll-keeper';
+type Hooks={reveal:(id:string)=>void;refresh?:()=>void;rekey?:(from:string,to:string)=>boolean};
 let busy=false,waiting=false,idle:Promise<void>=Promise.resolve();
 const activeDrafts=new Map<string,string|null>();
-const treeOutline=():boolean=>(outlineMode()==='not-completed'||outlineMode()==='all')&&!searchNeedle(searchQuery);
 export function pauseOutlineDraft():void{
- const scope=taskEditScope(),d=captureRecord().draft;activeDrafts.set(scope,null);
- // Beta: an empty new row left behind is dropped, so the next Enter or New task starts where the person is.
- if(d&&!d.title&&!d.context&&Object.hasOwn(d,'outlineBirth'))void discardCaptureRecord(scope,d.revision).catch(()=>{});
+ activeDrafts.set(taskEditScope(),null);
 }
-const showDraftPane=():void=>{void import('./native-sidebar').then(m=>{m.showPhonePane('task');document.getElementById('edit-title')?.focus();});};
-export function resumeOutlineDraft():void{const b=readBirth();if(!b)return;activeDrafts.set(taskEditScope(),b.taskId);showDraftPane();render();document.getElementById('edit-title')?.focus();}
-// Beta on a touch screen: a toggle on the new row and in the New task sheet chooses whether Return opens the task or adds
-// the next one, as Shift+Return does on a keyboard. This device keeps the one choice for both; it starts at opening the task.
-const RETURN_KEY='taskandeye-return-adds-next-v1';
-let addsNext:boolean|undefined;
-export function returnAddsNext():boolean{if(addsNext===undefined)try{addsNext=localStorage.getItem(RETURN_KEY)==='true';}catch{addsNext=false;}return addsNext;}
-export function chooseReturn(next:boolean):void{addsNext=next;try{localStorage.setItem(RETURN_KEY,String(next));}catch{ /* The choice lasts for this page. */ }}
-export const returnToggle=(id:string):string=>(coarsePointer())?`<button type="button" id="${id}" class="conversation-icon"></button>`:'';
-function showReturn(toggle:HTMLButtonElement,title:HTMLTextAreaElement):void{
- const next=returnAddsNext(),label=next?'Return adds the next task':'Return opens the task';
- toggle.setAttribute('aria-pressed',String(next));toggle.setAttribute('aria-label',label);toggle.title=label;title.enterKeyHint=next?'next':'done';
- toggle.innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${next?'M10 3v14M3 10h14':'m7 3 7 7-7 7'}"/></svg>`;
-}
-// A tap on the toggle leaves the caret and the keyboard in the title.
-export function bindReturn(toggle:HTMLButtonElement,title:HTMLTextAreaElement):void{showReturn(toggle,title);toggle.onpointerdown=e=>e.preventDefault();toggle.onclick=()=>{chooseReturn(!returnAddsNext());showReturn(toggle,title);if(document.activeElement!==title)title.focus();};}
+export function resumeOutlineDraft():void{const b=readBirth();if(!b)return;activeDrafts.set(taskEditScope(),b.taskId);render();document.getElementById('edit-title')?.focus();}
 const bindings=new WeakMap<HTMLElement,AbortController>();
 function readBirth():OutlineBirth|null{
  const d=captureRecord().draft,b=(d as typeof d&{outlineBirth?:OutlineBirth})?.outlineBirth;if(!b)return null;
@@ -54,14 +36,8 @@ export function activeOutlineDraft():{birth:OutlineBirth;draft:NonNullable<Retur
  const scope=taskEditScope();if(!activeDrafts.has(scope))activeDrafts.set(scope,birth.taskId);
  return activeDrafts.get(scope)===birth.taskId?{birth,draft}:null;
 }
-export function outlineDraftPanel():string{
- const active=activeOutlineDraft();if(!active)return '';const {draft:d}=active;
- // Decimal priorities offer the values the old words became, as the task panel's Priority menu does; any other number is kept.
- const open=`<div id="outline-birth" data-draft-view="${esc(workspaceView)}" data-draft-scope="${esc(taskEditScope())}" data-draft-id="${esc(d.taskId)}">`;
- // The beta draft is a title and notes; every other property is added once the task is saved.
- return `${open}${taskTitleField(d.title,false,returnToggle('outline-birth-return'))}${TYPED_DATE}<section class="task-essentials"><div class="context">${taskNotesField(d.context,false,true)}<section class="task-editor-actions"><p id="outline-birth-status" role="status"></p><details id="outline-birth-options" class="task-edit-menu" hidden><summary aria-label="Draft options" title="Draft options">⋯</summary><button type="button" id="outline-birth-retry">Retry draft storage</button><button type="button" id="outline-birth-review">Use current outline position</button><button type="button" id="outline-birth-download">Download draft</button></details><div class="tool-actions"><button type="button" id="outline-birth-edit" class="primary" title="Save (Enter)">Save</button><button type="button" id="outline-birth-close" class="task-share" aria-label="Close and keep the draft" title="Close and keep the draft"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5 5 10 10M15 5 5 15"/></svg></button><button type="button" id="outline-birth-discard" class="task-share" aria-label="Discard draft" title="Discard draft"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/></svg></button></div></section></div></section></div>`;
- 
-}
+// The beta names a new task in its row (row-naming.ts); this is the other builds' editor for one.
+export const outlineDraftPanel=():string=>'';
 function mount(nav:HTMLElement,hooks:Hooks):void{
  const b=readBirth(),state=captureRecord();if(!b||!state.draft)return;
  const box=document.getElementById('outline-birth');if(!box)return;
@@ -70,12 +46,10 @@ function mount(nav:HTMLElement,hooks:Hooks):void{
  const anchor=b.to.kind==='parent'?b.to.parent:b.to.sibling;
  const title=box.querySelector<HTMLTextAreaElement>('#edit-title')!,read=bindTextareaField(title,d.title),notes=box.querySelector<HTMLTextAreaElement>('#edit-context')!,readNotes=bindTextareaField(notes,d.context),label=box.querySelector<HTMLElement>('#outline-birth-status')!;
  // Typing only rewrites this device's draft record, so a background sync or agent write in flight never refuses it.
- const toggle=box.querySelector<HTMLButtonElement>('#outline-birth-return');
- if(toggle)bindReturn(toggle,title);
  const same=()=>{guard(view,scope);if(captureRecord().draft?.taskId!==b.taskId)throw Error('This draft changed. Reopen it before continuing.');};
  const closeButton=box.querySelector<HTMLButtonElement>('#outline-birth-close'),syncClose=()=>{if(closeButton)closeButton.disabled=!!captureRecord().problem;};
  const keepWords=(dateAsWords:string)=>{try{same();void changeCaptureRecord(scope,{title:read(),context:readNotes(),dateAsWords}).then(()=>status()).catch(fail);showDate();title.focus();}catch(e){fail(e);}},showDate=()=>showTypedDate(box,captureRecord().draft,keepWords);
- const status=(problem='')=>{syncClose();showDate();const issue=problem||captureRecord().problem;label.textContent=issue||('');const recovery=box.querySelector<HTMLDetailsElement>('#outline-birth-options'),details=box.querySelector<HTMLDetailsElement>('#task-details');if(issue&&recovery){recovery.hidden=false;recovery.open=true;if(details)details.open=true;}};
+ const status=(problem='')=>{syncClose();showDate();const issue=problem||captureRecord().problem;label.textContent=issue||'Draft kept on this device until Save.';const recovery=box.querySelector<HTMLDetailsElement>('#outline-birth-options'),details=box.querySelector<HTMLDetailsElement>('#task-details');if(issue&&recovery){recovery.hidden=false;recovery.open=true;if(details)details.open=true;}};
  let review=false;
  const fail=(e:unknown)=>{review=e instanceof OutlinePlaceChanged;status(e instanceof Error?e.message:String(e));error(e);};
  title.oninput=()=>{try{same();const heading=box.querySelector<HTMLElement>('.task-title')!;heading.textContent=read()||'Task title';heading.classList.toggle('empty-title',!read());const storing=changeCaptureRecord(scope,{title:read(),context:readNotes()});showDate();hooks.refresh?.();void storing.then(()=>status()).catch(fail);}catch(e){fail(e);}};
@@ -94,26 +68,19 @@ function mount(nav:HTMLElement,hooks:Hooks):void{
  // An action that arrives while the previous one finishes (Enter just after the draft opens) waits for it.
  const run=async(action:()=>Promise<void>)=>{
   if(busy){if(waiting)return;waiting=true;await idle;waiting=false;if(busy||!title.isConnected)return;}
-  busy=true;let finished=()=>{};idle=new Promise(r=>finished=r);title.readOnly=true;notes.readOnly=true;const controls=[...box.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLButtonElement|HTMLTextAreaElement>('input,select,button')];controls.forEach(input=>input.disabled=true);
+  busy=true;let finished=()=>{};idle=new Promise(r=>finished=r);title.readOnly=true;notes.readOnly=true;const controls=[...box.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLButtonElement|HTMLTextAreaElement>('input,select,button,textarea')];controls.forEach(input=>input.disabled=true);
   try{firstThings();await settle();same();await action();}catch(e){fail(e);}finally{busy=false;finished();title.readOnly=false;notes.readOnly=false;controls.forEach(input=>input.disabled=false);syncClose();}
   // When the draft's place has gone, the one recovery is in view and focused, not inside closed details.
   if(review&&box.isConnected){review=false;box.querySelector<HTMLButtonElement>('#outline-birth-review')!.focus();}
  };
- const save=async(next:boolean,compose=false)=>{await retryCaptureRecord(scope);await settle();same();const birth=readBirth();if(!birth)throw Error('The draft position is unavailable. Your text is kept.');const result=await saveCaptureRecord(scope,birth);requireWorkspaceView(view);if(taskEditScope()!==scope)throw Error('The account changed.');if(!result.closed)throw Error('Newer draft text was retained. Review before continuing.');resetSearchView();selectTask(result.taskId);hooks.reveal(result.taskId);
-  if(next)await start(result.taskId,nav,hooks);else{render();
-   if(document.querySelector('.layout[data-phone-pane]')&&matchMedia('(max-width: 759px)').matches)pageToTop('saved-task');else focusField(compose&&document.getElementById('message-draft')||document.getElementById('edit-context'),'saved-task');}
+ const save=async(next:boolean)=>{await retryCaptureRecord(scope);await settle();same();const birth=readBirth();if(!birth)throw Error('The draft position is unavailable. Your text is kept.');const result=await saveCaptureRecord(scope,birth);requireWorkspaceView(view);if(taskEditScope()!==scope)throw Error('The account changed.');if(!result.closed)throw Error('Newer draft text was retained. Review before continuing.');resetSearchView();selectTask(result.taskId);hooks.reveal(result.taskId);
+  if(next)await start(result.taskId,nav,hooks);else{render();focusField(document.getElementById('edit-context'),'saved-task');}
  };
  title.onkeydown=e=>{
-  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();
-   // Beta: Escape on an empty new row drops it, as leaving it does, and a phone shows the outline again.
-   if((!read())&&!readNotes()){pauseOutlineDraft();render();void import('./native-sidebar').then(m=>{if(document.querySelector('.layout[data-phone-pane]')&&matchMedia('(max-width: 759px)').matches)m.showPhonePane('outline');focusRow(anchor??'');});return;}
-   focusRow(anchor??'');return;}
-  const key=outlineTitleKey(e,!!toggle&&returnAddsNext(),!!toggle),action=key==='next'?'create':key;if(!action||(action!=='create'&&action!=='open')&&!treeOutline())return;
+  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();focusRow(anchor??'');return;}
+  const action=outlineKeyboardKey(e,coarsePointer());if(!action)return;
   e.preventDefault();e.stopPropagation();
-  // Beta: Tab and Shift+Tab move only this device's draft, at once, like typing; focus stays in the title.
-  if(action!=='create'&&action!=='open'){if(busy)return;try{same();const birth=readBirth()!,to=draftDestination(local.workspace,birth,captureRecord().draft!.parent,action==='outdent',outlineRowsShown());if(!to){status('No valid move at this level.');return;}
-   const storing=positionCaptureRecord(scope,destinationParent(local.workspace,to),{...birth,graph:outlineGraph(local.workspace),to});hooks.refresh?.();title.focus();void storing.then(()=>status()).catch(fail);}catch(e){fail(e);}return;}
-  void run(async()=>{if(action==='create'||action==='open'){await save(action==='create',action==='open');return;}const birth=readBirth()!,to=draftDestination(local.workspace,birth,captureRecord().draft!.parent,action==='outdent',outlineRowsShown());if(!to){status('No valid move at this level.');return;}
+  void run(async()=>{if(action==='create'){await save(true);return;}const birth=readBirth()!,to=draftDestination(local.workspace,birth,captureRecord().draft!.parent,action==='outdent',outlineRowsShown());if(!to){status('No valid move at this level.');return;}
    const changed={...birth,graph:outlineGraph(local.workspace),to},parent=destinationParent(local.workspace,to);const storing=positionCaptureRecord(scope,parent,changed);hooks.refresh?.();await storing;status();
   }).then(()=>{if(action!=='create'&&title.isConnected&&!title.disabled)title.focus();});
  };
@@ -131,34 +98,41 @@ async function start(id:string,nav:HTMLElement,hooks:Hooks):Promise<void>{
  if(!nothingSaving())await ready();guard(view,scope);
  const t=local.workspace.tasks.find(t=>t.id===id);if(!t)throw Error('The selected task is unavailable.');
  const existing=readBirth(),prior=captureRecord().draft;
- 
- // Beta: Enter always starts below this row. A draft left elsewhere is saved where it was first, or dropped when empty.
- if(existing&&prior&&(prior.title||prior.context)){const{parent,birth}=currentBirth(local.workspace,existing,prior.parent);await positionCaptureRecord(scope,parent,birth);if(!(await saveCaptureRecord(scope,birth)).closed)throw Error('Newer draft text was retained. Review before continuing.');await settle();guard(view,scope);const named=prior.title.trim();if(named)message(`Draft saved as a task: ${shortTitle(named)}`);}
- else if(!existing&&prior&&captureHasChanges(prior))throw Error('Resume or discard the existing capture draft before creating a sibling. Its text is retained.');
+ if(existing){resumeOutlineDraft();return;}
+ if(prior&&captureHasChanges(prior))throw Error('Resume or discard the existing capture draft before creating a sibling. Its text is retained.');
  const open=[...nav.querySelectorAll<HTMLElement>('[data-task]')].find(e=>e.dataset.task===id)?.getAttribute('aria-expanded')==='true';
  const storing=prepareOutlineCaptureRecord(id,open);
- activeDrafts.set(scope,captureRecord().draft!.taskId);showDraftPane();render();
+ activeDrafts.set(scope,captureRecord().draft!.taskId);render();
  const currentNav=document.querySelector<HTMLElement>('nav[aria-label="Task outline"]')??nav;mount(currentNav,hooks);document.getElementById('edit-title')?.focus();
  await storing;
 
 }
 export function bindOutlineKeyboard(nav:HTMLElement,hooks:Hooks):void{
  bindings.get(nav)?.abort();const binding=new AbortController();bindings.set(nav,binding);
- try{mount(nav,hooks);}catch(e){error(e);}
+ bindNaming(nav,{...hooks,shown:outlineRowsShown,focusRow});
+queueMicrotask(readyRow);
  nav.querySelector<HTMLButtonElement>('[data-outline-draft]')?.addEventListener('click',()=>document.getElementById('edit-title')?.focus(),{signal:binding.signal});
- nav.querySelectorAll<HTMLElement>('[data-task]').forEach(row=>row.setAttribute('aria-description','Enter adds a task directly below. Alt+] indents; Alt+[ promotes. Tab moves on.'));
+ if(treeView())nav.querySelectorAll<HTMLElement>('[data-task]').forEach(row=>row.setAttribute('aria-description','Enter adds a task directly below. Alt+] indents; Alt+[ promotes. Tab moves on.'));
  const handle=async(e:KeyboardEvent,titleId?:string)=>{
   if(document.querySelector('dialog[open]'))return;
   const target=e.target as HTMLElement;if(!titleId&&!target.matches('[data-task]'))return;
   const key=outlineKeyboardKey(e,!!titleId&&coarsePointer()),action=key==='create'?key:titleId?null:outlineRowMoveKey(e);if(!action)return;
+  if(action==='create'){
+   // In the open task Enter ends its name, and goes to its row where the list shows; there, and there alone, Enter adds below.
+   if(titleId){e.preventDefault();e.stopPropagation();target.blur();focusRow(titleId);
+    // The new name draws the page again once it is kept, which can take the focus from the row.
+    void settle().then(()=>setTimeout(()=>{if(document.activeElement===document.body)focusRow(titleId);})).catch(()=>{});return;}
+   if(!treeView())return;
+   e.preventDefault();e.stopPropagation();nameBelow(target.dataset.task!,target.getAttribute('aria-expanded')==='true');return;
+  }
   e.preventDefault();e.stopPropagation();
   const id=titleId??target.dataset.task!,view=workspaceView,scope=taskEditScope();
   // Enter on a row while the previous Enter is still saving (a slow device store) waits for it, as the new row's title does.
-  // So does each row move, and none is lost; Enter pressed over and over starts one row.
-  if(busy){const once=action==='create';if(once&&waiting)return;if(once)waiting=true;while(busy)await idle;if(once)waiting=false;}
+  // So does each row move, and none is lost.
+  while(busy)await idle;
   busy=true;const here=stillHere();
   idle=(async()=>{
-   firstThings();if(action!=='create'||!nothingSaving())await ready();guard(view,scope);if(action==='create'){await start(id,nav,hooks);return;}
+   firstThings();await ready();guard(view,scope);
    const to=keyboardDestination(local.workspace,id,action==='outdent',false,outlineRowsShown());if(!to){message('No valid move at this level.');return;}
    const seen=local.workspace;
    if(inNativeMode())await moveNativeTask(id,to);

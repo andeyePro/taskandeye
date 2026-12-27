@@ -3,7 +3,9 @@
 body[data-profile=beta] .focus>#message-form>label>textarea{background:var(--wash);color:var(--ink);font-size:var(--t-body);line-height:1.4;padding-block:calc((var(--h-touch) - 1lh)/2 - var(--w-line))}
 @media(max-width:759px){body[data-profile=beta] .focus>#message-form>label>textarea{font-size:var(--t-read)}}
 /* Where a text box cannot size itself to its words (Safari before 26), the layer says how tall they are, up to the same limit. */
-@supports not (field-sizing:content){body[data-profile=beta] .focus>#message-form>label>textarea{height:var(--look-height,var(--h-touch));min-height:var(--h-touch)}}
+@supports not (field-sizing:content){body[data-profile=beta] .focus>#message-form>label>textarea{height:var(--look-height,var(--h-touch));min-height:var(--h-touch)}
+ /* Empty, it is one line whatever was measured before. */
+ html:not([data-box-height]) body[data-profile=beta] .focus>#message-form>label>textarea:placeholder-shown{height:var(--h-touch)}}
 body[data-profile=beta] .focus>#message-form>label[data-colour]>textarea{background:var(--pc);color:var(--pc-on,var(--on-accent))}
 body[data-profile=beta] .focus>#message-form>label>textarea::placeholder{color:var(--soft);opacity:1}
 body[data-profile=beta] .focus>#message-form>label[data-colour]>textarea::placeholder{color:inherit}

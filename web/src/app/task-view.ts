@@ -11,6 +11,7 @@ import{completionIntent,raisedByNext,searchQuery}from'./state';
 import{agentAskPanel,unkeptOwnerTasks}from'./agent-exchange';
 import{emailPanel}from'./email-task';
 import{escalatedBy}from'./awaiting';
+import{stepArrowsOn}from'./top-bar-setting';
 import{taskShareButton}from'./task-share';
 import{tellNotesButton}from'./tell-notes';
 import{taskEditorPanel,taskNotesField,taskTitleField,type taskEditorValue}from'./task-editor';
@@ -32,7 +33,6 @@ const LONG=56;
 // Beside Not until… on a phone, more than this has no room next to the title's icons.
 const SHORT=14;
 const dayWords=(ms:number)=>new Intl.DateTimeFormat(undefined,{weekday:'short',day:'numeric',month:'short'}).format(ms);
-const TICK='<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const stepArrows=(w:Workspace,here:string):string=>([-1,1] as const).map(way=>{const to=neighbour(way);if(!to)return'';const name=w.tasks.find(t=>t.id===to.id)?.title,label=`${way<0?'Back':'Forward'}${to.id===here?' to the message':name?` to ${name}`:''}`;
  return `<button type="button" id="task-${way<0?'back':'forward'}" class="step-task" data-step-task="${way}" aria-label="${esc(label)}" title="${esc(label)}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${way<0?'M16 10H4M9 5l-5 5 5 5':'M4 10h12M11 5l5 5-5 5'}"/></svg></button>`;}).join('');
 type TaskViewInput={w:Workspace;t:Task;editor:ReturnType<typeof taskEditorValue>;analysis:ReturnType<typeof analyze>;candidates:NextCandidate[];deviceDrafts:ReadonlySet<string>;renderNow:number;breadcrumbs:{navigation:string;reveal:string};conversation:Conversation};
@@ -44,7 +44,7 @@ export function taskView({w,t,editor,analysis,candidates,deviceDrafts,renderNow,
   const doneAt=(t.state==='done')?w.taskOperations?.filter(op=>op.changes.some(c=>c.taskId===t.id&&c.after==='done')).at(-1)?.at:undefined;
   const doneTitle=t.state==='done'?doneAt===undefined?'Reopen task':`Completed ${localDisplay(doneAt)} · Reopen task`:(steps.length?`Complete task · ${steps.length} open step${steps.length===1?'':'s'}`:'Complete task');
   const blocked=t.state==='blocked';
-  const taskActions=`<button id="done" type="button" class="conversation-completion" aria-label="${t.state==='done'?'Reopen task':'Complete task'}" title="${esc(doneTitle)}" aria-pressed="${t.state==='done'}" ${completionIntent?'disabled':''}><span class="completion-circle ${t.state==='done'?'completed':blocked?'blocked':''}" aria-hidden="true">${conversation.holdsDone?TICK:t.state==='done'?'✓':blocked?'⊘':''}</span></button>`;
+  const taskActions=`<button id="done" type="button" class="conversation-completion" aria-label="${t.state==='done'?'Reopen task':'Complete task'}" title="${esc(doneTitle)}" aria-pressed="${t.state==='done'}" ${completionIntent?'disabled':''}><span class="completion-circle ${t.state==='done'?'completed':blocked?'blocked':''}" aria-hidden="true">${t.state==='done'?'✓':blocked?'⊘':''}</span></button>`;
   const later=`<button id="later" type="button" aria-label="Not now" title="Not now: Next leaves this task out for an hour">${PI.aside}</button>`;
   // A task My next task offers says where it stands and why, beside its title, on every press;
   // a deadline reason replaces the due chip.
@@ -81,10 +81,10 @@ export function taskView({w,t,editor,analysis,candidates,deviceDrafts,renderNow,
   const whyLine=agent?`<section class="task-why" data-long="" aria-label="Why this task"><p class="task-why-line">${esc(agent.ask)}</p><button type="button" class="quiet" data-awaiting-action="list">Choose</button>${whyNow.tip}</section>`:why||notUntil?`<section class="task-why"${!ask&&why.length>LONG?' data-long=""':''}${place&&why.length>SHORT?' data-crowded=""':''} aria-label="Why this task">${why?`<p class="task-why-line">${whyText}</p>`:''}${why?whyNow.tip:''}${place&&place.steps!=='meeting'?notUntil||'<button type="button" id="not-until" class="quiet" aria-haspopup="dialog" aria-controls="property-start" aria-expanded="false" title="Next leaves this task out until the day you choose">Not until…</button>':''}</section>`:'',properties=taskProperties(w,t,analysis,candidates,renderNow),lead=/class="property-chip/.test(properties)?properties+whyLine+whyNow.line:whyLine+whyNow.line+properties;
   return `
       ${breadcrumbs.navigation}
-      ${taskTitleField(editor.title,editor.disabled,headingPriority(w,t,renderNow)+assigneeButton(w,t)+notesJump+taskShareButton()+moreButton(w,t,renderNow)+(due?`<span class="head-due">${due}</span>`:''),(stepArrows(w,t.id))+(conversation.holdsDone?'':taskActions))}
+      ${taskTitleField(editor.title,editor.disabled,headingPriority(w,t,renderNow)+assigneeButton(w,t)+notesJump+taskShareButton()+moreButton(w,t,renderNow)+(due?`<span class="head-due">${due}</span>`:''),(((stepArrowsOn()||!matchMedia('(max-width: 759px)').matches))?stepArrows(w,t.id):'')+taskActions)}
       ${lead}
       <div class="title-search-contexts" data-search-context="title" hidden></div>
       <section id="search-occurrences" class="search-occurrences" aria-label="Search matches in selected task" ${!searchNeedle(searchQuery)?'hidden':''}>${occurrencePanel()}</section>
-      <div class="detail-scroll" id="notes-panel">${globalThis.TASKANDEYE_HOSTED?agentAskPanel(t):''}${emailPanel(t)}<section class="task-essentials" aria-label="Next step"${place?' data-next-offered=""':''}>${lifecycleNotices(t)}${nextStep}</section><div data-search-context="additional" hidden></div>${nativeDraftPanel(t.id)}${nativeTaskPanel(t.id)}${completionPanel()}</div>${acrossEdge()}${conversation.body}${conversation.composer(conversation.holdsDone?taskActions:'')}`;
+      <div class="detail-scroll" id="notes-panel">${globalThis.TASKANDEYE_HOSTED?agentAskPanel(t):''}${emailPanel(t)}<section class="task-essentials" aria-label="Next step"${place?' data-next-offered=""':''}>${lifecycleNotices(t)}${nextStep}</section><div data-search-context="additional" hidden></div>${nativeDraftPanel(t.id)}${nativeTaskPanel(t.id)}${completionPanel()}</div>${acrossEdge()}${conversation.body}${conversation.composer()}`;
   
 }

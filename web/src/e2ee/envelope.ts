@@ -1,5 +1,6 @@
 import { type Bytes, b64url, concat, copy, equalBytes, fromB64url, hex, isUuid, labelled, randomBytes, readU16, readU32, sha256, u16, u32, utf8 } from './bytes';
-import { type Json, canonical, parseCanonical } from './canonical';
+import { breathe, due } from '../pace';
+import { type Json, canonical, canonicalInPieces, parseCanonical, parseInPieces } from './canonical';
 import { EidMismatchError, FormatError, NonceReuseError, SignatureError } from './errors';
 import { frame, unframe } from './framing';
 import { blobEid, opEid, randomEid, xchgEid } from './ids';
@@ -61,8 +62,13 @@ export class ContentBaseKey {
 
 const signatureMessage = async (ad: Uint8Array, c: Uint8Array): Promise<Bytes> => labelled('taskandeye-e2ee-v1/sig', await sha256(ad), await sha256(c));
 
+const CHUNK = 65536;
 async function pipe(bytes: Uint8Array, transform: CompressionStream | DecompressionStream): Promise<Bytes> {
-  const reader = new Blob([bytes as Bytes]).stream().pipeThrough(transform).getReader();
+  const reader = (transform.readable as ReadableStream<Uint8Array>).getReader(), writer = transform.writable.getWriter();
+  void (async () => {
+    for (let at = 0; at < bytes.length; at += CHUNK) { await writer.write(bytes.subarray(at, at + CHUNK) as Bytes); if (due()) await breathe(); }
+    await writer.close();
+  })().catch(() => {  });
   const parts: Uint8Array[] = [];
   let size = 0;
   try {
@@ -80,6 +86,7 @@ async function pipe(bytes: Uint8Array, transform: CompressionStream | Decompress
 type SealFields = { acct: string; ws: string; kind: Kind; eid: string; ver: number; dev: string; z?: Compression };
 type SealKeys = { baseKey: ContentBaseKey; signKey: CryptoKey; salt?: Uint8Array };
 
+const sealed = new WeakMap<object, { of: string; c: Bytes }>();
 async function sealEnvelope(fields: SealFields, payload: Uint8Array, keys: SealKeys): Promise<Envelope> {
   const salt = keys.salt ?? randomBytes(32);
   const h = validateHeader({ v: 1, suite: 1, acct: fields.acct, ws: fields.ws, kind: fields.kind, pf: KINDS[fields.kind]?.pf, key: keys.baseKey.ref, eid: fields.eid, ver: fields.ver, dev: fields.dev, n: b64url(salt), z: fields.z ?? 'none' });
@@ -87,7 +94,9 @@ async function sealEnvelope(fields: SealFields, payload: Uint8Array, keys: SealK
   const body = h.z === 'deflate-raw' ? await pipe(payload, new CompressionStream('deflate-raw')) : payload;
   const ad = canonical(h), okm = await keys.baseKey.contentKey(h);
   const c = await aesGcmEncrypt(okm.slice(0, 32), okm.slice(32, 44), frame(body), ad);
-  return { c: b64url(c), h, s: b64url(await ed25519Sign(keys.signKey, await signatureMessage(ad, c))) };
+  const s = await ed25519Sign(keys.signKey, await signatureMessage(ad, c)), env = { c: b64url(c), h, s: b64url(s) };
+  sealed.set(env, { of: env.c, c });
+  return env;
 }
 
 function encodePayload(kind: Kind, value: unknown): Bytes {
@@ -139,7 +148,9 @@ export async function sealPayload(kind: Kind, value: unknown, ctx: PayloadContex
     const encoded = await encodeBlob(value as Blob1);
     payload = encoded.payload; id = await keyedEid(kind, { sha256: encoded.sha256 }, keys.idKey);
   } else {
-    payload = encodePayload(kind, value); id = await keyedEid(kind, parseCanonical(payload) as Record<string, unknown>, keys.idKey);
+    const keyed = kind === 'op' || kind === 'xchg';
+    payload = keyed ? encodePayload(kind, value) : await canonicalInPieces(value);
+    id = keyed ? await keyedEid(kind, parseCanonical(payload) as Record<string, unknown>, keys.idKey) : null;
   }
   if (id && ctx.eid !== undefined && ctx.eid !== id) throw new EidMismatchError();
   if (KINDS[kind].fixedVer ? (ctx.ver ?? 0) !== 0 : ctx.ver === undefined) throw new FormatError(`A ${kind} envelope needs ${KINDS[kind].fixedVer ? 'ver 0' : 'its version'}.`);
@@ -155,20 +166,21 @@ type OpenOptions = {
 };
 export type Opened = { header: Header; payload: Bytes; value: Json | { sha256: string; type: string; bytes: Bytes } };
 
-export function parseEnvelope(value: unknown): Envelope {
+export const parseEnvelope = (value: unknown): Envelope => parts(value).env;
+function parts(value: unknown): { env: Envelope; c: Bytes; s: Bytes } {
   if (!value || typeof value !== 'object' || Object.keys(value).sort().join() !== 'c,h,s') throw new FormatError('An envelope is exactly {c, h, s}.');
   const e = value as Record<string, unknown>;
   if (typeof e.c !== 'string') throw new FormatError('Envelope ciphertext is not a string.');
-  fromB64url(e.c); fromB64url(e.s as string, 64);
-  return { c: e.c, h: validateHeader(e.h), s: e.s as string };
+  const own = sealed.get(value), c = own?.of === e.c ? own.c : fromB64url(e.c), s = fromB64url(e.s as string, 64);
+  return { env: { c: e.c, h: validateHeader(e.h), s: e.s as string }, c, s };
 }
 
 export async function openEnvelope(input: Envelope, options: OpenOptions): Promise<Opened> {
-  const env = parseEnvelope(input), h = env.h;
+  const { env, c, s } = parts(input), h = env.h;
   for (const field of ['acct', 'ws', 'kind'] as const) if (options.expect?.[field] !== undefined && options.expect[field] !== h[field]) throw new FormatError(`Envelope ${field} is not the one expected.`);
   if (options.baseKey && options.baseKey.ref !== h.key) throw new FormatError(`Envelope is sealed under ${h.key}, not ${options.baseKey.ref}.`);
-  const ad = canonical(h), c = fromB64url(env.c);
-  if (!(await ed25519Verify(options.verifyKey, fromB64url(env.s, 64), await signatureMessage(ad, c)))) throw new SignatureError();
+  const ad = canonical(h);
+  if (!(await ed25519Verify(options.verifyKey, s, await signatureMessage(ad, c)))) throw new SignatureError();
   const okm = options.baseKey ? await options.baseKey.contentKey(h) : options.contentKey;
   if (!okm || okm.length !== 44) throw new FormatError('Opening needs the base key or the 44-byte content key.');
   const body = unframe(await aesGcmDecrypt(okm.slice(0, 32), okm.slice(32, 44), c, ad));
@@ -178,7 +190,7 @@ export async function openEnvelope(input: Envelope, options: OpenOptions): Promi
     if ((options.idKey || !options.contentKey) && (await keyedEid('blob', blob, options.idKey)) !== h.eid) throw new EidMismatchError();
     return { header: h, payload, value: blob };
   }
-  const value = parseCanonical(payload);
+  const value = await parseInPieces(payload);
   if (h.kind === 'op' && (!value || typeof value !== 'object' || Array.isArray(value) || 'seq' in value)) throw new FormatError('An op payload is one record without seq.');
   const id = await keyedEid(h.kind, (value ?? {}) as Record<string, unknown>, options.idKey);
   if (id !== null && id !== h.eid) throw new EidMismatchError();
@@ -192,8 +204,8 @@ export async function derivedContentKey(env: Envelope, baseKey: ContentBaseKey):
 
 const MAGIC = utf8('TIE1');
 export function encodeBinary(input: Envelope): Bytes {
-  const env = parseEnvelope(input), header = canonical(env.h), c = fromB64url(env.c);
-  return concat(MAGIC, u32(header.length), header, u32(c.length), c, fromB64url(env.s, 64));
+  const { env, c, s } = parts(input), header = canonical(env.h);
+  return concat(MAGIC, u32(header.length), header, u32(c.length), c, s);
 }
 export function decodeBinary(bytes: Uint8Array): Envelope {
   if (bytes.length < 12 + 64 || !equalBytes(bytes.subarray(0, 4), MAGIC)) throw new FormatError('Not a TIE1 binary envelope.');

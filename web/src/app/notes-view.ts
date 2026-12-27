@@ -1,5 +1,6 @@
 import'./notes-view.css';
 import{notesHtml}from'../native-inline';
+import{guideHtml}from'./guide';
 import{tickedLine}from'../message-checks';
 import{columnOf}from'../message-look';
 import{TASK_DRAG_TYPE}from'../drag-link';
@@ -19,7 +20,7 @@ function notesAt(target:EventTarget|null):Notes|null{
 }
 const all=():Notes[]=>[...document.querySelectorAll('.notes-field')].flatMap(e=>notesAt(e)??[]);
 const editing=(n:Notes)=>n.box.hasAttribute('data-editing');
-const htmlOf=(field:HTMLTextAreaElement):string=>notesHtml(field.value,local.workspace.id,local.workspace.tasks,!field.disabled);
+const htmlOf=(field:HTMLTextAreaElement):string=>guideHtml(field.value)||notesHtml(field.value,local.workspace.id,local.workspace.tasks,!field.disabled);
 // Drawn afresh only when it would come out different.
 function drawView({box,view,field}:Notes):void{
  const html=htmlOf(field);if(notesDrawn.get(view)!==html){view.innerHTML=html;notesDrawn.set(view,html);view.removeAttribute('data-same');}
@@ -73,7 +74,8 @@ document.addEventListener('click',e=>{
   const target=e.target instanceof Element?e.target:null,n=notesAt(target);if(!n||!target||e.defaultPrevented||e.button)return;
   if(target.closest('[data-copy-notes]')){copyText(textareaFieldText(n.field),target.closest('button'));return;}
   const tick=target.closest<HTMLElement>('[data-note-line]');if(tick){press(n,Number(tick.dataset.noteLine),tick);return;}
-  if(!target.closest('.notes-view')||target.closest('a,button')||!getSelection()?.isCollapsed)return;
+  // The guide's steps are read, not written in, by a press; Return on them still opens the text.
+  if(!target.closest('.notes-view')||target.closest('a,button,.guide-step')||!getSelection()?.isCollapsed)return;
   edit(n,e.clientX,e.clientY);
  });
 window.visualViewport?.addEventListener('resize',()=>{

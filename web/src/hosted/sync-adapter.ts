@@ -47,7 +47,7 @@ export function docRequest(link: DocLink): typeof fetch {
   const madeAt = (operationId: string): number | null => { try { const r = JSON.parse(link.firstSends?.getItem(key) ?? 'null'); return r?.operationId === operationId && Number.isFinite(r.at) ? r.at : null; } catch { return null; } };
   const newest = (w: Partial<Workspace>): number | null => { const at = [...(w.messages ?? []).map(m => m.createdAt), ...(w.taskOperations ?? []).map(o => o.at)].filter(Number.isFinite); return at.length ? Math.max(...at) : null; };
   const youngEnough = (outgoing: { operationId: string; workspace: unknown }): boolean => { const at = madeAt(outgoing.operationId) ?? newest(outgoing.workspace as Partial<Workspace>), age = at === null ? NaN : Date.now() - at; return age >= -CLOCK_SLACK_MS && age < UNAPPLIED_DAYS * 86_400_000; };
-  const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  const reply = (status: number, body: object) => Object.assign(new Response(null, { status, headers: { 'Content-Type': 'application/json' } }), { json: async () => Object.fromEntries(Object.entries(body).filter(([, v]) => v !== undefined)) });
   const pull = async () => {
     const open = () => withSigners(link, async session => pullDoc(session, link.transport, await link.keyring(), link.ws));
     try { return await open(); } catch (error) {

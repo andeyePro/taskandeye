@@ -14,7 +14,7 @@ export function typing(e:Typed,was:string,now:string,at:number):Typed{
  const gone=a.slice(start,a.length-end),come=b.slice(start,b.length-end).filter(x=>x.trim()&&!gone.includes(x));
  return{...e,at,lines:[...e.lines.filter(x=>!gone.includes(x)||b.includes(x)),...come.filter(x=>!e.lines.includes(x))]};
 }
-const within=(text:string,line:string):boolean=>text.split('\n').some(x=>x.trim()===line)||line.length>3&&text.includes(line);
+const within=(text:string,line:string):boolean=>text.includes(line)&&(line.length>3||text.split('\n').some(x=>x.trim()===line));
 // The lines of an entry the workspace does not hold; null where its task is gone, which took them with it.
 export function unproved(w:Workspace,e:Typed):string[]|null{
  const id=mergedInto(w,e.task),t=w.tasks.find(t=>t.id===id);if(!t)return null;

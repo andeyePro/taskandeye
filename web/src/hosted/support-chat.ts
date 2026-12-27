@@ -15,12 +15,12 @@ type ChatReply = { reply: string; escalated: boolean; paused: boolean; paused_un
 export type Asked = { reply: string; notice: string | null; person: boolean; slowUntil?: number; accepts?: unknown } | { said: string; over?: 'full'; slowUntil?: number; pausedUntil?: number; renew?: true; refusedField?: true };
 
 export const SAID = {
-  off: 'Support chat is off just now. Ask a person instead: they reply by email.',
-  noPlus: 'Support chat comes with Plus. Ask a person instead: they reply by email.',
+  off: 'There appears to be an issue with AI support. Your message is kept here. If it can’t wait, ask a person: they reply by email.',
+  noPlus: 'Support chat comes with Plus, our paid plan, which this account doesn’t have. Ask a person instead: they reply by email.',
   signedOut: 'You’re signed out here. Reload the page, sign in, and send it again.',
   busy: 'Too many messages at once. Wait a minute, then send it again.',
   offline: 'You’re offline. Your message is kept here: send it when you’re back online.',
-  unanswered: 'No answer came. Your message is kept here: send it again, or ask a person.',
+  unanswered: 'There appears to be an issue with AI support. Your message is kept here: send it again later or, if it can’t wait, ask a person.',
   paused: 'Support chat is paused for your account. Ask a person instead: they reply by email.',
   full: 'This chat has had its 12 messages. Start a new one to send yours.',
   person: 'The AI has stopped here. For a person’s reply, press Copy chat, then Ask a person, and paste it there.',

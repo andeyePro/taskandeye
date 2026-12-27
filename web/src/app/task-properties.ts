@@ -1,5 +1,6 @@
 // Beta task card: one row of chips for the properties a task has, a "+" menu for the ones it could have and a ⋯ for
 // the rare actions. Each popover edits one property with the existing control ids and saves as soon as a value is chosen.
+import{aiHidden}from'../hide-ai';
 import{SELF}from'../participants';
 import{MESSAGES}from'./panels';
 import{declareFeatures,type Task,type Workspace}from'../model';
@@ -86,7 +87,7 @@ type Property='priority'|'deadline'|'aim'|'review'|'start'|'estimate'|'repeat'|'
 export const assignable=(w:Workspace)=>Object.keys(AGENT_PERSONAS).filter(p=>connectedPersonas().includes(p)||w.tasks.some(t=>t.tags?.includes('agent:'+p)));
 // Assign is offered while there is an agent to choose, or in the hosted build where one can be connected from it, for an
 // open task or one an agent has.
-const canAssign=(w:Workspace,t:Task)=>(assignable(w).length>0||!!globalThis.TASKANDEYE_HOSTED)&&(t.state==='open'||t.state==='blocked'||agentOf(taskAssignee(t))!==null);
+const canAssign=(w:Workspace,t:Task)=>(assignable(w).length>0||!!globalThis.TASKANDEYE_HOSTED&&!aiHidden())&&(t.state==='open'||t.state==='blocked'||agentOf(taskAssignee(t))!==null);
 // Connect an agent… in Assign and in the message box's To: Account's agents, as Settings › Agents › Connected agents opens them.
 export const connectAgent=():void=>{if(globalThis.TASKANDEYE_HOSTED)void import('./settings').then(m=>m.openSheet('agents')).catch(error);};
 const openSteps=(w:Workspace,id:string)=>w.tasks.filter(c=>c.parent===id&&(c.state==='open'||c.state==='blocked'));
@@ -171,7 +172,7 @@ function propertyPopovers(w:Workspace,t:Task,now:number):string{
  const shown=estimateDisplay(t.estimate,chosenEstimateUnit(t.id));
  const estimate=`<div class="property-segments" role="group" aria-label="Estimate">${[5,15,30,60].map(n=>segment('data-estimate-quick',n,minutes&&t.estimate===n,`${n} minutes`,String(n))).join('')}</div><div class="property-segments estimate-amount" role="group" aria-label="Estimate amount"><button type="button" data-estimate-step="-1" aria-label="Less" title="Less">−</button><input id="edit-estimate" type="number" min="0" step="any" inputmode="decimal" value="${shown.value}" aria-label="Estimate amount" title="Amount"><button type="button" data-estimate-step="1" aria-label="More" title="More">+</button><select id="edit-estimate-unit" aria-label="Estimate unit" title="Unit">${ESTIMATE_UNITS.map(u=>`<option value="${u.id}"${u.id===shown.unit?' selected':''}>${u.many}</option>`).join('')}</select></div>${similarLine(w,t)}${estimateEditor(w,t)}`;
  const me=w.personal?.humanId??'',choices:[string,string,string][]=[[me,PI.person,SELF],...(w.personal?[['',PI.nobody,'Nobody']as [string,string,string]]:[]),...agents.map(p=>['agent:'+p,AGENT_GLYPH[p],agentName(p,t.id)]as [string,string,string])];
- const assign=`<div class="property-segments" role="group" aria-label="Assign to" data-setting="agents">${choices.map(([value,glyph,name])=>`<button type="button" data-assign-choice="${esc(value)}" aria-pressed="${(assignee??'')===value}" title="${esc(name)}">${glyph}<span>${esc(name)}</span></button>`).join('')}${globalThis.TASKANDEYE_HOSTED?'<button type="button" class="device-edit" data-connect-agent>Connect an agent…</button>':''}</div>${openSteps(w,t.id).length?`<label class="assign-steps"><input type="checkbox" id="assign-subtasks" ${includeSteps?'checked':''}>Include subtasks</label>`:''}`;
+ const assign=`<div class="property-segments" role="group" aria-label="Assign to" data-setting="agents">${choices.map(([value,glyph,name])=>`<button type="button" data-assign-choice="${esc(value)}" aria-pressed="${(assignee??'')===value}" title="${esc(name)}">${glyph}<span>${esc(name)}</span></button>`).join('')}${globalThis.TASKANDEYE_HOSTED&&!aiHidden()?'<button type="button" class="device-edit" data-connect-agent>Connect an agent…</button>':''}</div>${openSteps(w,t.id).length?`<label class="assign-steps"><input type="checkbox" id="assign-subtasks" ${includeSteps?'checked':''}>Include subtasks</label>`:''}`;
  return [
   popover('priority','Importance',priorities,priority&&w.priorityPolicy!=='native-numeric-v1'?'Remove importance':''),
   popover('deadline','Deadline',`${datePick(t,'deadline','edit-due',deadline.value!==null,deadlineField(t))}${secondDeadline(t)}`,deadline.value!==null?'Remove deadline':''),

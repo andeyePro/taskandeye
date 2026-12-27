@@ -6,17 +6,35 @@ import{error,message}from'./dom';
 import{arrivalRender,backgroundRender,local,workspaceView}from'./state';
 import{flushTaskEditor}from'./task-editor';
 import{undoNotice,undoable}from'./undo';
-import{assistantOffered,assistantService}from'./assistant-offer';
+import{NOTICE,NOTICE_TITLE,costPounds,creditWords}from'../assistant-credit';
+import{addCredit,assistantCredit,assistantOffered,assistantService}from'./assistant-offer';
 import'./assistant.css';
 
 export const ASSISTANT_GLYPH='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9.5L6 17.5v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5ZM7 9.5h.01M10 9.5h.01M13 9.5h.01"/></svg>';
 
-const MODEL_KEY='taskandeye.assistant-model',ASKED_KEY='taskandeye.assistant-asked';
+const MODEL_KEY='taskandeye.assistant-model',ASKED_KEY='taskandeye.assistant-asked',AGREED_KEY='taskandeye.assistant-agreed';
 const read=(key:string):string|null=>{try{return localStorage.getItem(key);}catch{return null;}},keep=(key:string,value:string)=>{try{localStorage.setItem(key,value);}catch{/* Kept for this page only. */}};
 let model:AssistantModel|null=null;
 const chosen=():AssistantModel=>{const kept=model??read(MODEL_KEY);return kept!==null&&Object.hasOwn(ASSISTANT_MODELS,kept)?kept as AssistantModel:'opus';};
 // The model, beside To: the chip shows its name, the menu over it what each is for.
-export const assistantModels=():string=>`<span class="assistant-model"><span aria-hidden="true">${ASSISTANT_MODELS[chosen()].name}</span><select id="assistant-model" aria-label="Model">${Object.entries(ASSISTANT_MODELS).map(([id,m])=>`<option value="${id}"${id===chosen()?' selected':''}>${m.name} (${m.is})</option>`).join('')}</select></span>`;
+export const assistantModels=():string=>`<span class="assistant-model"><span aria-hidden="true">${ASSISTANT_MODELS[chosen()].name}</span><select id="assistant-model" aria-label="Model">${Object.entries(ASSISTANT_MODELS).map(([id,m])=>`<option value="${id}"${id===chosen()?' selected':''}>${m.name} (${m.is})</option>`).join('')}</select></span>${creditLine()}`;
+
+const creditInner=():string=>{const c=assistantCredit();if(!c)return'';const {words,short}=creditWords(c,chosen(),ASSISTANT_MODELS);return `<span${short?' data-short':''}>${esc(words)}</span>${c.packs.length?'<button type="button" data-add-credit>Add credit</button>':''}`;};
+const creditLine=():string=>assistantCredit()?`<p class="assistant-credit" role="status">${creditInner()}</p>`:'';
+const redrawCredit=():void=>{const line=document.querySelector('.assistant-credit');if(line)line.innerHTML=creditInner();};
+export async function assistantReady():Promise<boolean>{
+ const c=assistantCredit(),said=c&&creditWords(c,chosen(),ASSISTANT_MODELS);
+ if(said?.short)throw new Error(`${said.words} Your question is kept here.`);
+ if(read(AGREED_KEY))return true;
+ const d=document.createElement('dialog'),back=document.activeElement as HTMLElement|null;
+ d.id='assistant-notice';d.setAttribute('aria-labelledby','assistant-notice-title');
+ d.innerHTML=`<h2 id="assistant-notice-title">${esc(NOTICE_TITLE)}</h2>${NOTICE.map(p=>`<p>${esc(p)}</p>`).join('')}<div class="tool-actions"><button type="button" value="no">Not now</button><button type="button" class="primary" value="yes">Ask</button></div>`;
+ document.body.append(d);d.showModal();
+ const yes=await new Promise<boolean>(done=>{d.addEventListener('cancel',e=>{e.preventDefault();done(false);});d.addEventListener('click',e=>{const b=(e.target as Element).closest('button');if(b)done(b.value==='yes');});});
+ d.close();d.remove();if(back?.isConnected)back.focus({preventScroll:true});
+ if(yes)keep(AGREED_KEY,'1');
+ return yes;
+}
 
 // What each question is at in this page, and those this browser asked: a question from another device may still be being answered there.
 const working=new Set<string>(),failed=new Map<string,string>(),ELSEWHERE_MS=5*60_000;
@@ -45,11 +63,14 @@ export function assistantState(w:Workspace,m:Message):string{
  const why=failed.get(m.id);
  return line(`Not answered.${why?` ${why}`:''}`,false,assistantOffered()?` <button type="button" data-assistant-again="${esc(m.id)}">Send again</button>`:'');
 }
-export const assistantCost=(m:Message):string=>m.assistant?`<p class="assistant-cost">Assistant · ${esc(ASSISTANT_MODELS[m.assistant.model as AssistantModel]?.name??m.assistant.model)} · ${esc(costText(m.assistant.micros))}</p>`:'';
+export const assistantCost=(m:Message):string=>m.assistant?`<p class="assistant-cost">Assistant · ${esc(ASSISTANT_MODELS[m.assistant.model as AssistantModel]?.name??m.assistant.model)} · ${esc(m.assistant.charged===undefined?costText(m.assistant.micros):costPounds(m.assistant.charged))}</p>`:'';
 
 const SAID:Readonly<Record<string,string>>={
  assistant_limit:'Assistant has reached today’s spending limit. It works again tomorrow.',
- assistant_credit:'Assistant’s account has run out of money.',
+ assistant_credit:'Assistant is off for now.',
+ assistant_everyone:'Assistant has reached its limit for everybody today. It works again tomorrow.',
+ assistant_country:'Assistant isn’t available where you are.',
+ ai_credit:'There isn’t enough credit left.',
  assistant_refused:'Assistant isn’t set up properly.',
  assistant_busy:'Assistant is too busy just now.',
 };
@@ -68,7 +89,7 @@ function sender():(request:AssistantRequest)=>Promise<Step>{
  return async request=>{
   for(;;){
    const send=assistantService();if(!send)throw new AssistantError('You’re signed out. Reload the page and sign in.');
-   try{const response=await send(request);if(!response.body)throw new AssistantError(NO_ANSWER,true);return await readStep(response.body);}
+   try{const response=await send(request);if(!response.body)throw new AssistantError(NO_ANSWER,true);const step=await readStep(response.body),c=assistantCredit();if(c&&step.balance!==undefined)c.balance=step.balance;return step;}
    catch(e){const problem=why(e);if(!problem.again||!again--)throw problem;await new Promise(r=>setTimeout(r,2000));await visible();}
   }
  };
@@ -94,7 +115,8 @@ export async function askAssistant(id:string):Promise<void>{
  finally{working.delete(id);otherTabs=undefined;looking=false;arrivalRender();}
 }
 globalThis.document?.addEventListener?.('click',e=>{const id=(e.target as Element).closest?.<HTMLElement>('[data-assistant-again]')?.dataset.assistantAgain;if(id)void askAssistant(id).catch(error);});
+globalThis.document?.addEventListener?.('click',e=>{if((e.target as Element).closest?.('[data-add-credit]'))addCredit();});
 globalThis.document?.addEventListener?.('change',e=>{
  const select=e.target as HTMLSelectElement;if(select.id!=='assistant-model')return;
- model=select.value as AssistantModel;keep(MODEL_KEY,model);select.previousElementSibling!.textContent=ASSISTANT_MODELS[model].name;
+ model=select.value as AssistantModel;keep(MODEL_KEY,model);select.previousElementSibling!.textContent=ASSISTANT_MODELS[model].name;redrawCredit();
 });

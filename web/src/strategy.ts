@@ -5,7 +5,8 @@ import{PRIORITY_RANKINGS,decimalTier,priorityRanks,valueRanks,type PriorityRanki
 // The context precedence word for a context switched off: CONTEXT_OFF in the core, after every other
 // non-urgent task, including tasks in contexts with no priority. Urgent tasks still break through.
 export const CONTEXT_OFF=1000001;
-export const QUICK_WIN_CHOICES=[0,2,5,10,15] as const;
+const QUICK_WIN_CHOICES=[0,2,5,10,15] as const;
+export const QUICK_LENGTHS=[2,3,5,10,15] as const;
 const PRIORITY_EFFECTS=[1,2,3] as const;
 export const MARGIN_CHOICES=['auto',0,30,120,1440] as const;
 export type DeadlineMargin=typeof MARGIN_CHOICES[number];
@@ -20,6 +21,8 @@ export const TIERS:readonly Tier[]=['p1','p2','p3','none'];
 export type Strategy={
   version:1;
   quickWinMinutes:number;
+  // The most minutes a quick win takes, once chosen (quick-first.ts); quickWinMinutes is what versions before it read.
+  quickWinUpTo?:number;
   inheritance:1;
   schedule:ScheduleRule[];
   // Per tier: may an agent proceed on its stated default once the latest start has passed? All off by default.
@@ -58,7 +61,7 @@ export function validateStrategy(value:unknown):Strategy{
   const ranking=value.priorityRanking??'multiplicative';if(!(PRIORITY_RANKINGS as readonly unknown[]).includes(ranking))throw new Error('Rank importances must be multiplied or by their own number.');
   // Working hours that are absent or unreadable take the default, keeping the rest of the strategy.
   const stored=value.workingHours,hours=Array.isArray(stored)&&stored.length&&stored.every(h=>isRecord(h)&&!hoursProblem(h))?stored:defaultStrategy().workingHours;
-  return{version:1,quickWinMinutes:value.quickWinMinutes as number,inheritance:1,schedule,defaultOnSilence:{p1:silence.p1 as boolean,p2:silence.p2 as boolean,p3:silence.p3 as boolean,none:silence.none as boolean},budget:{projectCap:budget.projectCap as number,p2:budget.p2 as number,p3:budget.p3 as number,none:budget.none as number},notifyUrgentQuestions:notify,askAfterDays:askAfterDays as number,deadlineMargin:margin as DeadlineMargin,priorityRanking:ranking as PriorityRanking,workingHours:hours.map(h=>({weekdays:[...h.weekdays as Weekday[]],from:h.from as number,to:h.to as number})),allowForHabit:value.allowForHabit===true};
+  return{version:1,quickWinMinutes:value.quickWinMinutes as number,...(QUICK_LENGTHS as readonly unknown[]).includes(value.quickWinUpTo)?{quickWinUpTo:value.quickWinUpTo as number}:{},inheritance:1,schedule,defaultOnSilence:{p1:silence.p1 as boolean,p2:silence.p2 as boolean,p3:silence.p3 as boolean,none:silence.none as boolean},budget:{projectCap:budget.projectCap as number,p2:budget.p2 as number,p3:budget.p3 as number,none:budget.none as number},notifyUrgentQuestions:notify,askAfterDays:askAfterDays as number,deadlineMargin:margin as DeadlineMargin,priorityRanking:ranking as PriorityRanking,workingHours:hours.map(h=>({weekdays:[...h.weekdays as Weekday[]],from:h.from as number,to:h.to as number})),allowForHabit:value.allowForHabit===true};
 }
 const windows=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
 // The first thing wrong with a rule, in plain words, or null. Pass the workspace to check the task is still at the top level.

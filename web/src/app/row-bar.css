@@ -1,0 +1,39 @@
+/* A row of the list selected without being opened, and its bar at the foot of the list (row-bar.ts). */
+.row-bar{display:none}
+body[data-profile=beta] .row-bar:not([hidden]){display:flex;flex-direction:column-reverse;position:absolute;z-index:2;left:0;right:0;bottom:0;padding:var(--g-4) var(--g-8);border-top:var(--w-line) solid var(--line);background:var(--side)}
+body[data-profile=beta] .row-bar-icons{display:flex;justify-content:space-around}
+body[data-profile=beta] .row-bar button{display:grid;place-items:center;flex:0 1 auto;min-width:40px;min-height:36px;margin:0;padding:0;border:0;border-radius:var(--r-8);background:transparent;color:var(--ink)}
+body[data-profile=beta] .row-bar button:hover{background:var(--field)}
+body[data-profile=beta] .row-bar button:is(:active,[aria-expanded=true]){background:var(--wash);color:var(--accent-ink)}
+body[data-profile=beta] .row-bar button[aria-disabled=true]{background:transparent;color:var(--soft);opacity:.4}
+body[data-profile=beta] .row-bar svg{width:var(--i-24);height:var(--i-24);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-24)}
+body[data-profile=beta] .workspace-shell .layout .outline nav .outline-row.row-picked:is(.selected,.row-picked){background:var(--wash);color:var(--ink);outline:var(--w-focus) solid var(--accent-ink);outline-offset:calc(-1*var(--w-focus))}
+/* The open task's row steps back while another is selected: readers new to it took it for the one the bar was about. */
+body[data-profile=beta] .workspace-shell .layout .outline nav[data-row-picked] .outline-row.selected:not(.row-picked){background:var(--field);color:var(--ink)}
+body[data-profile=beta] .workspace-shell nav[data-row-picked] .outline-row.selected .row-completion .state-dot:not(.done,.blocked){border-color:var(--edge)}
+body[data-profile=beta] .workspace-shell nav[data-row-picked] .outline-row.selected .row-completion .state-dot.blocked{border-color:var(--warn);color:var(--warn)}
+body[data-profile=beta] nav[data-row-picked] .outline-row.selected .state-dot>svg{stroke:var(--accent-ink)}
+/* The row wears the ring its name would have. */
+body[data-profile=beta] nav[aria-label="Task outline"] .outline-row.row-picked>.task-row:focus-visible{outline:0;box-shadow:none}
+@media(min-width:760px){
+ body[data-profile=beta] #task-sidebar{position:relative}
+ /* Room to press left of the twisty, and after the last row for the bar, there or not, so nothing moves as it comes. */
+ body[data-profile=beta] nav[aria-label="Task outline"] .outline-row{padding-left:var(--g-12)}
+ body[data-profile=beta] #task-sidebar nav[aria-label="Task outline"]{padding-bottom:calc(var(--h-touch) + var(--g-4));scroll-padding-bottom:calc(var(--h-touch) + var(--g-4))}
+}
+@media(max-width:759px){
+ /* Room to press left of the twisty: 28 px from the edge of the screen at the top level, more further in. */
+ body[data-profile=beta] nav[aria-label="Task outline"] .outline-row{padding-left:var(--g-16)}
+ body[data-profile=beta] nav[aria-label="Task outline"] .outline-row>.branch-toggle::after{inset:0 calc(-1*var(--g-16)) 0 0}
+ body[data-profile=beta] nav[aria-label="Task outline"] .outline-row>.row-completion{width:28px;flex-basis:28px;margin-left:var(--g-16);padding-right:var(--g-16)}
+ /* As high as the corner the › is in, which stays above it. */
+ body[data-profile=beta] .row-bar:not([hidden]){position:fixed;z-index:1;padding:var(--g-8) 76px calc(var(--g-8) + env(safe-area-inset-bottom)) var(--g-8);background:var(--raised)}
+ body[data-profile=beta] .row-bar button{min-width:44px;min-height:44px}
+ /* The last row comes clear of the bar as it does of the ›: they are one height, and Move adds a line. */
+ body[data-profile=beta] .workspace-shell:has(>.row-bar>#row-bar-move) .layout[data-phone-pane=outline]>.outline>nav[aria-label="Task outline"]{padding-bottom:calc(var(--corner) + var(--h-touch));scroll-padding-bottom:calc(var(--corner) + var(--h-touch))}
+}
+#drop-line{position:fixed;z-index:20;height:0;border-top:var(--w-focus) solid var(--accent-ink);transform:translateY(-50%);pointer-events:none}
+#drop-line::before{content:"";position:absolute;left:calc(-1*var(--g-12));top:-7px;width:10px;height:10px;box-sizing:border-box;border:var(--w-focus) solid var(--accent-ink);border-radius:var(--r-full);background:var(--page)}
+body[data-profile=beta] nav[aria-label="Task outline"] .outline-row[data-outline-lifted]{opacity:.4}
+/* An iPhone lifts a held row at once: the icons go only when it is moved, and its landing line shows. */
+body[data-profile=beta]:has(#drop-line[data-moved]) .row-bar{visibility:hidden}

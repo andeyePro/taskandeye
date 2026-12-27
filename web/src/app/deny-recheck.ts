@@ -37,5 +37,5 @@ export function armRecheck():void{
  if(slot===null||!w.denyChecks?.length||!w.messages?.some(m=>m.author==='local'&&sentDeny(m.text,m.to)))return;
  const due=(x:Workspace)=>dueThen(ticked(x,denialsOf(x),now),slot,x);
  if(!asksFor(due(w),reader).asks.length)return;
- sending=true;void ask(due,slot).then(()=>{sending=false;backgroundRender();},e=>{sending=false;error(e);});
+ sending=true;void ask(due,slot).then(()=>{sending=false;backgroundRender();},e=>{sending=false;error(e,'',null);});
 }

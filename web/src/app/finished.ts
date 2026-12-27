@@ -1,13 +1,14 @@
 import{dismissAwaiting}from'../awaiting';
 import{delegatedTasks,type Finished}from'../priority-navigation';
 import{escapeHtml as esc}from'../plain-links';
+import{sharedNow}from'../share-work';
 import{nextConversation}from'./browser-agent-connection';
 import{error,message}from'./dom';
 import{local,render,viewCommit}from'./state';
 let last:{key:readonly unknown[];value:ReadonlyMap<string,Finished>}|null=null;
 export function finishedTasks():ReadonlyMap<string,Finished>{
  const w=local.workspace,minute=Math.floor(Date.now()/60000),conversation=nextConversation(),key=[w,minute,conversation.review,[...conversation.awaiting??[]].join(),[...conversation.working??[]].join(),conversation.replies.length];
- if(!last||key.some((k,i)=>k!==last!.key[i]))last={key,value:delegatedTasks(w,conversation,Date.now()).finished};
+ if(!last||key.some((k,i)=>k!==last!.key[i]))last={key,value:delegatedTasks(w,conversation,sharedNow()).finished};
  return last.value;
 }
 export const finishedPost=(task:string):Finished|undefined=>finishedTasks().get(task);

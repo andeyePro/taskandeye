@@ -15,6 +15,13 @@ body[data-profile=beta] #post-next[data-sends]>.next-up{display:block;width:12px
 @media(max-width:759px){
  body[data-profile=beta] .next-round{width:44px;height:44px;min-height:44px}
  body[data-profile=beta] .next-corner{padding:var(--g-8) var(--g-24) calc(var(--g-8) + env(safe-area-inset-bottom))}
- body[data-profile=beta] .workspace-shell:has(>.layout[data-phone-pane=outline])>.next-corner{display:flex;background:var(--side-end)}
+ body[data-profile=beta] .workspace-shell:has(>.layout[data-phone-pane=outline])>.next-corner{display:flex}
+ body[data-profile=beta]{--corner:calc(60px + env(safe-area-inset-bottom))}
+ body[data-profile=beta] :is(.workspace-shell,.settings-dialog,.diary-window)>.next-corner{position:relative;z-index:2;margin-top:calc(-1*var(--corner));border:0;background:none;pointer-events:none}
+ body[data-profile=beta] .time-window>.next-corner{background:none;pointer-events:none}
+ body[data-profile=beta] .next-corner>.next-round{position:relative;box-shadow:var(--lift);pointer-events:auto}
+ body[data-profile=beta] .next-corner>.next-round::before{content:"";position:absolute;inset:calc(-1*var(--g-8))}
+ body[data-profile=beta] .layout[data-phone-pane=outline]>.outline>nav[aria-label="Task outline"],body[data-profile=beta] .diary-window>.diary-list{padding-bottom:var(--corner);scroll-padding-bottom:var(--corner)}
+ body[data-profile=beta] .workspace-shell:not(:has(#post-next,#message-form)) .focus{padding-bottom:calc(var(--corner) + var(--g-16))}
  body[data-profile=beta] #post-next[data-sends]>.next-up{width:14px;height:14px}
 }

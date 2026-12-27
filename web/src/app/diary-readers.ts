@@ -1,3 +1,4 @@
+import{aiHidden}from'../hide-ai';
 import{connectionsCovering}from'../agent-exchange';
 import{asksDiary,diaryReadable,diaryUnder,entriesText,newlyRead,setDiaryReadable}from'../diary';
 import type{Workspace}from'../model';
@@ -21,7 +22,7 @@ if(typeof document!=='undefined')document.addEventListener('click',e=>{
 // The switch says what it will do, and to how many, before it does it.
 export async function chooseDiary(box:HTMLInputElement):Promise<void>{
  const on=box.checked,n=count(),all=connectedGrants().filter(g=>g.root===null).map(g=>g.gid);
- const words=on?`Make your diary readable?${n?`\n\nThis opens the ${entriesText(n)} you have already written, too.`:''}\n\nAnyone who can see a task can then read the entries on it, and no others. ${all.length?`${names(all)} can see every task, so ${all.length>1?'they':'it'} will read your whole diary, with the entries about no task.`:'An agent that can see every task will read your whole diary, with the entries about no task.'}\n\nTo keep some private, write them on a task nobody else can see.`
+ const words=on?`Make your diary readable?${n?`\n\nThis opens the ${entriesText(n)} you have already written, too.`:''}\n\nAnyone who can see a task can then read the entries on it, and no others. ${all.length?`${names(all)} can see every task, so ${all.length>1?'they':'it'} will read your whole diary, with the entries about no task.`:aiHidden()?'':'An agent that can see every task will read your whole diary, with the entries about no task.'}\n\nTo keep some private, write them on a task nobody else can see.`
   :'Make your diary private?\n\nNobody else can read it from now on. What has already been read can’t be taken back.';
  if(!confirm(words)){box.checked=!on;return;}
  try{await save(on);render();}catch(e){box.checked=diaryReadable(local.workspace);error(e);}

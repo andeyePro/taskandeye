@@ -1,7 +1,8 @@
 // Help on the page: a choice of who a message is for (conversation.ts), and a sheet of its own from Settings and an empty search.
 // It answers here, from the guide the app carries (../help-bot.ts); nothing that is asked leaves the device or is logged.
+import{aiHidden,mentionsAi}from'../hide-ai';
 import{SELF}from'../participants';
-import{HELP_NAME,answerHelp,aboutHelp,urgentHelp,helpFirst,HELP_GUESS,HELP_NONE,HELP_PLUS,HELP_THANKS,nearWords,type HelpIndex}from'../help-bot';
+import{HELP_NAME,answerHelp,aboutHelp,urgentHelp,withoutAi,helpFirst,HELP_GUESS,HELP_NONE,HELP_PLUS,HELP_THANKS,nearWords,type Found,type HelpIndex}from'../help-bot';
 import{helpActions}from'../help-actions';
 import{askedBefore,deleteHelp,helpSaid,helpSaidOn,keepHelp,keepSent,keepJudged,undeleteHelp,type Asked,type HelpSaid}from'../help-said';
 import type{Workspace}from'../model';
@@ -12,10 +13,12 @@ import{escapeHtml as esc}from'../plain-links';
 import{addToChat,supportChats,type Exchange}from'../support-chats';
 import{connectedGrants}from'./agent-connections';
 import{error,message,tell}from'./dom';
-import{assistantOffered}from'./assistant-offer';
+import{explain,onThisScreen}from'./explain';
+import{assistantCredit,assistantOffered,canWake}from'./assistant-offer';
 import{bindPanels,openParts,panelHtml,reopenParts,solved,whole,type Panel}from'./help-panel';
 import{showFeedback,showGetSupport,supportWords}from'./help-support';
 import{helpSupport,hostedPastChats}from'./hosted-chip';
+import{plusLine}from'./plus';
 import{focusField,holdStill,justSent}from'./scroll-keeper';
 import{commit,local,render,workspaceView}from'./state';
 
@@ -24,7 +27,9 @@ const GUIDE='https://task.andeye.com/docs/',FORM='https://contact.andeye.com/?so
 export const helpAvatar='<span class="reply-avatar" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6.8 7.2a3.2 3.2 0 1 1 4.8 2.8c-1 .6-1.6 1.1-1.6 2.2v.5M10 15.7v.1"/></svg></span>';
 let index:Promise<HelpIndex>|null=null;
 const fetchGuide=():Promise<HelpIndex>=>fetch(new URL('./help-index.json',import.meta.url)).then(r=>{if(!r.ok)throw Error();return r.json() as Promise<HelpIndex>;});
-const guide=():Promise<HelpIndex>=>index??=fetchGuide().catch(()=>new Promise(again=>setTimeout(again,1000)).then(fetchGuide)).then(index=>{for(const p of index.parts)if(p.text.some(l=>l[0]==='$'))whole.set(index.guide+p.url,p.text);return index;}).catch(()=>{index=null;throw new Error('Help could not open the guide. Reload Task&I and ask again.');});
+const allOfIt=():Promise<HelpIndex>=>index??=fetchGuide().catch(()=>new Promise(again=>setTimeout(again,1000)).then(fetchGuide)).then(index=>{for(const p of index.parts)if(p.text.some(l=>l[0]==='$'))whole.set(index.guide+p.url,p.text);return index;}).catch(()=>{index=null;throw new Error('Help could not open the guide. Reload Task&I and ask again.');});
+let plain:Promise<HelpIndex>|null=null,plainOf:Promise<HelpIndex>|null=null;
+const guide=():Promise<HelpIndex>=>{const all=allOfIt();if(!aiHidden())return all;if(plainOf!==all){plainOf=all;plain=all.then(withoutAi);}return plain!;};
 // A plain press on a link to the guide, anywhere in Task&I, reads it here (guide-reader.ts), so nobody is sent to another tab or loses
 // their place. A page of the site the guide does not have opens as itself, in this tab.
 globalThis.document?.addEventListener?.('click',e=>{
@@ -43,9 +48,8 @@ export async function askHelp(question:string,earlier:readonly HelpSaid[]=[],sai
  const[parts,{settingShown}]=await Promise.all([guide(),settings()]);
  return{question,...answerHelp(parts,helpActions(settingShown),question,no),...urgentHelp(parts,question)?{urgent:true as const}:{},...first};
 }
-// A person answers by the form, but not usually where feedback is what is offered (waysToUs).
-const firstWords=():string=>helpFirst(!!helpSupport()?.send,!byFeedback());
-const introduction=()=>`<p>${firstWords()}</p>${connectedGrants().length||helpSupport()?'':`<p>${HELP_PLUS}</p>`}`;
+const firstWords=():string=>helpFirst(!!helpSupport(),!!helpSupport(),aiHidden());
+const introduction=()=>`<p>${firstWords()}</p>${connectedGrants().length||helpSupport()||aiHidden()?'':`<p>${HELP_PLUS} ${plusLine()}</p>`}`;
 // The guide opens here, the form is another site's.
 const inGuide=(url:string,label:string)=>`<a href="${esc(url)}">${label}</a>`;
 const outside=(href:string,label:string,cls='')=>`<a${cls?` class="${cls}"`:''} href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
@@ -64,17 +68,19 @@ function waysToUs(x?:HelpSaid):{support:string;under:string}{
  const reply=`<span class="help-fine">${outside(FORM,'Something else')}: a payment, a gift, privacy or security. You’ll get a reply.</span>`;
  if(plus)return{support:`<button type="button" data-help-support${x?.urgent?' class="primary"':''}>Ask support</button>${reply}`,under:''};
  return{support:`${x&&told.has(x.id)?'<span>Feedback sent. Thank you.</span>':'<button type="button" data-help-feedback>Send feedback</button>'}${reply}`,
-  under:`<p class="help-fine">We read all feedback when deciding how to improve Task&amp;I and its guide. Unfortunately, we can’t usually reply to free users.</p>${more('Need a better answer?',`<li><a href="/pricing/">Plus</a>: sync on all your devices, with some support included each month.</li>${''}${globalThis.TASKANDEYE_SOURCE_PUBLIC?'<li>Clone the repo and have your own AI answer. <a href="/docs/agents/ask-your-own-ai/">This guide</a> may help.</li>':''}`)}`};
+  under:`<p class="help-fine">We read all feedback when deciding how to improve Task&amp;I and its guide. Unfortunately, we can’t usually reply to free users.</p>${more('Need a better answer?',`<li>Plus: your tasks on all your devices, with some support included each month. ${plusLine()}</li>${''}${!aiHidden()&&globalThis.TASKANDEYE_SOURCE_PUBLIC?'<li>Clone the repo and have your own AI answer. <a href="/docs/agents/ask-your-own-ai/">This guide</a> may help.</li>':''}`)}`};
 }
 // The same ways, to ask us how to connect an agent the guide has no steps for (help-panel.ts).
 const byFeedback=():boolean=>!helpSupport()&&!!globalThis.TASKANDEYE_HOSTED&&!!globalThis.TASKANDEYE_FEEDBACK;
 const askForSteps=():string=>`<button type="button" data-help-${byFeedback()?'feedback':'support'}>Ask us for instructions</button>`;
-const byAssistant=(x:HelpSaid):string=>assistantOffered()&&x.found[0]?.url.includes('/agents/connect-claude/')?'<p data-help-assistant><strong>Nothing to connect:</strong> on a task, choose <strong>Assistant</strong> under the <strong>Message</strong> box and ask. It answers at once, while Task&amp;I stays open. It isn’t your own Claude: Task&amp;I runs it with Anthropic, what it reads of your tasks goes there, and each answer shows what it cost.</p><p>To use your own Claude:</p>':'';
-function answerHtml(x:HelpSaid,last:boolean,intro=!!x.first):string{
+const byAssistant=(x:HelpSaid):string=>!x.found[0]?.url.includes('/agents/connect-claude/')?'':`${assistantOffered()?`<p data-help-assistant><strong>Nothing to connect:</strong> on a task, choose <strong>Assistant</strong> under the <strong>Message</strong> box and ask. It answers at once, while Task&amp;I stays open. It isn’t your own Claude: Task&amp;I runs it with Anthropic, what it reads of your tasks goes there, and each answer shows what it cost${assistantCredit()?', from credit you add':''}.</p><p>To use your own Claude:</p>`:''}${canWake()?'<p data-help-wake><strong>With Claude Pro or higher:</strong> a message here can start your own Claude, with nothing to install. In Settings, choose Agents, Connected agents, then Claude on claude.ai and phone.</p>':''}`;
+function answerHtml(said:HelpSaid,last:boolean,intro=!!said.first):string{
+ // One given before AI was hidden can hold parts about it.
+ const tell=(f:Found)=>!mentionsAi(f.head,f.page,f.url.replace(/\W/g,' '),...f.says),x=aiHidden()?{...said,found:said.found.filter(tell),...said.others?{others:said.others.filter(tell)}:{}}:said;
  const hello=intro||x.about==='help'?introduction():'';
  if(x.about)return hello||`<p>${HELP_THANKS}</p>`;
  const live=last&&!x.sent.length,{support,under}=waysToUs(x);
- return `${hello}${live&&x.urgent&&!solved(x)?`<p>This sounds like one for ${helpSupport()?'support':'a person'}.</p>`:''}${answered(x)?x.unsure?`<p>${HELP_GUESS}</p>`:'':`<p>${HELP_NONE}</p>`}${byAssistant(x)}${offered(x)}${panelHtml(x,live,`${support}${answered(x)?'':inGuide(GUIDE,'Open the guide')}`,under,askForSteps())}`;
+ return `${hello}${live&&x.urgent&&!solved(x)?`<p>This sounds like one for ${helpSupport()?'support':'a person'}.</p>`:''}${answered(x)?x.unsure?`<p>${HELP_GUESS}</p>`:'':`<p>${HELP_NONE}</p>`}${byAssistant(x)}${offered(x)}${panelHtml(x,live,`${support}${answered(x)?'':inGuide(GUIDE,'Open the guide')}`,under||(x.found.some(f=>/\bPlus\b/.test([f.head,f.page,...f.says].join(' ')))?`<p class="help-fine">${plusLine()}</p>`:''),askForSteps())}`;
 }
 // What a screen reader is told once an answer is there.
 const spoken=(x:Asked):string=>x.about==='thanks'?HELP_THANKS:x.about?firstWords():!answered(x)?HELP_NONE:x.found.length?`Help found: ${x.found.map(f=>f.head).join(', ')}. Open one to read it.`:`Help found: ${x.offer!.name}.`;
@@ -97,8 +103,9 @@ const byHelp=`<header><span class="message-author">${helpAvatar}<span class="aut
 // What was sent to support from here and what it answered, which its chat in the workspace holds. Support has a name and mark of its own.
 const SUPPORT='<span class="reply-avatar" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 4h14v9.5H8.5L5 16.5v-3H3Z"/></svg></span>';
 const BEYOND:readonly{words:string;href:string}[]=[{words:'Help me set up my own agent for quicker future answers',href:`${GUIDE}agents/connecting-an-agent/`}];
-const beyondSupport=():string=>BEYOND.length?`<div class="help-beyond"><p>Still not right?</p><p class="help-ways">${BEYOND.map(b=>inGuide(b.href,b.words)).join('')}</p></div>`:'';
+const beyondSupport=():string=>BEYOND.length&&!aiHidden()?`<div class="help-beyond"><p>Still not right?</p><p class="help-ways">${BEYOND.map(b=>inGuide(b.href,b.words)).join('')}</p></div>`:'';
 function supportCards(w:Workspace,id:string,conversation:string):HelpCard[]{
+ if(aiHidden())return[];
  const list=supportChats(w).find(c=>c.conversation===conversation)?.exchanges??[];
  return list.flatMap((x,i):HelpCard[]=>[
   {id:`${id}:sent:${x.at}`,at:x.at,own:true,from:SELF,text:x.you,html:(you,time)=>`<article class="conversation-message message-local" data-help="${esc(id)}:sent:${x.at}" data-side="own" data-run-start tabindex="-1"><header><span class="message-author">${you}</span><span class="message-to" role="img" aria-label="To Support" title="To Support"><span class="avatar-arrow" aria-hidden="true">→</span>${SUPPORT}</span></header><div class="message-text">${esc(x.you)}</div>${time}</article>`},
@@ -127,7 +134,7 @@ async function keepAnswer(conversation:string,x:Exchange,more?:(w:Workspace)=>vo
  return room;
 }
 // The guide's words near to what was asked, leaving out what was shown for it.
-const near:Panel['words']=async x=>nearWords(await guide(),x.question,new Set([...x.found,...x.others??[]].map(f=>f.url)));
+const near:Panel['words']=async x=>nearWords(await guide(),x.question,new Set([...x.found,...x.others??[]].map(f=>f.url))).filter(w=>!aiHidden()||!mentionsAi(w));
 export const announceHelp=(x:Asked):void=>tell(spoken(x));
 export function bindHelpCards(task:string):void{
  const workspace=local.workspace.id,view=workspaceView,change=(f:(w:Workspace)=>boolean)=>commit(current=>{if(current.workspace.id!==workspace)throw new Error('The workspace changed. Nothing was changed.');return f(current.workspace)?{...current,dirty:true}:null;},true,{view});
@@ -203,6 +210,9 @@ globalThis.document?.addEventListener?.('click',e=>{
 // support is there before anything is asked, and the chats kept.
 export function openHelp(question='',closed?:()=>void,support=false):void{
  if(document.querySelector('dialog[open]'))return;
+ // What is on the screen, first, while it still shows. Its list is closed once there is an answer to read.
+ const back=()=>[document.getElementById('ask-help'),document.getElementById('native-toolbar-more')].find(e=>e?.getClientRects().length)?.focus({preventScroll:true});
+ const screen=support?null:onThisScreen(!!question||!!lastSaid(),()=>{const after=closed??back;closed=undefined;d.close();explain(after);},ring=>{d.close();ring();});
  const d=document.createElement('dialog');d.id='help-sheet';d.className='task-help b-sheet help-sheet';d.setAttribute('aria-labelledby','help-sheet-title');
  d.innerHTML=`<header><h2 id="help-sheet-title">Help</h2><button type="button" id="help-clear" hidden>Clear</button><button type="button" id="help-close" aria-label="Close" title="Close"><svg class="sheet-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></header><div class="task-help-content help-log" tabindex="-1"></div><form id="help-form"><label class="visually-hidden" for="help-question">Your question</label><textarea id="help-question" rows="1" placeholder="Ask about Task&amp;I" enterkeyhint="send"></textarea><button type="submit" class="primary">Ask</button></form>`;
  const log=d.querySelector<HTMLElement>('.help-log')!,box=d.querySelector<HTMLTextAreaElement>('#help-question')!;
@@ -212,13 +222,13 @@ export function openHelp(question='',closed?:()=>void,support=false):void{
  // Read as it scrolls: a closed sheet has no place to read. Less what was asked before the last question, which is not there next time.
  let top=last?.top??0;log.addEventListener('scroll',()=>{if(!d.open)return;const asked=log.querySelectorAll<HTMLElement>('.help-asked');top=Math.max(0,log.scrollTop-(asked.length>1?asked[asked.length-1]!.offsetTop-asked[0]!.offsetTop:0));});
  const keepLast=()=>{const x=said.at(-1);if(support||!x)return;try{localStorage.setItem(LAST,JSON.stringify({workspace:local.workspace.id,said:x,open:openParts(x.id),top} satisfies Last));}catch{/* It is not there next time. */}};
- const draw=()=>{d.querySelector<HTMLButtonElement>('#help-clear')!.hidden=!said.length;log.innerHTML=`<div class="help-answer" data-help="">${introduction()}${support&&!said.length?`<div class="help-ways">${waysToUs().support}${hostedPastChats()?'<button type="button" data-past-chats>Past chats</button>':''}</div>`:''}</div>${replies.get('')??''}${said.map((x,i)=>`<p class="help-asked">${esc(x.question)}</p><div class="help-answer" data-help="${esc(x.id)}">${answerHtml(x,i===said.length-1,false)}</div>${replies.get(x.id)??''}`).join('')}`;bindPanels(log,panel);const past=log.querySelector<HTMLButtonElement>('[data-past-chats]');if(past)past.onclick=()=>{d.close();hostedPastChats()?.();};log.querySelectorAll<HTMLButtonElement>('[data-help-reply]').forEach(b=>b.onclick=()=>helpSupport()?.open?.(b.dataset.helpReply!,()=>{}));};
+ const draw=()=>{d.querySelector<HTMLButtonElement>('#help-clear')!.hidden=!said.length;log.innerHTML=`<div class="help-answer" data-help="">${introduction()}${support&&!said.length?`<div class="help-ways">${waysToUs().support}${hostedPastChats()?'<button type="button" data-past-chats>Past chats</button>':''}</div>`:''}</div>${replies.get('')??''}${said.map((x,i)=>`<p class="help-asked">${esc(x.question)}</p><div class="help-answer" data-help="${esc(x.id)}">${answerHtml(x,i===said.length-1,false)}</div>${replies.get(x.id)??''}`).join('')}`;if(screen)log.prepend(screen);bindPanels(log,panel);const past=log.querySelector<HTMLButtonElement>('[data-past-chats]');if(past)past.onclick=()=>{d.close();hostedPastChats()?.();};log.querySelectorAll<HTMLButtonElement>('[data-help-reply]').forEach(b=>b.onclick=()=>helpSupport()?.open?.(b.dataset.helpReply!,()=>{}));};
  const replies=new Map<string,string>(),toEnd=()=>{const e=log.querySelector<HTMLElement>(`[data-help="${CSS.escape(said.at(-1)!.id)}"]`)!;log.scrollTop=(e.previousElementSibling as HTMLElement).offsetTop-log.offsetTop-12;};
  const ask=async(text=box.value.trim())=>{
   if(!text)return;
   try{
    const x=await askHelp(text,after===undefined?[]:askedBefore(said,after),true);if(!d.isConnected)return;
-   after=undefined;said.push({...x,id:crypto.randomUUID(),task:'',at:trueNow(),taps:{},opened:[],sent:[]});draw();if(box.value.trim()===text)box.value='';toEnd();announceHelp(x);
+   after=undefined;said.push({...x,id:crypto.randomUUID(),task:'',at:trueNow(),taps:{},opened:[],sent:[]});screen?.querySelector('details')?.removeAttribute('open');draw();if(box.value.trim()===text)box.value='';toEnd();announceHelp(x);
   }catch(e){log.insertAdjacentHTML('beforeend',`<p role="alert">${esc((e as Error).message)}</p>`);}
  };
  d.querySelector<HTMLFormElement>('#help-form')!.onsubmit=e=>{e.preventDefault();void ask();};

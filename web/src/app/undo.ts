@@ -96,7 +96,7 @@ let dragging=false;
 function held():boolean{
  let popover=false;try{popover=!!document.querySelector(':popover-open');}catch{/* No popovers in this browser. */}
  // A new outline row being typed is placed against the outline as it was when Enter was pressed.
- return dragging||popover||!!document.querySelector(`dialog[open]:not(${WINDOWS}),#outline-birth`)||!!completionIntent||!!taskLifecycleIntent;
+ return dragging||popover||!!document.querySelector(`dialog[open]:not(${WINDOWS}),#outline-birth,.row-name:focus`)||!!completionIntent||!!taskLifecycleIntent;
 }
 let queue:Promise<void>=Promise.resolve();
 function go(direction:'undo'|'redo',only?:Step):Promise<void>{queue=queue.then(()=>move(direction,only)).catch(error);return queue;}

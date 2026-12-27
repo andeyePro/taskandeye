@@ -1,4 +1,4 @@
-import{COMMANDS,PLACES,PLACE_NAMES,chordCaps,chordText,commandKey,commandPins,eventChord,setCommandKey,setCommandPinned,type Command,type KeyChange,type Place}from'../commands';
+import{COMMANDS,PLACES,PLACE_NAMES,chordCaps,chordText,commandKey,commandPins,commandShown,eventChord,setCommandKey,setCommandPinned,type Command,type KeyChange,type Place}from'../commands';
 import{validate,type Workspace}from'../model';
 import{applePlatform}from'../keyboard-shortcuts';
 import{escapeHtml as esc}from'../plain-links';
@@ -8,7 +8,6 @@ import{commit,local,render,workspaceView}from'./state';
 
 const apple=applePlatform();
 const caps=(chord:string|null)=>chord?chordCaps(chord,apple).map(k=>`<kbd>${esc(k)}</kbd>`).join(''):'<span class="command-none">None</span>';
-const shown=(c:Command)=>c.when!=='hosted'||!!globalThis.TASKANDEYE_HOSTED;
 function change(f:(w:Workspace)=>boolean):Promise<void>{
  const id=local.workspace.id,view=workspaceView;
  return commit(c=>{if(c.workspace.id!==id)return null;const next=structuredClone(c.workspace);return f(next)?{...c,workspace:validate(next),dirty:true}:null;},true,{view}).then(()=>render());
@@ -21,7 +20,7 @@ function row(w:Workspace,c:Command):string{
 }
 function markup(w:Workspace):string{
  return `<p class="settings-note">Press a command’s keys to change them; Delete leaves it none. Tick a place to pin it there as a button. Every command is in All commands; a task’s and the message box’s are in their ⋯ too.</p><p class="settings-note command-status" id="command-status" role="status" aria-live="polite"></p>`
-  +PLACES.map(p=>`<section class="settings-section command-group" aria-labelledby="command-group-${p}"><h4 id="command-group-${p}">${esc(PLACE_NAMES[p])}</h4>${COMMANDS.filter(c=>c.place===p&&shown(c)).map(c=>row(w,c)).join('')}</section>`).join('');
+  +PLACES.map(p=>`<section class="settings-section command-group" aria-labelledby="command-group-${p}"><h4 id="command-group-${p}">${esc(PLACE_NAMES[p])}</h4>${COMMANDS.filter(c=>c.place===p&&commandShown(c)).map(c=>row(w,c)).join('')}</section>`).join('');
 }
 export function mountSettings(host:HTMLElement):void{
  const draw=(focus?:string,status=''):void=>{
