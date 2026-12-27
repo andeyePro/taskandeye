@@ -5,6 +5,9 @@ import {openHandovers} from '../handovers';
 import {waitsForSteps} from '../wait-steps';
 import {NO_REPLY_REASON_MAX} from '../no-reply';
 import {STATUS_NOTE_MAX,STATUS_STATES,statusNote} from '../status-asks';
+import {breathe} from '../pace';
+import {utf8InPieces} from '../e2ee/canonical';
+import {sharing} from '../share-work';
 import {sha256} from '@noble/hashes/sha2.js';
 import {bytesToHex} from '@noble/hashes/utils.js';
 import {AUTHORITY_KINDS,GRANT_KINDS,type AuthorityKind,authorised,authorisedTake,branchKinds,cappedAuthority,connectGrant,grantFor,personaGrants,reviews,within} from '../agent-authority';
@@ -59,7 +62,8 @@ export type Journal={asks:Rows;usage:Rows;time:Rows;completions:Rows;requests:Ro
 export type JournalDelta=Partial<Record<keyof Journal,Record<string,Row|null>>>;
 const TABLES=['asks','usage','time','completions','requests','tasks','updates','replies','policy','threads','actions','clusters','reviews','migrations','fills','verdicts','refusals','connects','limits','statuses'] as const;
 export const emptyJournal=():Journal=>({asks:{},usage:{},time:{},completions:{},requests:{},tasks:{},updates:{},replies:{},policy:{},threads:{},actions:{},clusters:{},reviews:{},migrations:{},fills:{},verdicts:{},refusals:{},connects:{},limits:{},statuses:{}});
-const hash=(x:string)=>bytesToHex(sha256(new TextEncoder().encode(x)));
+let known:{text:string;hash:string}[]=[];
+const hash=(x:string)=>known.find(k=>k.text===x)?.hash??bytesToHex(sha256(new TextEncoder().encode(x)));
 export function applyDelta(j:Journal,delta:JournalDelta):void{
  for(const table of TABLES)for(const [key,row] of Object.entries(delta[table]??{})){if(row===null)delete j[table][key];else j[table][key]=row;}
 }
@@ -175,7 +179,8 @@ export function namesSeen(x:Context,c:Grant,s:{tasks:readonly Row[];messages:rea
  return {places:places.filter(told),devices:devices.filter(told)};
 }
 const UNKNOWN_NAME="I don't know that name. Ask the person.";
-export function agentSnapshot(x:Context,c:Grant){
+export const agentSnapshot=(x:Context,c:Grant)=>sharing(()=>snapshotOf(x,c));
+function snapshotOf(x:Context,c:Grant){
  const w=x.workspace;
  if(c.root!==null&&!w.tasks.some(t=>t.id===c.root))fail('scope_missing');
  const elsewhere=(persona:string|null,task:string)=>persona!==null&&!!c.others?.length&&c.personas.includes(persona)&&connectionFor(w,[c,...c.others],persona,task)!==c;
@@ -188,11 +193,23 @@ export function agentSnapshot(x:Context,c:Grant){
  const withdrawn=new Map((w.messages??[]).filter(m=>m.withdrawnAt!==undefined).map(m=>[m.id,m.withdrawnAt!]));
  const replies=rows(x.journal.replies).map(r=>JSON.parse(canonical(withdrawn.has(r.receipt.id)?{...homed(r.receipt),text:'Message withdrawn.',withdrawnAt:withdrawn.get(r.receipt.id)}:homed(r.receipt)))).filter(m=>ids.has(m.taskId));
  const context={tasks,messages,replies};
+ let made:string|undefined;priming?.(context);
  const marks=journalThreadMarks(x.journal).map(m=>{const root=x.journal.replies[m.rootId]?.receipt;return root?{...m,taskId:home(root)}:m;});
  const done=doneThreads([...messages,...replies],[...(w.threadsDone??[]).map(({taskId,rootId,at})=>({taskId,rootId,at})),...marks].filter(m=>ids.has(m.taskId)));
  const shown=new Set([...messages,...replies].map(m=>m.id)),checks=(w.denyChecks??[]).filter(r=>shown.has(r.message));
  const dismissed=(w.awaitingDismissals??[]).map(d=>d.message).filter(id=>shown.has(id)).sort(),noReplies=noReplyReceipts(w,x.journal).filter(r=>shown.has(r.message)),answered=answeredElsewhere(w,x.journal).filter(r=>shown.has(r.message));
- return {protocol:'taskandeye-browser-agent-v1',connection:c.id,workspace:c.workspace,root:c.root,version:x.version,fingerprint:hash(JSON.stringify(context)),...context,...(done.length?{threadsDone:done}:{}),...(checks.length?{denyChecks:checks}:{}),...(noReplies.length?{noReplies}:{}),...(answered.length?{answered}:{}),personas:[...c.personas],...(nearer.length?{nearerElsewhere:nearer}:{}),...(dismissed.length?{awaitingDismissed:dismissed}:{}),...briefOf(w),...statusRequests(x,c,ids,[...messages,...replies] as Row[]),...handoversOf(w,c,ids,[...messages,...replies] as Row[],elsewhere),...agentReview(x.journal,x.now()),...agentAuthority(x,c)};
+ return {protocol:'taskandeye-browser-agent-v1',connection:c.id,workspace:c.workspace,root:c.root,version:x.version,get fingerprint(){return made??=hash(JSON.stringify(context));},...context,...(done.length?{threadsDone:done}:{}),...(checks.length?{denyChecks:checks}:{}),...(noReplies.length?{noReplies}:{}),...(answered.length?{answered}:{}),personas:[...c.personas],...(nearer.length?{nearerElsewhere:nearer}:{}),...(dismissed.length?{awaitingDismissed:dismissed}:{}),...briefOf(w),...statusRequests(x,c,ids,[...messages,...replies] as Row[]),...handoversOf(w,c,ids,[...messages,...replies] as Row[],elsewhere),...agentReview(x.journal,x.now()),...agentAuthority(x,c)};
+}
+let priming:((context:object)=>void)|null=null;
+export async function primeSnapshot(x:Context,c:Grant):Promise<()=>void>{
+ const none=():void=>{};
+ let context:object|undefined;priming=of=>{context=of;};
+ try{agentSnapshot(x,c);}catch{return none;}finally{priming=null;}
+ if(!context||!globalThis.crypto?.subtle)return none;
+ await breathe();const text=JSON.stringify(context);await breathe();
+ const bytes=await crypto.subtle.digest('SHA-256',await utf8InPieces(text));
+ const made={text,hash:bytesToHex(new Uint8Array(bytes))};known=[...known.slice(-2),made];
+ return()=>{known=known.filter(k=>k!==made);};
 }
 function handoversOf(w:Workspace,c:Grant,ids:ReadonlySet<string>,posts:readonly Row[],elsewhere:(persona:string|null,task:string)=>boolean):{handovers?:{task:string;agent:string;at:number;notes?:true}[]}{
  const list=openHandovers(w.tasks.filter(t=>ids.has(t.id)),posts as Parameters<typeof openHandovers>[1]).filter(h=>c.personas.includes(h.agent)&&!elsewhere(h.agent,h.task));

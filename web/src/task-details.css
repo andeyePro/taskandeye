@@ -339,6 +339,8 @@ body[data-profile=beta] .task-heading .task-title{overflow-wrap:break-word;word-
 @media(max-width:480px){
 body[data-profile=beta] .task-heading{gap:var(--g-8)}
 }
+/* The circle's ring starts where the words over and under it do. */
+@media(max-width:759px){body[data-profile=beta] .task-heading>#done:first-child{margin-left:calc(-1*var(--g-12))}}
 @media(max-width:480px){
 body[data-profile=beta] .focus:not([data-scrolled])>.task-heading{flex-wrap:wrap;gap:0;justify-content:flex-end}
 body[data-profile=beta] .focus:not([data-scrolled])>.task-heading>.task-heading-editor{flex:1 1 100%}body[data-profile=beta] .focus:not([data-scrolled])>.task-heading>:is(#done,.step-task)~.task-heading-editor{flex-basis:calc(100% - 56px)}body[data-profile=beta] .focus:not([data-scrolled])>.task-heading>.step-task~.step-task~.task-heading-editor{flex-basis:calc(100% - 112px)}
@@ -427,7 +429,6 @@ body[data-profile=beta] .focus:not([data-scrolled])>.task-heading .task-title{ma
 body[data-profile=beta] .focus:not([data-scrolled])>.task-heading .title-input{min-height:0;padding-block:var(--g-4)}
 body[data-profile=beta] .focus:not([data-scrolled])>.task-heading:first-child,body[data-profile=beta] .focus:not([data-scrolled])>.task-navigation:not(:has(a),[data-scores-open],:has(input))+.task-heading{padding-top:var(--g-8)}
 body[data-profile=beta] .focus>.task-why{margin-bottom:0}
-body[data-profile=beta] .task-why[data-crowded]>.task-why-line:not([data-whole]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 body[data-profile=beta] .task-essentials{margin:var(--g-8) 0 0}
 body[data-profile=beta] .task-essentials>.context{margin:0}
 body[data-profile=beta] .task-essentials>.child-steps:has(>li+li){margin:0}
@@ -447,9 +448,10 @@ body[data-profile=beta] .task-properties>.property-chips{display:block;padding-b
 body[data-profile=beta] .task-properties>.property-chips>*,body[data-profile=beta] .task-properties>.property-chips>.needs-first>li{margin-block:calc((var(--h) - var(--h-touch))/2);vertical-align:top}
 body[data-profile=beta] .property-chips>button.property-more{min-height:var(--h-touch);line-height:var(--h-touch)}
 body[data-profile=beta] .task-properties>.property-chips>button.property-status{width:var(--h);min-height:var(--h-touch);align-items:center;justify-content:center}
-body[data-profile=beta] .task-properties>.property-chips>.awaiting-badge{margin-block:calc((var(--h) - var(--i-20))/2)}
-body[data-profile=beta] .task-properties>.property-chips [data-row=first]:not(:focus-visible,:focus-within){clip-path:inset(0 0 calc((var(--h-touch) - var(--h))/2))}
-body[data-profile=beta] .task-properties>.property-chips [data-row=mid]:not(:focus-visible,:focus-within){clip-path:inset(calc((var(--h-touch) - var(--h))/2) 0)}
-body[data-profile=beta] .task-properties>.property-chips [data-row=last]:not(:focus-visible,:focus-within){clip-path:inset(calc((var(--h-touch) - var(--h))/2) 0 0)}
-body[data-profile=beta] .task-properties>.property-chips [data-under]:not(:focus-visible,:focus-within){clip-path:inset(var(--g-12) 0 0)}
+/* Words, with no press area of their own to trim, nor to take from the icons above them. */
+body[data-profile=beta] .task-properties>.property-chips>.awaiting-badge{margin-block:calc((var(--h) - var(--i-20))/2);pointer-events:none!important}
+body[data-profile=beta] .task-properties>.property-chips [data-row=first]:not(.awaiting-badge,:focus-visible,:focus-within){clip-path:inset(0 0 calc((var(--h-touch) - var(--h))/2))}
+body[data-profile=beta] .task-properties>.property-chips [data-row=mid]:not(.awaiting-badge,:focus-visible,:focus-within){clip-path:inset(calc((var(--h-touch) - var(--h))/2) 0)}
+body[data-profile=beta] .task-properties>.property-chips [data-row=last]:not(.awaiting-badge,:focus-visible,:focus-within){clip-path:inset(calc((var(--h-touch) - var(--h))/2) 0 0)}
+body[data-profile=beta] .task-properties>.property-chips [data-under]:not(.awaiting-badge,:focus-visible,:focus-within){clip-path:inset(var(--g-12) 0 0)}
 }

@@ -7,6 +7,9 @@ import {completionPreview,applyCompletion} from '../completion';
 import {submitBesideDraft} from '../conversation';
 import {checkAgentReply} from '../message-length';
 import {declareFeatures,validate,type Task,type Workspace} from '../model';
+import {copyRecord} from '../copy-record';
+import {whenQuiet} from '../pace';
+import type {Local} from '../storage';
 import {escapeHtml as esc} from '../plain-links';
 import {strategyFor,type Strategy} from '../strategy';
 import {FormatError} from '../e2ee';
@@ -80,7 +83,9 @@ async function pullOnce(scope:string,w:string,live:()=>boolean):Promise<boolean>
  if(!pending.length&&!time.length&&!taken&&!added.length&&!updates.length&&!unsourced.length&&!settled.length&&!due.length&&!decided.length){if(JSON.stringify([exchange.completions,exchange.created,held(exchange),exchange.actions,exchange.added,exchange.changed,exchange.clusters,exchange.fills,exchange.verdicts,exchange.statuses])!==before)backgroundRender();return false;}
  const view=workspaceView;let waiting=false;
  const failing=new Set<string>();
- await commit(current=>{
+ await whenQuiet();
+ // All of them are made and the whole checked once; where any is refused they are made again one by one, each checked, to leave out only that.
+ const make=(current:Local,together:boolean):Local|null|'one by one'=>{let refusal=false;
   // A save refused because another tab saved first runs this again on that tab's record (state.ts commit): nothing an
   // earlier try found is kept.
   for(const list of [applied,dropped,refused,problems,done,unapplied,given])list.length=0;
@@ -90,9 +95,9 @@ async function pullOnce(scope:string,w:string,live:()=>boolean):Promise<boolean>
   // A device with no sync account is the only copy; one with an account but not yet bound (its first sync failed) is not.
   const latest=(since?:number):boolean=>current.syncScope===undefined&&!current.syncBound||current.syncBound&&!current.dirty&&!current.outgoing&&caughtUp(since);
   const apply=(run:(ws:Workspace)=>boolean,refuse:(why:string)=>void):boolean=>{
-   const trial=structuredClone(current.workspace);
-   try{if(!run(trial))return false;declareFeatures(trial);current.workspace=validate(trial);changed=true;return true;}
-   catch(e){refuse(e instanceof Error?e.message:String(e));return false;}
+   const trial=copyRecord(current.workspace);
+   try{if(!run(trial))return false;declareFeatures(trial);current.workspace=together?trial:validate(trial);changed=true;return true;}
+   catch(e){if(together){refusal=true;return false;}refuse(e instanceof Error?e.message:String(e));return false;}
   };
   const says=(who:{agent:string},what:string,why:string)=>problems.push(`${agentName(who)}’s ${what} could not be applied, so it was left out. ${why}`);
   for(const a of pending){
@@ -117,11 +122,11 @@ async function pullOnce(scope:string,w:string,live:()=>boolean):Promise<boolean>
    if(!t&&!latest(a.at)&&!PLACE_KINDS.includes(a.kind)){waiting=true;continue;}
    if(a.kind==='close')try{
     const closed=t&&(t.state==='open'||t.state==='blocked')&&!openStepsRefusal(core,current.workspace,t.id)?agentCompletion(core,current.workspace,t.id,a.at,'action:'+a.id):null;
-    if(closed){closed.agentAuthority??={grants:[]};declareFeatures(closed);current.workspace=validate(closed);changed=true;values={before:{state:t!.state},after:{state:'done'}};}
+    if(closed){closed.agentAuthority??={grants:[]};declareFeatures(closed);current.workspace=together?closed:validate(closed);changed=true;values={before:{state:t!.state},after:{state:'done'}};}
    }catch(e){says(a,`close of “${t?.title??a.task}”`,e instanceof Error?e.message:String(e));}
    else if(LIFECYCLE_KINDS.includes(a.kind))try{
     const made=applyLifecycleAction(core,current.workspace,a);
-    if(made){made.workspace.agentAuthority??={grants:[]};declareFeatures(made.workspace);current.workspace=validate(made.workspace);changed=true;values=made.values;}
+    if(made){made.workspace.agentAuthority??={grants:[]};declareFeatures(made.workspace);current.workspace=together?made.workspace:validate(made.workspace);changed=true;values=made.values;}
    }catch(e){const why=e instanceof Error?e.message:String(e),kept=droppedReason(why);if(kept)reasons[a.id]=kept;says(a,`${a.kind.replace('_',' ')} on “${t?.title??a.task}”`,why);}
    else{
     // Reported applied only once the save that holds it is: a change the workspace then refuses is dropped.
@@ -135,8 +140,11 @@ async function pullOnce(scope:string,w:string,live:()=>boolean):Promise<boolean>
    // What it changes may be on its way here (a message just written, a task just reopened): left as one for a missing task is.
    else{waiting=true;problems.length=said;delete reasons[a.id];}
   }
+  if(together&&refusal)return'one by one';
+  if(together&&changed)try{current.workspace=validate(current.workspace);}catch{return'one by one';}
   return changed?{...current,dirty:true}:null;
- },true,{view,agents:true});
+ };
+ await commit(current=>{const from=current.workspace,made=make(current,true);if(made!=='one by one')return made;current.workspace=from;return make(current,false) as Local|null;},true,{view,agents:true});
  for(const id of failing)failed.add(id);
  const failures:unknown[]=[];
  for(const input of [applied.length&&{action:'updates-applied',update_ids:applied},dropped.length&&{action:'updates-dropped',update_ids:dropped,...(dropped.some(id=>reasons[id])?{reasons:Object.fromEntries(dropped.flatMap(id=>reasons[id]?[[id,reasons[id]]]:[]))}:{})},done.length&&{action:'actions-applied',items:done},unapplied.length&&{action:'actions-dropped',ids:unapplied,...(unapplied.some(id=>reasons[id])?{reasons:Object.fromEntries(unapplied.flatMap(id=>reasons[id]?[[id,reasons[id]]]:[]))}:{})}])if(input)await ownerPost(scope,input).catch(e=>{failures.push(e);});

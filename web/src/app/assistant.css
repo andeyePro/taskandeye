@@ -5,11 +5,14 @@ body[data-profile=beta] .focus>#message-form>.assistant-model:focus-within{outli
 body[data-profile=beta] .message-list .assistant-state{margin:var(--g-4) 0 0;font-size:var(--t-small);color:inherit;white-space:normal}
 body[data-profile=beta] .message-list .assistant-state>button{min-height:var(--h);padding:0 var(--g-12);border-radius:var(--r-full)}
 body[data-profile=beta] .message-list .assistant-cost{margin:var(--g-4) 0 0;color:var(--soft);font-size:var(--t-small)}
-/* To takes what room the model leaves it; on a phone Me gives its own to the name, as Myself is in the menu. */
+/* To takes what room the model leaves it. */
 body[data-profile=beta] .focus>#message-form:has(>.assistant-model){grid-template-columns:minmax(0,1fr) min-content var(--middle,var(--press)) var(--press) var(--press)}
+body[data-profile=beta] .focus>#message-form>.assistant-credit{grid-row:6;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-4) var(--g-12);margin:var(--g-8) 0 0;color:var(--soft);font-size:var(--t-small)}
+body[data-profile=beta] .assistant-credit>[data-short]{color:var(--ink)}
+body[data-profile=beta] .assistant-credit>button{min-height:var(--h);padding:0 var(--g-12);border-radius:var(--r-full);font-size:var(--t-small)}
+#assistant-notice{max-width:min(480px,calc(100vw - var(--g-24)))}
 @media(max-width:759px){
- body[data-profile=beta] .focus>#message-form:has(>.assistant-model)>.reply-recipient>.to-me{display:none}
+ body[data-profile=beta] .assistant-credit>button{min-height:44px}
  body[data-profile=beta] .message-list .assistant-state>button{min-height:44px}
- body[data-profile=beta] .focus>#message-form:not([data-open]):has(#message-draft:placeholder-shown):not(:has(>:is(.draft-images,.draft-reply)))>.assistant-model{display:none}
 }
 @media(prefers-reduced-motion:no-preference){body[data-profile=beta] .assistant-state[data-working]{animation:assistant-working 1.6s ease-in-out infinite alternate}@keyframes assistant-working{from{opacity:.6}to{opacity:1}}}

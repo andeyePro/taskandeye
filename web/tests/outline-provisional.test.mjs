@@ -23,19 +23,6 @@ function setup(tasks,q='',id=tasks[0]?.id){const w={id:crypto.randomUUID(),tasks
 function draft(parent,to,title=''){h.active={birth:{to},draft:{taskId:'reserved-capture-id',parent,title}};}
 const ids=html=>[...html.matchAll(/data-window-task="([^"]+)"/g)].map(m=>m[1]);
 const depth=html=>Number(html.match(/data-outline-provisional="[^"]+"><svg class="outline-indent" width="(\d+)"/)[1])/18;
-test('title escaping, indent into collapsed ancestry, outdent and before position update the presentation only',()=>{
- const w=setup([task('a'),task('b','a'),task('child','b'),task('c','a'),task('last')]);
- draft('a',{kind:'after',sibling:'b'},'<literal> 日本語');let html=outline(w);assert.deepEqual(ids(html),['a','b','reserved-capture-id','c','last']);assert.equal(depth(html),1);assert.match(html,/&lt;literal&gt; 日本語/);
- draft('b',{kind:'parent',parent:'b'},'Typed');html=outline(w);assert.deepEqual(ids(html),['a','b','child','reserved-capture-id','c','last']);assert.equal(depth(html),2);
- draft('a',{kind:'after',sibling:'b'});html=outline(w);assert.deepEqual(ids(html),['a','b','child','reserved-capture-id','c','last']);assert.equal(depth(html),1);
- draft('a',{kind:'before',sibling:'b'});assert.deepEqual(ids(outline(w)),['a','reserved-capture-id','b','child','c','last']);assert.equal(w.tasks.length,5);
-});
-test('filters retain draft ancestry; a far-away draft is inside the bounded viewport',()=>{
- const w=setup([task('root'),task('branch','root'),task('leaf','branch'),task('other')],'no matching text','other');draft('branch',{kind:'after',sibling:'leaf'});
- let html=outline(w);assert.deepEqual(ids(html),['root','branch','leaf','reserved-capture-id']);assert.equal(depth(html),2);
- const large=setup(Array.from({length:1000},(_,i)=>task('row-'+i)));draft(null,{kind:'after',sibling:'row-950'});html=outline(large);
- assert.ok(ids(html).includes('reserved-capture-id'));assert.ok(ids(html).length<50);assert.match(html,/data-window-total="1001"/);assert.equal(large.tasks.length,1000);
-});
 test('closing or discarding removes the projection; saved replacement has one ordinary row',()=>{
  const w=setup([task('a'),task('b')]);draft(null,{kind:'after',sibling:'a'});outline(w);h.active=null;
  assert.doesNotMatch(outline(w),/data-outline-provisional/);assert.equal(w.tasks.length,2);

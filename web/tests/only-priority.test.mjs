@@ -16,14 +16,14 @@ test('Quick wins first is off for everybody, whatever the old setting was, and a
  }
 });
 test('switched on, quick wins come first and say so, after what tops the list for being out of time; an hour later it is off by itself',()=>{
- m.updateStrategy({...m.defaultStrategy(),quickWinMinutes:5});m.setQuickFirst(true,NOW);
+ m.updateStrategy({...m.defaultStrategy(),quickWinMinutes:5});m.chooseRun({kind:'minutes',n:60},NOW);m.setQuickFirst(true,NOW);
  const w=space([task('late','1',{hardDeadline:NOW-H,estimate:30}),task('big','9'),task('tiny','1',{estimate:4}),task('six','1',{estimate:6})]),list=next(w);
  assert.deepEqual(list.map(c=>c.task.id),['late','tiny','big','six']);assert.equal(m.nextReasonText(list[1],NOW,'en-GB'),'Quick win, about 4 min of work');assert.match(m.priorityWhy(list[1]),/before higher Priorities while Quick wins first is on$/);
- assert.equal(m.quickFirstUntil(NOW),NOW+H);assert.equal(m.quickNow(NOW+H-1),5);assert.equal(m.quickNow(NOW+H),0,'an hour later');assert.equal(m.quickNow(NOW-2*H),0,'a clock put back does not keep it on');
+ assert.equal(m.quickFirstUntil(NOW),NOW+H);assert.equal(m.quickNow(NOW+H-1),6,'under 6 is up to 5');assert.equal(m.quickNow(NOW+H),0,'an hour later');assert.equal(m.quickNow(NOW-2*H),0,'a clock put back does not keep it on');
  m.setQuickFirst(false,NOW);assert.equal(m.quickNow(NOW),0);assert.deepEqual(ids(w),['late','big','tiny','six']);
 });
-test('a length saved as Off, when it was the switch too, reads as 2 minutes',()=>{
- m.updateStrategy({...m.defaultStrategy(),quickWinMinutes:0});assert.equal(m.quickLength(),2);m.setQuickFirst(true,NOW);assert.equal(m.quickNow(NOW),2);m.setQuickFirst(false,NOW);
+test('a length saved as Off, when it was the switch too, reads as the default, 3 minutes',()=>{
+ m.updateStrategy({...m.defaultStrategy(),quickWinMinutes:0});assert.equal(m.quickLength(),3);m.setQuickFirst(true,NOW);assert.equal(m.quickNow(NOW),4);m.setQuickFirst(false,NOW);
 });
 // However an answer reaches the task, it stays behind a higher Priority without "!", and comes before it with, for 30 minutes.
 const ARRIVALS={

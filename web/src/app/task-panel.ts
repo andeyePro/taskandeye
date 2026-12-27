@@ -1,8 +1,8 @@
 import'../selected-completion-status.css';
 import'../task-details.css';
-import{currentStrategy,updateStrategy}from'../strategy';
+import{currentStrategy}from'../strategy';
 import{quickNow}from'../quick-first';
-import{switchQuickFirst}from'./quick-first';
+import{changeQuickLength,changeQuickRun,switchQuickFirst}from'./quick-first';
 import{selectedCompletionStatus,selectedCompletionStatusHTML}from'../selected-completion-status';
 import{inNativeMode,nativeNodeHead}from'./native-owner';
 import{submitNativeControl,nativeCompletionPreview,cancelNativeCompletion,moveNativeTask,bindNativeControls}from'./native-control';
@@ -10,7 +10,7 @@ import{trackNativeTaskTransaction}from'../native-capacity';
 import{openCapture}from'./capture';
 import{templateMenuItem}from'./templates';
 import{openTaskPopover}from'../task-content-preferences';
-import{focusLimited,holdingUp,inFocus,doneSteps,elsewhereText,emptyNextMessage,finishedParents,nextCandidates,nextOverload,nextReady,nextReasonText,nextUnestimated,nextWaits,overloadText,shortWhen,unestimatedText,urgentElsewhere,type NextCandidate}from'../priority-navigation';
+import{hereNames,focusLimited,holdingUp,inFocus,doneSteps,elsewhereText,emptyNextMessage,finishedParents,nextCandidates,nextOverload,nextReady,nextReasonText,nextUnestimated,nextWaits,overloadText,shortWhen,unestimatedText,urgentElsewhere,type NextCandidate}from'../priority-navigation';
 import{unkeptOwnerTasks}from'./agent-exchange';
 import{leaveTask,newAnswers,nextConversation,passAnswer}from'./browser-agent-connection';
 import{reveal}from'./panels';
@@ -33,6 +33,12 @@ import{shakeMenuItem,shownFirst,undoable,undoMenuItems,undoNotice}from'./undo';
 import'./abandoned-menu';
 import type{Local}from'../storage';
 import{syncFocus,offerFocusLeft}from'./focus';
+import{offerPast}from'./next-empty';
+import{archiveFinishedGuide}from'./guide-end';
+import{nothingWhy}from'../next-empty';
+import{nextMode}from'../next-mode';
+import{focusScope}from'../focus';
+import{setCurrentPlace}from'../places';
 import{breadcrumbPanel,focusOutline,outlineNeighbour,parentPicker,refreshSearch,rowGlyph}from'./outline';
 import{showPhonePane}from'./native-sidebar';
 import{manualTimePanel,timeLogEntries}from'./timer';
@@ -344,6 +350,7 @@ async function finishCompletion(intent:CompletionPreview,mode:CompletionMode):Pr
     setCompletionIntent(null);completionProblem='';
   }catch(e){if(!inNativeMode())refreshCompletionAfterError(intent);if(!completionProblem)completionProblem='Could not complete task. '+(e instanceof Error?e.message:String(e));throw e;}
   finally{completionSaving=false;render();if(completionIntent&&focused)document.getElementById(focused)?.focus({preventScroll:true});}
+  if(changedState&&mode!=='reopen'&&!inNativeMode()&&await archiveFinishedGuide())return;
   message(changedState?{task:'Task completed.',subtree:'Task and its subtasks completed.',reopen:'Task reopened.',abandon:'Task abandoned.'}[mode]:'Nothing changed.');
 }
 export async function reopenTask(id:string):Promise<void>{const view=workspaceView;await settle();requireWorkspaceView(view);await finishCompletion(completionPreview(local.workspace,id),'reopen');}
@@ -431,14 +438,17 @@ let lastOffered:{id:string;at:number;view:string}|null=null;
 // A task's Start, from a row of the list (task-properties.ts); 0 makes it available now.
 export async function saveStart(at:number,id:string,view:string,undo:string):Promise<void>{await flushTaskEditor();await changeTask(id,view,(w,t)=>{if(at>Date.now()&&w.timer?.taskId===t.id)stopTimer(w,core);t.holdUntil=at;},undo);}
 export function moveOnFrom(id:string):void{lastOffered={id,at:Date.now(),view:workspaceView};}
-provideMoveOn(moveOnFrom);
+provideMoveOn(moveOnFrom,archiveFinishedGuide);
 providePress(()=>({available,passed:walked,anyTime:()=>{available=0;}}));
 // The tasks Next has offered in the walk under way: presses within 3 s of the last offer, or one that moves on from an answer.
 const walked=new Set<string>();
 // The escalated tasks Next has offered since each was escalated; a task leaves it when its escalation ends.
 const escalationsOffered=new Set<string>();
 // Whether Next would still offer a task it chose, by this device's copy as it is now.
+// Show them anyway: what one press leaves out of account, and the task it opened, which is not moved on from for that.
+let past:'place'|'device'|null=null,anyway:string|null=null;
 function stillOffered(id:string):boolean{
+  if(id===anyway)return true;
   const now=Date.now(),drafts=taskEditorDraftIDs(),unkept=unkeptOwnerTasks(),margin=currentStrategy().deadlineMargin,conversation=nextConversation(),offered=nextCandidates(core,local.workspace,drafts,now,available,quickNow(now),unkept,margin,conversation);
   // An escalated task (nextReady) and a finished parent come from outside the candidates; an answer just passed is still offered.
   return offered.some(c=>c.task.id===id)||finishedParents(local.workspace,now,core).some(t=>t.id===id)||escalatedTasks().includes(id)&&!nextWaits(core,local.workspace,drafts,now,available,unkept,margin,conversation).has(id);
@@ -452,7 +462,7 @@ let saying:(()=>void)|null=null;
 const chooseNext=(keepFocus:boolean,silent=false):void=>sharing(()=>choose(keepFocus,silent));
 function choose(keepFocus:boolean,silent:boolean):void{
   saying?.();saying=null;
-  const was=selected,now=sharedNow(),drafts=taskEditorDraftIDs();syncFocus(now);const offer=()=>energyOffers(nextCandidates(core,local.workspace,drafts,now,available,quickNow(now),unkeptOwnerTasks(),currentStrategy().deadlineMargin,nextConversation()),now);energyTouch(now);
+  const was=selected,now=sharedNow(),drafts=taskEditorDraftIDs();syncFocus(now);const offer=()=>energyOffers(nextCandidates(core,local.workspace,drafts,now,available,quickNow(now),unkeptOwnerTasks(),currentStrategy().deadlineMargin,nextConversation(),past==='device'?null:undefined,past==='place'?false:undefined),now);energyTouch(now);
   passReview(local.workspace.tasks.find(t=>t.id===was),now);
   // Next moves on from an answer waiting on screen: it is seen and takes its plain place on this page until a newer one comes
   // (passAnswer). A quick press, or one moving on from an answer, walks on to the first task not yet offered in this walk,
@@ -470,8 +480,8 @@ function choose(keepFocus:boolean,silent:boolean):void{
   let next=walking?ready.find(t=>t.id!==selected&&!walked.has(t.id)):ready[0],noticed=false;
   // A walk that has offered every ready task reaches the end of My next task: ask "Still doing this?" before wrapping round.
   if(walking&&!next&&ready.length){lastOffered=null;if(!elsewhere().length&&askStillDoing(now))return;walked.clear();next=ready.find(t=>t.id!==selected)??ready[0];}
-  const finished=next?undefined:withinEnergy(finishedParents(local.workspace,now,core),now)[0];if(next){walked.add(next.id);if(escalated.includes(next.id))escalationsOffered.add(next.id);}setRaisedByNext(next&&raised.has(next.id)?next.id:null);
-  lastOffered=next?{id:next.id,at:now,view:workspaceView}:null;nextChose(next?.id??null);
+  const nothing=next||nextMode().kind!=='all'?null:nothingWhy(local.workspace,focusScope(local.workspace,now)?.ids??null,nextWaits(core,local.workspace,drafts,now,available,unkept,currentStrategy().deadlineMargin,nextConversation()),hereNames()),finished=next?undefined:withinEnergy(finishedParents(local.workspace,now,core),now)[0];if(next){walked.add(next.id);if(escalated.includes(next.id))escalationsOffered.add(next.id);}setRaisedByNext(next&&raised.has(next.id)?next.id:null);
+  anyway=past&&next?next.id:null;lastOffered=next?{id:next.id,at:now,view:workspaceView}:null;nextChose(next?.id??null);
   // Another task's title shows before the rest of it is drawn.
   if(next&&next.id!==was&&!silent)showFirst(next,continued(go));else go();
   function go():void{
@@ -481,6 +491,10 @@ function choose(keepFocus:boolean,silent:boolean):void{
   if(keepFocus)document.getElementById('next')?.focus({preventScroll:true});
   const opened=next??finished;if(opened)tell(opened.title||'Untitled task');
   if (finished) {if(!elsewhere().length){noticed=true;offerFinishedParent(finished,()=>{if(selected!==finished.id)selectTask(finished.id);void requestTaskCompletion(finished.id,false).catch(error);},()=>{void openCapture(finished.id).catch(error);});}}
+  else if (!next&&nothing) {
+    noticed=true;toTop('next-none');
+    offerPast(nothing,{at:place=>{setCurrentPlace(place);render();chooseNext(false);},anyway:()=>{past=nothing.kind;try{chooseNext(false,true);}finally{past=null;}}});
+  }
   else if (!next&&offerFocusLeft(now,elsewhere())) {noticed=true;toTop('next-none');}
   else if (!next&&energyHeld()) {toTop('next-none');message(energyEmptyText());}
   else if (!next) {
@@ -534,7 +548,8 @@ export function bindTaskFields():void {
   on('readiness-children-more','click',()=>{readinessChildren+=20;render();});
   on('available','change', e => { available = Number((e.target as HTMLSelectElement).value); render(); });
   on('quick-first','change', e => { switchQuickFirst((e.target as HTMLInputElement).checked); });
-  on('quick-length','change', e => { updateStrategy({...currentStrategy(),quickWinMinutes:Number((e.target as HTMLSelectElement).value)}); render(); });
+  on('quick-run','change', e => { changeQuickRun((e.target as HTMLSelectElement).value); });
+  on('quick-length','change', e => { changeQuickLength((e.target as HTMLSelectElement).value); });
   on('edit-kind','change',async e=>{const value=(e.target as HTMLInputElement).value;await changed((_w,t)=>{if(value)t!.kind=value;else delete t!.kind;},true,true);});
   for(const [id,field]of [['edit-completable','completable'],['edit-counts','countsInRollups']]as const)on(id,'change',async e=>{const value=(e.target as HTMLInputElement).checked;await changed((_w,t)=>{t![field]=value;},true,true);});
   const view=document.getElementById('action-view');
@@ -598,6 +613,7 @@ async function requestTaskCompletion(id:string,row:boolean):Promise<void> {
     const rows=nativeCompletionRows(local.workspace,id);
     if(rows.some(row=>row.t.state!=='done')){completionPage=0;completionProblem='';setCompletionIntent(intent);render();return;}
     await finishCompletion(intent,'task');restoreCompletionFocus();
+    if(row&&!document.querySelector(`[data-row-complete="${CSS.escape(id)}"],[data-step-complete="${CSS.escape(id)}"]`))undoNotice(`Completed “${shortTitle(clicked.title)}”.`);
   }finally{asked.delete(id);done();}
 }
 // The outline's task menu (outline-actions.ts), whose row a redraw may have taken away.

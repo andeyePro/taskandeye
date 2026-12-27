@@ -1,3 +1,6 @@
+import{aiHidden}from'../hide-ai';
+import{settleHideAi}from'./no-ai';
+import{settleGuide}from'./guide-end';
 import{type Keyring,RECOVERY_LETTERS,blobEid,decodeRecoveryKey,missingPrimitives,newBackupKey,printRecoveryKey}from'../e2ee';
 import{count,posts}from'../busy';
 import{type HostedSession,addPasskey,createAccount,deleteAccount,keptKeys,openSession}from'../hosted/account';
@@ -5,7 +8,7 @@ import{ExchangeError,keepsTime}from'../hosted/agent-journal';
 import{type AgentGrant,AgentHost,AgentRounds,SETTLE_MS,agentGrants,deviceReader}from'../hosted/agents';
 import{type Archive,archiveOf,exportArchive}from'../hosted/archive';
 import{type BackupFolder,type BackupPlan,backupDue,backupFile,writeToFolder}from'../hosted/backups';
-import{afterSignOut,signOutCopies,signOutQuestion,throwaway}from'../sample';
+import{afterSignOut,onlySample,signOutCopies,signOutQuestion,throwaway}from'../sample';
 import{createHostedWorkspace,fetchImage as fetchHostedImage,loadKeyring,uploadImage}from'../hosted/doc-channel';
 import{type VerifiedEntry,live,protection}from'../hosted/directory';
 import{HostedApiError,HostedFlowError,hostedProblem,syncProblem,transientFailure}from'../hosted/errors';
@@ -13,7 +16,8 @@ import{forgetAllTyped}from'./typed-log';
 import{logProblem}from'../hosted/problem-log';
 import{noteProblem,ruleOf,sendReports}from'../hosted/problem-report';
 import{IndexedDbDeviceStore}from'../hosted/idb-store';
-import{type BillingView,type Buy,CHOICE_LABELS,CONTACT_URL,copyNotice,GIFT_LINK_BROKEN,INSTEAD_LABELS,MANAGE,NOTHING_CHARGED,NOT_A_CODE,NOT_OPENED,NOT_PAID,OFFER_NAME,OWN_PRICE,GIFT_STATES,PAID_ALREADY,PAID_BY_LINK,PAID_WAITING,type Paid,PAYMENT_LATE,PAYMENT_NOTICE,RECEIPTS,REFUNDS_URL,SWITCHED,START_NOTICE,TERMS_URL,YEAR_BECAME_GIFT,abroad,brokenRedeemLink,canSubscribe,choices,deleteQuestion,giftCode,money,switchWords,giftLink,giftsBought,paidLinkQuestion,offerOver,paidArrived,paymentLink,paymentRefused,planWords,plusOn,purchase,readBuyLink,readPaid,readRedeemLink,subscribes,tellOfPayment,untilPaid}from'../hosted/billing';
+import{setPlus}from'./plus';
+import{CREDIT_WAITING,plusSays,presentOpened,type BillingView,type Buy,CHOICE_LABELS,CONTACT_URL,copyNotice,GIFT_LINK_BROKEN,INSTEAD_LABELS,MANAGE,NOTHING_CHARGED,NOT_A_CODE,NOT_OPENED,NOT_PAID,OFFER_NAME,OWN_PRICE,PRICES,GIFT_STATES,PAID_ALREADY,PAID_BY_LINK,PAID_WAITING,type Paid,PAYMENT_LATE,PAYMENT_NOTICE,RECEIPTS,REFUNDS_URL,SWITCHED,START_NOTICE,TERMS_URL,YEAR_BECAME_GIFT,abroad,brokenRedeemLink,canSubscribe,choices,deleteQuestion,giftCode,money,switchWords,giftLink,giftsBought,paidLinkQuestion,offerOver,paidArrived,paymentLink,paymentRefused,planWords,plusOn,purchase,readBuyLink,readPaid,readRedeemLink,subscribes,tellOfPayment,untilPaid}from'../hosted/billing';
 import{PRESENT_PAGE,giveCodes}from'../hosted/presents';
 import{sendToSupport}from'../hosted/help-support';
 import{chatGoesWithTasks,chatOnlyHere,chatText,forgetSupportChat,offersHelp,offersSupportChat,readSupportChat}from'../hosted/support-chat';
@@ -35,11 +39,14 @@ import{choosableDevices,deviceName as ownName,ownDevices,setOwnDevices,takenName
 import{legacyRecipientsRun,withAgentPosts,withLegacyRecipients,workedWithClaude}from'../conversation';
 import{backupName,backupStamp,onOtherTabSave}from'../storage';
 import{GATHER,docWait,large}from'../gather';
+import{sharing}from'../share-work';
 import{JOIN,LATER,type Need,needOf,orIdle,sendAt}from'../send-pace';
+import{whenQuiet}from'../pace';
 import{fullExport}from'../incremental';
 import{isIOS}from'../platform';
-import{Conflict,EditsArrived,type Head,type Restored,caughtUp}from'../sync';
+import{Conflict,EditsArrived,type Head,type Restored,caughtUp,neverAgreed}from'../sync';
 import{downloadAll,message,noticeVersion,plainError}from'./dom';
+import{pressedNow}from'./refused';
 import{redraw as redrawDevices}from'./settings-devices';
 import{hostedState,setHostedDevices,setHostedFailingHook,setHostedOpener,setHostedStatus as status,setHostedSupport,setHelpSupport,type HelpSupport}from'./hosted-chip';
 import{pullAgentExchange,setCaughtUp,setOwnerCall,showLeases}from'./agent-exchange';
@@ -54,12 +61,14 @@ import{Freshness}from'../fresh-next';
 import{provideNextSource}from'./next-press';
 import{backgroundRender,commit,core,local,onSaved,pendingWrites,render,resetSelection,saveFailure,saveQueue,selected,workspaceView}from'./state';
 import{imageBytes,imagesRefused,imagesWaiting,runSync,setHostedLink,busy as syncBusy}from'./sync-account';
-import{forgetBackup,heldInput,noteBackup,openBackups,sentText,setHostedBackups}from'./workspace-tools';
+import{forgetBackup,heldInput,lastBackupText,noteBackup,openBackups,sentText,setHostedBackups}from'./workspace-tools';
 import{flushTaskEditor,hasTaskEditDrafts}from'./task-editor';
 import{flushMessageDrafts}from'./conversation';
 import{bindFolds,findRows,foldButton,foldOpen,openFoldOf}from'./sheet-folds';
 import{scrollLogOn}from'./scroll-keeper';
-import{setAssistant}from'./assistant-offer';
+import{setAssistant,setAssistantCredit,setCanWake}from'./assistant-offer';
+import{initWake,wakeRound}from'./wake';
+import{packGives,packName,pounds}from'../assistant-credit';
 import{type SupportHost,bringSupportChat,hasSupportChats,openKeptChat,showPastChats,supportChatSynced,supportPlanKnown}from'./support-chat';
 import{bindEmailSection,emailRow,inboxForSheet,readInbox,watchInbox}from'./hosted-email';
 import'./hosted.css';
@@ -67,7 +76,7 @@ setHostedFailingHook(backgroundRender);
 const freshness=new Freshness();
 
 const transport=new FetchTransport(),store=new IndexedDbDeviceStore();
-type Link={session:HostedSession;ws:string;scope:string;keyring:Keyring;signers:Pick<DocLink,'session'|'reloadSession'>;socket?:WebSocket;heard?:number;head:Head;firstPull?:{keep:boolean};pinned?:number};
+type Link={session:HostedSession;ws:string;scope:string;keyring:Keyring;signers:Pick<DocLink,'session'|'reloadSession'>;socket?:WebSocket;heard?:number;head:Head;firstPull?:{keep:boolean;sample:boolean};pinned?:number};
 let link:Link|null=null,levels:UsageLevel[]=[],purges:PurgeNotice[]=[],syncing=false,billing:BillingView|null=null,payNoticed=false,payNoticeAt=-1;
 
 const icon=(paths:string)=>`<svg class="hosted-icon" viewBox="0 0 20 20" aria-hidden="true">${paths}</svg>`;
@@ -140,11 +149,12 @@ function said(e:unknown):{glyph:string;message:string;detail:string}{
  const h=hostedProblem(e);if(h)return{glyph:h.kind==='busy'?I.clock:I.alert,message:h.message,detail:h.detail};
  const p=plainError(e);return{glyph:/network/i.test(p.message)?I.offline:I.alert,message:p.message,detail:p.detail??''};
 }
-const error=(e:unknown)=>{const s=said(e);message(s.message,{sticky:true,...(s.detail?{detail:s.detail}:{})});};
+const error=(e:unknown)=>{const s=said(e);message(s.message,{sticky:true,at:pressedNow(),...(s.detail?{detail:s.detail}:{})});};
 function problem(e:unknown):void{
  const p=$<HTMLElement>('#hosted-problem');if(!p||!dialog){error(e);return;}
  const known=short(e),{glyph,message:text,detail}=known?{glyph:I.alert,message:known,detail:''}:said(e);
- p.innerHTML=`${glyph}<span>${esc(text)}</span>`;
+ p.innerHTML=`${glyph}<span>${esc(text)}</span>`;p.setAttribute('role','alert');
+ const by=pressedNow(),row=by&&dialog.contains(by)?by.parentElement!==dialog&&/flex|grid/.test(getComputedStyle(by.parentElement!).display)?by.parentElement!:by:null;if(row&&row!==dialog)row.after(p);
  if(detail){const more=document.createElement('details'),summary=document.createElement('summary'),code=document.createElement('code');summary.innerHTML=I.info;summary.setAttribute('aria-label','Details');summary.title='Details';code.textContent=detail;more.append(summary,code);p.append(more);}
  if(dialog.dataset.closable==='false'){dialog.dataset.closable='true';const done=document.createElement('button');done.id='hosted-close';done.type='button';done.innerHTML=I.close;done.setAttribute('aria-label','Close');done.title='Close';done.onclick=()=>dialog?.close();dialog.querySelector('header')?.append(done);}
 }
@@ -289,7 +299,7 @@ async function attach(session:HostedSession,arrived?:()=>void):Promise<void>{
  }
  else ({ws,keyring}=await createHostedWorkspace(session,transport));
  const current=bind(session,ws,keyring);
- if(mode==='pull')current.firstPull={keep:keep==='both'};
+ if(mode==='pull')current.firstPull={keep:keep==='both',sample:keep===null};
  await syncNow(mode,keep==='both');
  if(link!==current)return;
  if(keep==='both'&&local.syncScope===current.scope&&local.dirty)await syncNow();
@@ -327,7 +337,8 @@ function bind(session:HostedSession,ws:string,keyring:Keyring):Link{
  startAgents(current);
  resumeAgentTickets();sendLater();
  const keys={keyring:async()=>current.keyring,reloadKeyring:async()=>current.keyring=await loadKeyring(current.session,transport,ws,store)};
- setHostedLink({scope:current.scope,created:id=>recordCreated(current.scope,localStorage,id),request:docRequest({transport,ws,scope:current.scope,firstSends:localStorage,...signers,...keys,landed:version=>{current.pinned=version;}}),base:version=>keptBase({transport,ws,...signers,...keys},version),restored:version=>restoredDoc({transport,ws,...signers,...keys},version),news:()=>current.head.version>local.syncVersion?true:current.head.synced?false:null});
+ setHostedLink({scope:current.scope,created:id=>recordCreated(current.scope,localStorage,id),request:docRequest({transport,ws,scope:current.scope,firstSends:localStorage,...signers,...keys,landed:version=>{current.pinned=version;}}),base:version=>keptBase({transport,ws,...signers,...keys},version),restored:version=>restoredDoc({transport,ws,...signers,...keys},version),news:()=>current.head.version>local.syncVersion?true:current.head.synced?false:null,
+  typedIn:async()=>{await flushMessageDrafts().catch(()=>{});await flushTaskEditor().catch(()=>{});await saveQueue;return!(pendingWrites||saveFailure||holdsUnsavedInput(heldInput())||hasTaskEditDrafts());}});
  setImageRemote({scope:current.scope,
   missing:async shas=>{const eids=await Promise.all(shas.map(s=>blobEid(current.keyring.wik,s))),{missing}=await transport.missingBlobs(ws,eids);return new Set(shas.filter((_,i)=>missing.includes(eids[i])));},
   upload:async(sha,b)=>{await uploadImage(current.session,transport,current.keyring,ws,sha,b).catch(e=>{throw storageFull(e)?new HostedSyncError('limit',(e as Error).message,e):e;});if(agents?.grants.length){agents.imagesStored();agentsUrgent=true;soonAgentRound();}},
@@ -343,7 +354,7 @@ function tellService(rule?:string):void{
 async function syncNow(mode:'sync'|'pull'='sync',keep=false,retried=false):Promise<void>{
  if(!link||syncing||updateNeeded||syncBusy)return;
  const current=link,{restore,syncVersion:held}=local;let again=false;
- if(current.firstPull){mode='pull';keep=current.firstPull.keep;}
+ if(current.firstPull){mode='pull';keep=current.firstPull.keep||current.firstPull.sample&&!throwaway(local);}
  syncing=true;syncedAt=Date.now();sendDue=Infinity;if(gathers()&&waitingNeed()==='soon')soonAt=Date.now();if(local.dirty)document.dispatchEvent(new Event('sending'));clearTimeout(docTimer);docTimer=undefined;status('syncing','Syncing…');link.heard=undefined;
  try{
   count('sync');await runSync(mode,'',link.scope,true,false,keep);
@@ -351,7 +362,8 @@ async function syncNow(mode:'sync'|'pull'='sync',keep=false,retried=false):Promi
    void transport.billing().then(view=>{if(link!==current)return;billing=view;tellCopy(held>0);}).catch(()=>{});}
   void pinBase(current);
   endPayNotice();current.firstPull=undefined;
-  keepChat();supportChatSynced();
+  if(unpaid&&!local.dirty){unpaid=false;void refresh().then(backgroundRender).catch(()=>{});}
+  keepChat();supportChatSynced();void settleHideAi().then(settleGuide).catch(error);
   const waiting=local.dirty||local.outgoing||imagesWaiting();
   status(waiting?'pending':'synced',waiting?'Changes waiting to sync':'Synced, end-to-end encrypted');showLevel();
   const full=imagesRefused();if(full){status('full',full);limitNotice(full);}else endLimitNotice();
@@ -363,12 +375,12 @@ async function syncNow(mode:'sync'|'pull'='sync',keep=false,retried=false):Promi
  }catch(e){
   current.head.synced=false;freshness.failed();sendDue=0;
   syncAfter=Date.now()+syncRetry;syncRetry=Math.min(syncRetry*2,300_000);
-  if(e instanceof EditsArrived){status('pending','Changes waiting to sync');syncRetry=2000;syncAfter=0;return;}
+  if(e instanceof EditsArrived){status('pending','Changes waiting to sync');syncRetry=2000;syncAfter=neverAgreed(local)?Date.now()+5000:0;return;}
   if(e instanceof Conflict){status('pending','Changes waiting to sync');logProblem('The service refused this device’s changes, and they could not be merged yet. They are kept here and sent again shortly.','stale_version');tellService('not_merged');void reloadIfStale().catch(()=>{});return;}
   if(e instanceof UpdateNeeded){tellService('update_required');updateNeeded=true;status('update',e.message);updateWhenAway();return;}
-  if(e instanceof HostedSyncError&&e.code==='too_large'){await releaseOversized();oversize=local.generation;syncAfter=Date.now()+5000;status('error',e.message);error(e);tellService('too_large');return;}
+  if(e instanceof HostedSyncError&&e.code==='too_large'){await releaseOversized();oversize=local.generation;syncAfter=Date.now()+5000;status('error',e.message);message(said(e).message,{sticky:true,at:null});tellService('too_large');return;}
   if(e instanceof HostedSyncError&&e.code==='limit'){status('full',e.message);limitNotice(e.message);return;}
-  if(paymentRefused(e)){if(paidHere(current)){status('pending','Paid. Waiting for Paddle to tell us');return;}status('error','Sync needs Plus');payNotice();return;}
+  if(paymentRefused(e)){if(paidHere(current)){status('pending','Paid. Waiting for Paddle to tell us');return;}unpaid=true;status('error','Sync needs Plus, which this account doesn’t have');payNotice();return;}
   if(signedOut(e)){ended(current);return;}
   const next=retried?null:keysChanged(e)?await reopen(current):deviceRequired(e)?await rebind(current):null;
   if(next==='again'){again=true;syncRetry=2000;syncAfter=0;}
@@ -434,6 +446,7 @@ async function deletedElsewhere(scope:string):Promise<boolean>{
 }
 let updateNeeded=false,oversize:number|null=null,awayTimer:ReturnType<typeof setInterval>|undefined;
 function updateWhenAway():void{awayTimer??=setInterval(()=>void reloadWhenIdle().catch(()=>false),60_000);}
+let unpaid=false;
 let lastPull=0,syncRetry=2000,syncAfter=0,imageRetry=2000,imageAfter=0,pulling=false,pullTry=0,pullTimer:ReturnType<typeof setTimeout>|undefined,refusedAt=-Infinity,forcedAt=-Infinity;
 const PULL_RETRY=[2000,5000,15000];
 let sendTimer:ReturnType<typeof setTimeout>|undefined;
@@ -577,7 +590,7 @@ function publishOnHide():void{
  void publishRest(host);
 }
 window.addEventListener('online',()=>{sendWaiting();if(document.visibilityState==='visible')wake();else void pullIfChanged();readAgents();});
-window.addEventListener('focus',()=>{if(!takeNews())void pullIfChanged();readAgents();});
+window.addEventListener('focus',()=>{if(unpaid&&Date.now()-syncedAt>=5000)sendWaiting();if(!takeNews())void pullIfChanged();readAgents();});
 window.addEventListener('blur',()=>{if(link&&gathers()){leftAt=Date.now();sendWaiting();}});
 window.addEventListener('pagehide',()=>{leftAt=Date.now();sendWaiting();publishOnHide();});
 document.addEventListener('read-marks-kept',sendWaiting);
@@ -740,11 +753,11 @@ function offerWaiting():void{
 
 async function welcomeTo(w:Exclude<Waiting,{broken:string}>):Promise<void>{
  const year='buy' in w&&w.buy==='year',ended=year?(await transport.checkout().catch(()=>null))?.offer_ended_at:null,saved=await store.load().catch(()=>null);
- const gift='redeem' in w?await transport.giftState(w.redeem).then(g=>GIFT_STATES[g.state],()=>undefined):undefined;
+ const state='redeem' in w?await transport.giftState(w.redeem).then(g=>g.state,()=>null):null,gift=state===null?undefined:GIFT_STATES[state];
  if(link||dialog?.open)return;
  if(gift){sessionStorage.removeItem(WAITING);sheet('Gift code',`<p class="hosted-lead" id="hosted-buy-problem">${I.info}<span>${esc(gift)} ${contactUs()}</span></p>`);return;}
- if(ended){sessionStorage.removeItem(WAITING);buyProblem({problem:offerOver(ended,false),contact:true,instead:['yearly','monthly']});return;}
- showWelcome(!!saved);
+ if(ended){sessionStorage.removeItem(WAITING);buyProblem({problem:offerOver(false),contact:true,instead:['yearly','monthly']});return;}
+ giftSure='redeem' in w&&state==='ready';showWelcome(!!saved);
 }
 
 let agents:AgentHost|null=null,agentsOf:Link|null=null,agentsWanted=true,agentsRetry=30_000;
@@ -823,7 +836,7 @@ const YOUNG_WAIT=10*60_000;
 let watching=false,drawQueued=false,drawStale=false;
 function seenAsked():{waiting:boolean;shown:boolean}{
  watching=true;
- try{const now=Date.now();return{waiting:awaitingItems(now).some(i=>now-i.createdAt<YOUNG_WAIT),shown:seenOnScreen()};}
+ try{return sharing(()=>{const now=Date.now();return{waiting:awaitingItems(now).some(i=>now-i.createdAt<YOUNG_WAIT),shown:seenOnScreen()};});}
  finally{watching=false;}
 }
 function watchSeen(host:AgentHost,shown=false,drawn=false):void{
@@ -831,7 +844,7 @@ function watchSeen(host:AgentHost,shown=false,drawn=false):void{
  if(agents!==host||!host.grants.length||document.visibilityState!=='visible')return;
  const {waiting,shown:onScreen}=seenAsked(),needed=waiting||onScreen,began=needed&&!seenWasNeeded;
  seenWasNeeded=needed;
- if(waiting)seenTimer=setTimeout(()=>watchSeen(host),5000);
+ if(waiting){const timer=seenTimer=setTimeout(()=>void whenQuiet().then(()=>{if(seenTimer===timer)watchSeen(host);}),5000);}
  if(!needed&&!shown)return;
  const due=began||shown||drawn?5000:waiting?45_000:Infinity;
  if(Date.now()-seenReadAt<due)return;
@@ -873,7 +886,7 @@ async function agentRound():Promise<void>{
   showReplies(current.scope,local.workspace.id,host.replies() as Reply[],current.session.u.acct,host.threads());agentsRead=host;
   await watchAgentTickets();
   if(!host.failing)agentsRetry=30_000;
-  ok=true;
+  ok=true;void wakeRound();
  }catch{
   if(!live())return;
   moved=null;
@@ -887,10 +900,11 @@ async function keepPosts(current:Link,host:AgentHost,live:()=>boolean):Promise<v
  const next=withAgentPosts(local.workspace,posts,owner,marks);
  if(next&&JSON.stringify(next.threadsDone)!==JSON.stringify(local.workspace.threadsDone)){await host.sync(undefined,{paced:true});posts=host.replies() as Reply[];marks=host.threads();}
  if(!withAgentPosts(local.workspace,posts,owner,marks))return;
+ await whenQuiet();
  await commit(c=>{
   if(!live()||c.workspace.id!==w)return null;
   const next=withAgentPosts(c.workspace,posts,owner,marks);
-  return next?{...c,workspace:validate(next),dirty:true}:null;
+  return next?{...c,workspace:next,dirty:true}:null;
  },true,{view});
 }
 async function addressLegacyMessages(current:Link,host:AgentHost,live:()=>boolean):Promise<void>{
@@ -945,7 +959,9 @@ function noticeAgentMail():void{
  }
  if(mail.length||gone){agentsUrgent=true;soonAgentRound();}
 }
-initAgentSheets({transport,link:()=>link,host:()=>agents,round:agentRound,I,message,sheet,choose,busy,problem,sure,openPanel});
+initAgentSheets({transport,link:()=>link,host:()=>agents,round:agentRound,I,message,sheet,choose,busy,problem,sure,openPanel,wakes:()=>billing?.wake===true});
+setCanWake(()=>billing?.wake===true);
+initWake({host:()=>agentsOf===link?agents:null,on:()=>billing?.wake===true,send:call=>transport.wake(call),contacts:readContacts,publish:wantAgentRound});
 
 const row=(icon:string,title:string,note:string,actions='',attrs='',warn=false)=>`<li${attrs}>${icon}<span><strong>${esc(title)}</strong>${note?`<small${warn?' class="hosted-warn"':''}>${esc(note)}</small>`:''}</span>${actions?`<span class="hosted-row-actions">${actions}</span>`:''}</li>`;
 const confirmBar=(question:string,yes:string,tone:'danger'|'accent'='danger')=>`<strong class="hosted-ask">${esc(question)}</strong><span class="hosted-row-actions"><button type="button" class="hosted-quiet" id="hosted-confirm-no">Cancel</button><button type="button" class="hosted-verb" data-tone="${tone}" id="hosted-confirm">${esc(yes)}</button></span>`;
@@ -1011,13 +1027,13 @@ const supportHost=():SupportHost|null=>{
  const own=local.syncBound&&local.syncScope?accountOf(local.syncScope):null,account=link?.session.u.acct??own;
  return account?{account,sheet,token:link&&offersSupportChat(billing)?()=>transport.supportToken():null,mine:()=>!!local.syncBound&&!!local.syncScope&&accountOf(local.syncScope)===account,icons:I}:null;
 };
-const supportChat=():(()=>void)|null=>supportHost()?.token?()=>{dialog?.close();void import('./help-bot').then(m=>m.openHelp('',undefined,true)).catch(problem);}:null;
+const supportChat=():(()=>void)|null=>supportHost()?.token&&!aiHidden()?()=>{dialog?.close();void import('./help-bot').then(m=>m.openHelp('',undefined,true)).catch(problem);}:null;
 const helpPlan=():HelpSupport|null=>{
  const host=supportHost();if(!host||!offersHelp(billing))return null;
- return{send:host.token?(conversation,o)=>sendToSupport(conversation,o,host.token!,localStorage):null,mine:host.mine,open:host.token?(conversation,closed)=>void openKeptChat(supportHost,conversation,closed):null};
+ return{send:host.token&&!aiHidden()?(conversation,o)=>sendToSupport(conversation,o,host.token!,localStorage):null,mine:host.mine,open:host.token&&!aiHidden()?(conversation,closed)=>void openKeptChat(supportHost,conversation,closed):null};
 };
 const keepChat=():void=>{const host=supportHost();if(host?.token)void bringSupportChat(host);};
-const pastChats=():(()=>void)|null=>{const host=supportHost();return host&&hasSupportChats(host)?()=>showPastChats(supportHost,supportChat):null;};
+const pastChats=():(()=>void)|null=>{const host=supportHost();return host&&!aiHidden()&&hasSupportChats(host)?()=>showPastChats(supportHost,supportChat):null;};
 const contactUs=()=>`<a href="${esc(CONTACT_URL)}" target="_blank" rel="noopener">Contact us</a>${supportChat()?' or <button type="button" class="hosted-inline" data-support-chat>ask support</button>':''}`;
 const withLinks=(words:string)=>esc(words).replace(/paddle\.net/g,'<a href="https://paddle.net" target="_blank" rel="noopener">paddle.net</a>');
 const buyTerms=(pounds=true)=>`${pounds&&abroad(Intl.DateTimeFormat().resolvedOptions().timeZone)?`<p class="hosted-fine">${esc(OWN_PRICE)}</p>`:''}<p class="hosted-fine" id="hosted-buy-terms"><span>${esc(START_NOTICE)} <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms</a> · <a href="${REFUNDS_URL}">Refunds</a></span></p>`;
@@ -1057,7 +1073,7 @@ async function subscribe():Promise<void>{
  if(alreadyPaid(current,subscribe))return;
  const options=choices(billing),view=billing;
  if(!options.length||!view.configured){if(view.entitled){endPayNotice();syncRetry=2000;syncAfter=0;void syncNow();}await buy('monthly');return;}
- sheet('Task&I Plus',`<div class="hosted-tiles">${options.map(c=>`<button id="hosted-buy-${c}" type="button" class="hosted-tile" data-offer="${c==='offer'}"><span>${esc(c==='offer'?OFFER_NAME:c==='monthly'?'Monthly':'Yearly')}</span><span>${esc(CHOICE_LABELS[c])}</span></button>`).join('')}</div>${view.offer_ends_at?`<p class="hosted-fine">${esc(OFFER_NAME)} for £39 is on sale until ${esc(new Date(view.offer_ends_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}.</p>`:''}${buyTerms()}`);
+ sheet('Task&I Plus',`<div class="hosted-tiles">${options.map(c=>`<button id="hosted-buy-${c}" type="button" class="hosted-tile" data-offer="${c==='offer'}"><span>${esc(c==='offer'?OFFER_NAME:c==='monthly'?'Monthly':'Yearly')}</span><span>${esc(CHOICE_LABELS[c])}</span></button>`).join('')}</div>${view.offer_ends_at?`<p class="hosted-fine">${esc(OFFER_NAME)} for ${PRICES.offer} is on sale until ${esc(new Date(view.offer_ends_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}.</p>`:''}${buyTerms()}`);
  options.forEach(c=>$<HTMLButtonElement>(`#hosted-buy-${c}`)!.addEventListener('click',()=>{closeSheet();void checkout(current,view,view.prices[c]!,subscribe);}));
 }
 async function checkout(current:Link,view:BillingView&{configured:true},price:string,again:()=>Promise<void>):Promise<void>{
@@ -1093,18 +1109,41 @@ async function buy(choice:Buy):Promise<void>{
  closeSheet();payNoticed=true;
  await checkout(current,view,p.price,()=>buy(choice));
 }
+function creditRow():string{
+ const c=billing?.ai_credit;if(!c||aiHidden())return'';
+ return row(I.chat,'Assistant credit',`${pounds(c.balance)} left`,c.packs.length?`<button id="hosted-add-credit" type="button" class="hosted-icon-button" aria-label="Add credit" title="Add credit">${I.plus}</button>`:'',' data-find="assistant ai credit balance buy money pay"');
+}
+function creditSheet(glyph:string,words:string,more=''):void{sheet('Assistant credit',`<p class="hosted-lead" id="hosted-credit" role="status">${glyph}<span>${esc(words)}</span></p>${more}`);}
+async function addCredit():Promise<void>{
+ const current=link;if(!current)return;
+ billing=await transport.billing();
+ const view=billing,c=view.ai_credit;if(!c)return;
+ if(!view.configured||!view.client_token||!c.packs.length){creditSheet(I.info,'Buying credit isn’t open yet.');return;}
+ creditSheet(I.chat,`You have ${pounds(c.balance)}. Each answer says what it cost: most take a few pence, and long ones or web searches more. Credit doesn’t run out with time, and you don’t need Plus.`,`<div class="hosted-tiles">${c.packs.map((p,i)=>`<button type="button" class="hosted-tile" data-credit-pack="${i}"><span>${esc(packName(p))}</span><span>${esc(packGives(p))}</span></button>`).join('')}</div><p class="hosted-fine"><span><a href="${TERMS_URL}" target="_blank" rel="noopener">Terms</a> · <a href="${REFUNDS_URL}">Refunds</a></span></p>`);
+ dialog?.querySelectorAll<HTMLButtonElement>('[data-credit-pack]').forEach(b=>b.onclick=()=>{
+  const price=c.packs[Number(b.dataset.creditPack)]!.price;closeSheet();
+  void openCheckout(view,price,{account_id:current.session.u.acct,kind:'credit'},{paid:id=>void creditPaid(current,id,c.bought).catch(error),closed:()=>notPaid(addCredit),failed:()=>notOpened(addCredit)}).catch(()=>notOpened(addCredit));
+ });
+}
+async function creditPaid(current:Link,transaction:string,had:number):Promise<void>{
+ await closeCheckout().catch(()=>{});creditSheet(I.sync,CREDIT_WAITING);
+ let check=0;
+ const seen=await untilPaid(async()=>{if(tellOfPayment(check++))await transport.paymentMade(transaction).catch(()=>null);billing=await transport.billing().catch(()=>billing);return(billing?.ai_credit?.bought??0)>had;},()=>link===current);
+ if(link!==current)return;
+ if(seen)creditSheet(I.check,`Thank you. You have ${pounds(billing!.ai_credit!.balance)} of Assistant credit. Paddle emails your receipt.`);else creditSheet(I.clock,PAYMENT_LATE);
+ backgroundRender();
+}
 async function redeem(code:string):Promise<void>{
  if(!link)return;
  busy('Gift','Adding a year of Plus…');
  let r;
  try{r=await transport.redeemGift(code);}catch(e){askGiftCode(code);throw e;}
- const until=new Date(r.paid_until).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
  endPayNotice();syncRetry=2000;syncAfter=0;void syncNow();
  billing=await transport.billing().catch(()=>billing);
- const waits=billing?.configured&&billing.renews_at?'A year of Plus added. It starts when your subscription ends. To start it sooner, cancel the subscription at paddle.net.':'';
- const words=r.redeemed==='now'?waits||`A year of Plus added. Plus until ${until}.`:`This gift is already on your account. Plus until ${until}.`;
- if(protection(link.session.directory).recovery==='confirmed')await openPanel(undefined,words);
- else tell('hosted-lead',I.gift,words,false,()=>void askForKey().catch(error));
+ const words=presentOpened(r.redeemed==='now',r.paid_until,billing);
+ const also=r.credit&&r.redeemed==='now'&&!aiHidden()?`${words} You also have £${(r.credit/100).toFixed(2)} of Assistant credit.`:words;
+ if(protection(link.session.directory).recovery==='confirmed')await openPanel(undefined,also);
+ else tell('hosted-lead',I.gift,also,false,()=>void askForKey().catch(error));
 }
 function askGiftCode(typed=''):void{
  sheet('Gift code',`<label class="hosted-field">Gift code<input id="hosted-gift-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" aria-describedby="hosted-gift-error"></label><p id="hosted-gift-error" class="hosted-field-error" role="alert"></p><div class="hosted-actions"><button id="hosted-redeem-code" type="button" class="primary">Redeem</button></div><p class="hosted-fine"><span>Need help? ${contactUs()}</span></p>`);
@@ -1128,9 +1167,10 @@ function bindGifts():void{
  dialog?.querySelectorAll<HTMLButtonElement>('[data-copy-gift]').forEach(b=>b.onclick=()=>void(giveCodes([b.dataset.copyGift!]),navigator.clipboard.writeText(b.dataset.copyGift!)).then(()=>toast(I.copy,'Code copied')).catch(problem));
  dialog?.querySelectorAll<HTMLButtonElement>('[data-share-gift]').forEach(b=>b.onclick=()=>void(async()=>{
   const url=giftLink(appUrl(),b.dataset.shareGift!);giveCodes([b.dataset.shareGift!]);
-  if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({title:'A year of Task&I Plus',url});}catch(e){if(!(e instanceof DOMException&&e.name==='AbortError'))throw e;}return;}
+  if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({title:'A present for you: a year of Task&I Plus. Nothing to pay.',url});}catch(e){if(!(e instanceof DOMException&&e.name==='AbortError'))throw e;}return;}
   await navigator.clipboard.writeText(url);toast(I.copy,'Link copied');
  })().catch(problem));
+ const more=$<HTMLButtonElement>('#hosted-add-credit');if(more)more.onclick=()=>void addCredit().catch(problem);
  const redeemNow=$<HTMLButtonElement>('#hosted-redeem');
  if(redeemNow)redeemNow.onclick=()=>askGiftCode();
 }
@@ -1152,7 +1192,9 @@ async function paid(current:Link,p:Paid):Promise<void>{
  if(waitingHere())tell('hosted-paid',I.check,plusOn(billing),false,()=>void askForKey().catch(error));
  else if(unsaved)remindOfKey('Thank you, Plus is on. ');else message(plusOn(billing),{ms:15000});
 }
+let tooOld=false;
 async function openPanel(note?:string,lead?:string,glyph=I.gift):Promise<void>{
+ if(tooOld){sheet('Sign in',`<p class="hosted-lead" id="hosted-too-old">${I.info}<span>This browser is too old to sign in. Your tasks are saved here. To use them on other devices, open Task&amp;I in an up-to-date browser.</span></p>`);return;}
  if(!link&&resumeWaiting)await resume();
  if(!link){if(resumeWaiting)toast(I.offline,'Offline');else showWelcome(!!(await store.load().catch(()=>null)));return;}
  const asked=sheets;await refresh().catch(problem);if(link)await inboxForSheet(transport,inboxLink(link));
@@ -1168,7 +1210,7 @@ async function openPanel(note?:string,lead?:string,glyph=I.gift):Promise<void>{
   ${warn?`<section class="hosted-alert" data-level="${warn.level}">${I.alert}<span><strong>${usageWords(warn)}</strong></span><button type="button" class="hosted-icon-button" data-export aria-label="Export" title="Export">${I.download}</button></section>`:''}
   ${purges.map(n=>`<section class="hosted-alert" data-level="warning">${I.image}<span><strong>${n.images} archived ${n.images===1?'image':'images'} removed ${esc(new Date(n.date).toLocaleDateString())}</strong></span><button type="button" class="hosted-icon-button" data-export aria-label="Download" title="Download">${I.download}</button></section>`).join('')}
   ${plan?`<div class="hosted-find-row" data-find="billing subscription subscribe pay payment price upgrade sync cloud storage">${plan}</div>`:''}
-  <ul class="hosted-list">${supportChat()?row(I.chat,'Help & support','Find it in the guide, or ask support',`<button type="button" class="hosted-icon-button" data-support-chat aria-label="Help & support" title="Help & support">${I.open}</button>`,' data-find="help support chat ai question problem contact billing refund"'):''}${giftRows()}${row(I.download,'Backups','Download, restore and automatic backups',`<button id="hosted-backups" type="button" class="hosted-icon-button" aria-label="Backups" title="Download, restore and automatic backups">${I.open}</button>`,' class="hosted-backups" data-find="backup export download restore import file copy automatic"')}${emailRow(row,I,current.session.directory.emailInbox)}</ul>
+  <ul class="hosted-list">${supportChat()?row(I.chat,'Help & support','Find it in the guide, or ask support',`<button type="button" class="hosted-icon-button" data-support-chat aria-label="Help & support" title="Help & support">${I.open}</button>`,' data-find="help support chat ai question problem contact billing refund"'):''}${creditRow()}${giftRows()}${row(I.download,'Backups','Download, restore and automatic backups',`<button id="hosted-backups" type="button" class="hosted-icon-button" aria-label="Backups" title="Download, restore and automatic backups">${I.open}</button>`,' class="hosted-backups" data-find="backup export download restore import file copy automatic"')}${emailRow(row,I,current.session.directory.emailInbox)}</ul>
   ${fold('security',`${I.shield}<span>${p.protected?'Protected':'Not protected'}</span>`,`<ul class="hosted-list hosted-passkeys">
    ${row(I.key,'Recovery key',!recovery?'Missing':recovery.label?.confirmed?'':'Not typed back',recovery?`<button id="hosted-rotate-recovery" type="button" class="hosted-icon-button" aria-label="Replace recovery key" title="Make a new recovery key. The old one stops working.">${I.rotate}</button>`:'',' data-way="recovery"',!recovery?.label?.confirmed)}
    ${d.passkeys.map((id,i)=>row(I.passkey,d.passkeys.length>1?`Passkey ${i+1}`:'Passkey',prf.has(id)?'':'Signs in only, can’t unlock','',' data-way="passkey"',!prf.has(id))).join('')}
@@ -1177,7 +1219,7 @@ async function openPanel(note?:string,lead?:string,glyph=I.gift):Promise<void>{
   <ul class="hosted-list hosted-devices">
    ${deviceRows(devices,current)}
    <li class="hosted-add"><span class="hosted-add-items"><button id="hosted-add-passkey" type="button" title="Add a passkey">${I.plus}Passkey</button><button id="hosted-pair" type="button" title="Approve a new device">${I.plus}Device</button></span></li></ul>`,true,'device mac iphone phone laptop computer pair add rename remove link')}
-  ${fold('agents','People and agents',agentSection(grants),true,'agent claude codex ai assistant connect permission allowed eta people you name colour color photo avatar')}
+  ${fold('agents',aiHidden()?'You':'People and agents',agentSection(grants),true,'agent claude codex ai assistant connect permission allowed eta people you name colour color photo avatar')}
   <div class="hosted-footer hosted-find-row" data-find="log out logout leave"><button id="hosted-signout" type="button" class="hosted-icon-button" aria-label="Sign out" title="Sign out. Your tasks leave this device and come back when you sign in">${I.out}</button></div>
   <div class="hosted-delete hosted-find-row" data-find="delete account close erase remove cancel subscription"><button id="hosted-delete-account" type="button" class="hosted-quiet hosted-danger">Delete account</button></div>`);
  const content=dialog!.querySelector<HTMLElement>('.hosted-content')!,field=$<HTMLInputElement>('#hosted-find')!,find=()=>findRows(content,field.value,'.hosted-list>li,.hosted-find-row');
@@ -1300,60 +1342,68 @@ async function exportNow():Promise<void>{
  const stem=`taskandeye-archive-${backupStamp(Date.now())}`;await downloadAll([{blob:archive.file,name:backupName(archive.file,stem)},...archive.imageFiles.map((f,i)=>({blob:f,name:backupName(f,`${stem}-images-${String(i+1).padStart(3,'0')}`)}))]);noteBackup(Date.now(),true);
  message(`${sentText(1+archive.imageFiles.length,0)}${unsent?' It has the changes on this device that have not synced yet.':''}${archive.missing.length?` ${archive.missing.length} ${archive.missing.length===1?'image is':'images are'} ${unsent?'not on this device':'no longer stored'}.`:''}`);
 }
-async function currentArchive(current:Link):Promise<{archive:Archive;unsent:boolean}>{
- const mine=()=>local.syncScope===current.scope&&local.syncBound,waiting=()=>local.dirty||!!local.outgoing||imagesWaiting();
+async function currentArchive(current:Link|null):Promise<{archive:Archive;unsent:boolean}>{
+ const mine=()=>!!current&&local.syncScope===current.scope&&local.syncBound,waiting=()=>local.dirty||!!local.outgoing||imagesWaiting();
  await flushMessageDrafts().catch(()=>{});await flushTaskEditor().catch(()=>{});await saveQueue;
  if(mine()&&waiting()&&navigator.onLine!==false){await syncsEnded();if(waiting())await syncNow().catch(()=>{});}
- if(!(mine()&&(waiting()||navigator.onLine===false)))return{archive:await exportArchive(current.signers,transport,current.keyring,current.ws),unsent:false};
+ if(current&&!(mine()&&(waiting()||navigator.onLine===false)))return{archive:await exportArchive(current.signers,transport,current.keyring,current.ws),unsent:false};
  return{archive:await archiveOf(structuredClone(local.workspace),local.syncVersion,imageBytes),unsent:waiting()};
 }
 const plans=store.record<BackupPlan>('backups');
+const tasksOf=():string|null=>local.syncBound&&local.syncScope?accountOf(local.syncScope):null;
+const myPlan=async():Promise<BackupPlan|null>=>{const p=await plans.load().catch(()=>null);return p&&(p.account==null||p.account===tasksOf())?p:null;};
+const keepPlan=(p:BackupPlan)=>plans.save({...p,account:tasksOf()});
 const canPickFolder=()=>typeof (window as Window&{showDirectoryPicker?:unknown}).showDirectoryPicker==='function';
 let shownPlan:BackupPlan|null=null;
-async function showPlan():Promise<void>{shownPlan=link?await plans.load().catch(()=>null):null;if(shownPlan?.last)noteBackup(shownPlan.last,!shownPlan.folder);render();}
-const planButtons=(p:BackupPlan|null)=>p?`<button id="hosted-backup-setup" type="button" aria-label="Change automatic backups" title="${esc(planText(p))}">${I.calendar}${p.every==='week'?'Weekly':'Daily'}${p.encrypt?I.lock:''}</button><button id="hosted-backup-now" type="button" class="tool-icon" aria-label="Back up now" title="Back up now">${I.sync}</button>`:`<button id="hosted-backup-setup" type="button" aria-label="Set up automatic backups" title="Set up automatic backups">${I.calendar}Automatic</button>`;
+async function showPlan():Promise<void>{shownPlan=await myPlan();if(shownPlan?.last)noteBackup(shownPlan.last,!shownPlan.folder);render();}
+const planButtons=(p:BackupPlan|null)=>p?`<button id="hosted-backup-setup" type="button" aria-label="Change automatic backups" title="${esc(planText(p))}">${I.calendar}${p.every==='week'?'Weekly':'Daily'}${p.encrypt?I.lock:''}</button><button id="hosted-backup-now" type="button" class="tool-icon" aria-label="Back up now" title="Back up now">${I.sync}</button>`:`<button id="hosted-backup-setup" type="button" aria-label="Set up automatic backups" title="Set up automatic backups">${I.calendar}Back up every day or week</button>`;
 setHostedBackups({
- markup:()=>link?`<section class="backup-group" aria-label="Automatic backups"><div class="tool-actions">${planButtons(shownPlan)}</div></section>`:'',
+ markup:()=>`<section class="backup-group" aria-label="Automatic backups"><div class="tool-actions">${planButtons(shownPlan)}</div>${shownPlan?`<p class="backup-last" id="backup-plan">${esc(planText(shownPlan))}</p>`:''}</section>`,
+ open:()=>void setUpBackups().catch(e=>{if(e instanceof HostedFlowError&&e.message==='Cancelled.')return;if(dialog)problem(e);else error(e);}),
  bind:()=>{
   const act=(id:string,run:()=>Promise<void>)=>{const b=document.getElementById(id);if(b)b.onclick=()=>void run().catch(e=>{if(e instanceof HostedFlowError&&e.message==='Cancelled.')return;if(dialog)problem(e);else error(e);});};
   act('hosted-backup-setup',setUpBackups);
-  act('hosted-backup-now',async()=>{const p=await plans.load();if(!p)return;const done=await runBackup(p,true);closeSheet();await showPlan();sayBackup(done);});
+  act('hosted-backup-now',async()=>{const p=await myPlan();if(!p)return;const done=await runBackup(p,true);closeSheet();await showPlan();sayBackup(done);});
  },
 });
-const planText=(p:BackupPlan)=>`${p.every==='week'?'Weekly':'Daily'}, ${p.encrypt?'encrypted':'not encrypted'}, ${p.folder?`to “${p.folder.name}”`:'downloaded'}${p.last?`. Last ${new Date(p.last).toLocaleDateString()}`:''}`;
+const planText=(p:BackupPlan)=>`${p.folder?`Every ${p.every} to “${p.folder.name}”, while Task&I is open`:`Every ${p.every}, Task&I asks you to press Back up`}${p.encrypt?'. Locked with a password':''}.`;
+const pickFolder=()=>(window as unknown as {showDirectoryPicker(o:object):Promise<BackupFolder>}).showDirectoryPicker({id:'taskandeye-backups',mode:'readwrite'});
 async function setUpBackups():Promise<void>{
- const before=await plans.load();let folder=before?.folder??null;
- const week=before?.every==='week',hint=before?.encrypt?'Unchanged':'',password=(id:string,label:string,hint='')=>`<span class="hosted-password"><input id="${id}" type="password" autocomplete="new-password" aria-label="${label}" placeholder="${esc(hint||label)}"><button type="button" class="hosted-icon-button" data-reveal="${id}" aria-label="Show ${label.toLowerCase()}" title="Show">${I.eye}</button></span>`;
+ const before=await myPlan(),folders=canPickFolder();let folder=before?.folder??null;
+ const week=before?before.every==='week':!folders,hint=before?.encrypt?'Unchanged':'',password=(id:string,label:string,hint='')=>`<span class="hosted-password"><input id="${id}" type="password" autocomplete="new-password" aria-label="${label}" placeholder="${esc(hint||label)}"><button type="button" class="hosted-icon-button" data-reveal="${id}" aria-label="Show ${label.toLowerCase()}" title="Show">${I.eye}</button></span>`;
  const locks=isIOS()?`<span class="hosted-lock-word"><input id="hosted-backup-lock" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Password" placeholder="${hint||'Password'}"></span>`:password('hosted-backup-password','Password',hint)+password('hosted-backup-password2','Password again','Again');
- sheet('Automatic backups',`<div class="hosted-backup-plan">
+ sheet('Automatic backups',`<p id="hosted-backup-how">${folders?'Task&amp;I saves a copy of your tasks to a folder you choose, by itself, whenever it is open and a backup is due. If the browser asks on another day, choose <strong>Allow on every visit</strong>.':'This browser doesn’t let Task&amp;I save files by itself. When a backup is due, Task&amp;I asks the next time you open it: press <strong>Back up</strong>, and the copy goes to your downloads.'}</p>
+  <div class="hosted-backup-plan">
    <span class="hosted-segment" role="radiogroup" aria-label="How often"><label title="Every day"><input type="radio" name="hosted-every" value="day" ${week?'':'checked'}>Day</label><label title="Every week"><input type="radio" name="hosted-every" value="week" ${week?'checked':''}>Week</label></span>
-   ${canPickFolder()?`<button id="hosted-backup-folder" type="button" class="hosted-folder" title="Folder, for example in iCloud Drive or on a backup disk. Saved there while Task&amp;I is open.">${I.folder}<span id="hosted-backup-folder-name">${folder?esc(folder.name):'Folder'}</span></button>`:`<span class="hosted-folder" title="When one is due, Task&amp;I asks you to download it">${I.download}</span>`}
-   <label class="hosted-lock" title="Encrypt with a password. A lost password can’t be recovered; without one, anyone with the file can read it."><input type="checkbox" role="switch" id="hosted-backup-encrypt" aria-label="Encrypt with a password" ${before&&!before.encrypt?'':'checked'}>${I.lock}</label></div>
+   ${folder?`<button id="hosted-backup-folder" type="button" class="hosted-folder" title="Folder, for example in iCloud Drive or on a backup disk. Saved there while Task&amp;I is open.">${I.folder}<span id="hosted-backup-folder-name">${esc(folder.name)}</span></button>`:''}
+   <label class="hosted-lock" title="Encrypt with a password. A lost password can’t be recovered; without one, anyone with the file can read it."><input type="checkbox" role="switch" id="hosted-backup-encrypt" aria-label="Encrypt with a password" ${before?.encrypt?'checked':''}>${I.lock}Password</label></div>
   <div class="hosted-passwords" id="hosted-backup-passwords">${locks}</div>
-  <div class="hosted-actions${before?' hosted-split':''}">${before?'<button id="hosted-backup-off" type="button" class="hosted-link hosted-danger" title="Files already saved stay where they are">Turn off</button>':''}<button id="hosted-backup-save" type="button" class="primary">Save and back up</button></div>`);
+  <p class="hosted-fine" id="hosted-backup-last"><span>${esc(lastBackupText()||'No backup yet')}. Each backup is complete.${before?.encrypt?'':' Anyone who has the file can read it, unless you set a password.'}</span></p>
+  <div class="hosted-actions${before?' hosted-split':''}">${before?'<button id="hosted-backup-off" type="button" class="hosted-link hosted-danger" title="Files already saved stay where they are">Turn off</button>':''}<button id="hosted-backup-save" type="button" class="primary">${folders&&!folder?'Choose a folder and start':before?'Save and back up':'Start, and back up now'}</button></div>`);
  const encrypt=$<HTMLInputElement>('#hosted-backup-encrypt')!,fields=[...dialog!.querySelectorAll<HTMLInputElement>('#hosted-backup-passwords input')];
  const sync=()=>{$('#hosted-backup-passwords')!.hidden=!encrypt.checked;fields.forEach(f=>{f.disabled=!encrypt.checked;});};sync();encrypt.onchange=sync;
  dialog?.querySelectorAll<HTMLButtonElement>('[data-reveal]').forEach(b=>b.onclick=()=>{const f=$<HTMLInputElement>('#'+b.dataset.reveal)!;f.type=f.type==='password'?'text':'password';});
  fields.at(-1)!.addEventListener('keydown',e=>{if(e.key==='Enter')$<HTMLButtonElement>('#hosted-backup-save')?.click();});
  const pick=$<HTMLButtonElement>('#hosted-backup-folder');
- if(pick)pick.onclick=()=>void (window as unknown as {showDirectoryPicker(o:object):Promise<BackupFolder>}).showDirectoryPicker({id:'taskandeye-backups',mode:'readwrite'}).then(f=>{folder=f;$('#hosted-backup-folder-name')!.textContent=f.name;}).catch(e=>{if((e as Error)?.name!=='AbortError')problem(e);});
+ if(pick)pick.onclick=()=>void pickFolder().then(f=>{folder=f;$('#hosted-backup-folder-name')!.textContent=f.name;}).catch(e=>{if((e as Error)?.name!=='AbortError')problem(e);});
  for(;;){
   if(await choose(before?['hosted-backup-save','hosted-backup-off']:['hosted-backup-save'])==='hosted-backup-off'){await plans.clear();closeSheet();await showPlan();return;}
   const every=$<HTMLInputElement>('input[name="hosted-every"]:checked')?.value==='week'?'week':'day',password=fields[0].value;
   const keep=encrypt.checked&&!password&&before?.encrypt?before.encrypt:null;
-  const wrong=canPickFolder()&&!folder?'Choose a folder.':keep?'':encrypt.checked&&password.length<8?'At least 8 characters.':encrypt.checked&&password!==fields.at(-1)!.value?'Passwords differ.':'';
+  const wrong=keep?'':encrypt.checked&&password.length<8?'At least 8 characters.':encrypt.checked&&password!==fields.at(-1)!.value?'Passwords differ.':'';
   if(wrong){$('#hosted-problem')!.textContent=wrong;continue;}
+  if(folders&&!folder)try{folder=await pickFolder();}catch(e){if((e as Error)?.name!=='AbortError')problem(e);continue;}
   if(folder&&await folder.queryPermission({mode:'readwrite'})!=='granted'&&await folder.requestPermission({mode:'readwrite'})!=='granted'){$('#hosted-problem')!.textContent=`Allow Task&I to save to “${folder.name}”, or choose another folder.`;continue;}
   busy('Automatic backups',encrypt.checked?'Preparing the password key…':'Saving…');
   const plan:BackupPlan={every,encrypt:keep??(encrypt.checked?await newBackupKey(password):null),folder,last:before?.last??null};
-  await plans.save(plan);
+  await keepPlan(plan);
   const done=await runBackup(plan,true);closeSheet();await showPlan();sayBackup(done);
   return;
  }
 }
 type Made={plan:BackupPlan;at:number;name:string};
 async function runBackup(plan:BackupPlan,interactive:boolean):Promise<Made>{
- const current=link!,lapsed=()=>new Error(`Task&I may no longer save to “${plan.folder!.name}”. Choose Back up now and allow it.`);
+ const current=link,lapsed=()=>new Error(`Task&I may no longer save to “${plan.folder!.name}”. Choose Back up now and allow it.`);
  if(plan.folder&&interactive&&await plan.folder.queryPermission({mode:'readwrite'})!=='granted'&&await plan.folder.requestPermission({mode:'readwrite'})!=='granted')throw lapsed();
  if(interactive)busy('Back up now','Making the backup…');
  const {archive}=await currentArchive(current),now=Date.now(),{name,file}=await backupFile(plan,archive.file,now),files=[{name,blob:file}];
@@ -1363,14 +1413,14 @@ async function runBackup(plan:BackupPlan,interactive:boolean):Promise<Made>{
   if(plan.folder){if(await writeToFolder(plan.folder,kept.name,kept.file)==='permission')throw lapsed();}else files.push({name:kept.name,blob:kept.file});
  }
  if(!plan.folder)await downloadAll(files);
- await plans.save({...plan,last:now});noteBackup(now,!plan.folder);
+ await keepPlan({...plan,last:now});noteBackup(now,!plan.folder);
  return{plan,at:now,name};
 }
 function sayBackup({plan,at,name}:Made):void{
  if(plan.folder){message(`Backup saved to “${plan.folder.name}” as ${name}`);return;}
  const actions=document.createElement('div');actions.className='next-prompt-actions';actions.innerHTML='<button type="button" id="hosted-backup-lost">Didn’t save</button>';
  actions.querySelector('button')!.onclick=()=>void(async()=>{
-  const now=await plans.load();if(now?.last===at)await plans.save({...now,last:plan.last});
+  const now=await myPlan();if(now?.last===at)await keepPlan({...now,last:plan.last});
   forgetBackup(at,plan.last);await showPlan();askBackup(plan);
  })().catch(error);
  document.querySelector<HTMLDialogElement>('dialog#workspace-tools[open]')?.close();
@@ -1378,20 +1428,21 @@ function sayBackup({plan,at,name}:Made):void{
 }
 let backupAsked=false,backingUp=false;
 async function backupIfDue():Promise<void>{
- if(!link||syncing||dialog||backupAsked||backingUp)return;
+ if(syncing||dialog||backupAsked||backingUp||onlySample(local.workspace))return;
  backingUp=true;
- try{
-  const plan=await plans.load().catch(()=>null);
+ try{await(navigator.locks?.request('taskandeye-backup',{ifAvailable:true},lock=>lock?backUpDue():undefined)??backUpDue());}finally{backingUp=false;}
+}
+async function backUpDue():Promise<void>{
+  const plan=await myPlan();
   if(!plan||!backupDue(plan,Date.now()))return;
   if(plan.folder&&await plan.folder.queryPermission({mode:'readwrite'}).catch(()=>'denied')==='granted'){
    await runBackup(plan,false).then(({name})=>message(`Backup saved to “${plan.folder!.name}” as ${name}.`,{quiet:true})).catch(e=>message(said(e).message,{sticky:true}));return;
   }
   askBackup(plan);
- }finally{backingUp=false;}
 }
 function askBackup(plan:BackupPlan):void{
  backupAsked=true;
- message('Backup due',{sticky:true});
+ message(`${plan.every==='week'?'Weekly':'Daily'} backup due`,{sticky:true});
  const go=document.createElement('button');go.type='button';go.id='hosted-backup-go';go.innerHTML=`${I.download}Back up`;
  go.onclick=()=>{go.disabled=true;void runBackup(plan,true).then(async done=>{closeSheet();await showPlan();sayBackup(done);}).catch(e=>{if(dialog)problem(e);else error(e);});};
  document.querySelector('#notice span')?.append(go);
@@ -1439,10 +1490,11 @@ function accountDeleted(scope:string):Promise<void>{
 }
 function detach():void{updateNeeded=false;clearInterval(awayTimer);awayTimer=undefined;oversize=null;dropAgentTickets();clearTimeout(pullTimer);pullTry=0;setOwnDevices(null);ownSeen='';link?.socket?.close();if(link)forgetFirstSend(link.scope,localStorage);link=null;resumeWaiting=false;clearTimeout(resumeTimer);shownPlan=null;agents=null;setOwnerCall(null);setHostedLink(null);setImageRemote(null);status('signed-out','Not signed in');}
 
-const BUYING:Record<Exclude<Buy,'gift'>,string>={monthly:'Plus, monthly',yearly:'Plus, yearly',year:'a year of Plus'};
+const BUYING:Record<Exclude<Buy,'gift'>,string>={monthly:`${PRICES.monthly} every month until you cancel`,yearly:`${PRICES.yearly} every year until you cancel`,year:`${PRICES.offer} once, for one year`};
+let giftSure=false;
 function showWelcome(returning:boolean):void{
- const w=waiting(),then=!w||'broken' in w?'':'buy' in w?`Then pay for ${BUYING[w.buy]}.`:'Make a free account, or sign in, and your year begins.',present=!!w&&'redeem' in w;
- sheet(present?'A present for you':'Task&I',`<div class="hosted-hero">${present?`${I.gift}<p>A year of Task&amp;I Plus</p><p class="hosted-fine">Your tasks on every device, end-to-end encrypted, and your own AI agents to help.</p>`:`${I.lock}<p>Your tasks on every device, end-to-end encrypted.</p>`}</div>${then?`<p class="hosted-fine" id="hosted-then">${esc(then)}</p>`:''}
+ const w=waiting(),then=!w||'broken' in w?'':'buy' in w?`This link is for buying Plus. It is not a present: you pay ${BUYING[w.buy]}. First make a free account, or sign in.${abroad(Intl.DateTimeFormat().resolvedOptions().timeZone)?` ${OWN_PRICE}`:''}`:giftSure?'There is nothing to pay, now or later: it is a present, and it won’t renew. Make a free account, or sign in, and your year begins.':'We couldn’t check this code just now. If it is a present, there is nothing to pay. Make a free account, or sign in, and we check it again.',present=!!w&&'redeem' in w;
+ sheet(present?giftSure?'A present for you':'Gift code':w&&'buy' in w?'Buy Task&I Plus':'Task&I',`<div class="hosted-hero">${present?`${I.gift}<p>A year of Task&amp;I Plus</p><p class="hosted-fine">Your tasks on every device, encrypted so that only you can read them.</p>${aiHidden()?'':'<p class="hosted-fine" id="hosted-gift-ai">If you use an AI, it can help you here too.</p>'}`:`${I.lock}<p>Your tasks on every device, end-to-end encrypted.</p>`}</div>${then?`<p class="hosted-fine" id="hosted-then">${esc(then)}</p>`:''}
   <div class="hosted-actions hosted-stack">${returning?'<button id="hosted-signin" type="button" class="primary">Sign in</button><button id="hosted-signup" type="button">Create account</button>':'<button id="hosted-signup" type="button" class="primary">Create account</button><button id="hosted-signin" type="button">Sign in</button>'}</div>
   <div class="hosted-actions hosted-center"><button id="hosted-recover" type="button" class="hosted-quiet">${KEY_WAY_IN}</button></div>`,true,'Not now');
  if(w)onClose=()=>sessionStorage.removeItem(WAITING);
@@ -1478,12 +1530,15 @@ async function payFromEmail():Promise<void>{
  }).catch(()=>notOpened(again));
 }
 export async function startHosted():Promise<void>{
+ void showPlan().then(backupIfDue).catch(error);
  provideNextSource(()=>updateNeeded||!link&&!(resuming&&local.syncBound)?null:{fresh:()=>freshness.fresh(),landed:ms=>freshness.landed(ms),reach:()=>navigator.onLine!==false&&!freshness.failing(),check:checkNow});
+ setPlus(()=>plusSays(billing,!!link||!!local.syncBound));
  setHostedOpener(()=>void openPanel().catch(error));setHostedSupport(supportChat,pastChats);setHelpSupport(helpPlan);
- setAssistant(()=>link&&billing?.assistant===true?request=>transport.assistant(request):null);
+ setAssistant(()=>link&&billing?.assistant===true&&!aiHidden()?request=>transport.assistant(request):null);
+ setAssistantCredit(()=>link?billing?.ai_credit??null:null,()=>void addCredit().catch(error));
  setHostedDevices({change:changeDeviceNames,question:removeQuestion,older:()=>agents?.olderDevices()??new Set(),remove:ids=>removeDevices(ids,async note=>{closeSheet();if(note)message(note);})});
  const lacking=await missingPrimitives(),paying=paymentLink(location.search);
- if(lacking.length){if(paying)void payFromEmail().catch(error);status('error',`This browser lacks ${lacking.join(', ')}; hosted sync cannot run here`);if(waiting())message('Plus can’t be bought or redeemed in this browser, because it can’t run Sync. Open this link in another browser.',{sticky:true});return;}
+ if(lacking.length){if(paying)void payFromEmail().catch(error);tooOld=!local.syncBound;if(!tooOld)status('error',`This browser lacks ${lacking.join(', ')}; hosted sync cannot run here`);if(waiting())message('Plus can’t be bought or redeemed in this browser, because it can’t run Sync. Open this link in another browser.',{sticky:true});return;}
  try{await resume();}finally{if(paying)void payFromEmail().catch(error);}
 }
 let resuming:Promise<void>|null=null,resumeWaiting=false,resumeRetry=5000,resumeTimer:ReturnType<typeof setTimeout>|undefined;
@@ -1499,7 +1554,7 @@ function resume():Promise<void>{
   try{await settleRevocation(transport,store).catch(()=>false);session=await resumeSession({transport,store});}catch(e){
    if(transientFailure(e)){wait(e);return;}
    const p=syncProblem(e);logProblem(p.message,p.detail);
-   if(keptKeys(e))error(e);
+   if(keptKeys(e))message(said(e).message,{sticky:true,at:null});
   }
   resumeWaiting=false;clearTimeout(resumeTimer);resumeRetry=5000;
   if(session){status('syncing','Unlocking…');try{await attach(session);}catch(e){if(e instanceof HostedFlowError&&e.message==='Cancelled.')return;if(!link){wait(e);return;}throw e;}offerPairLink();offerWaiting();return;}

@@ -644,7 +644,7 @@ export async function openAgent(path, {fetch, socket, now = Date.now, persona = 
         const connect = async token => {
           const opened = now();
           const socket = await service.live(token, c.ws, {
-            listen: listener,
+            listen: listener, gid: c.gid,
             onState: state => { if (state.proj > seen.proj || state.xchg > seen.xchg) done({changed: true, ...state}); },
             onHeard: text => { heard++; if (text === 'pong') ponged = true; },
             onClose: code => { stop(); resolve(code === 1008 ? {revoked: true} : {closed: true}); },

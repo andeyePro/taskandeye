@@ -7,7 +7,7 @@ export type StrategyRow='quick'|'margin'|'hours'|'ranking'|'habit'|'ask'|'schedu
 export type Sheet='backups'|'backups-more'|'backup-plan'|'strategy'|'about'|'shortcuts'|'help'|'account'|'agents'|'you'|'devices'|'pair'|'passkeys'|'email'|'recovery'|'sign-out'|'delete-account'|'time-and-i'|'move-in'|'keep-safe'|'how-to-connect';
 export type Control=
  |{kind:'strategy';row:StrategyRow}
- |{kind:'switch';id:'window-title'|'return-adds-next'|'scroll-log'|'focus-time'|'away-apps'|'away-idle'|'new-task-button'|'show-importance'|'problem-reports'|'diary-readable'|'show-side-panel'|'show-notes'|'show-messages'}
+ |{kind:'switch';id:'window-title'|'scroll-log'|'focus-time'|'away-apps'|'away-idle'|'step-arrows'|'show-importance'|'problem-reports'|'diary-readable'|'show-side-panel'|'show-notes'|'show-messages'|'hide-ai'}
  |{kind:'action';id:'reset-sidebar'|'reset-panels'|'copy-scroll-log';label:string}
  |{kind:'sheet';open:Sheet}
  |{kind:'link';href:string;chat?:true}
@@ -20,6 +20,7 @@ export type Setting={path:string;name:string;explain:string;scope:Scope;control:
 };
 export type Category={path:string;name:string;explain:string;when?:When};
 
+export const HIDE_AI='workspace/hide-ai';
 export const CATEGORIES:readonly Category[]=[
  {path:'strategy',name:'Next and Strategy',explain:'How Next chooses your next task.'},
  {path:'agents',name:'Agents',explain:'Who can work on your tasks, and what they may do.',when:'hosted'},
@@ -36,7 +37,7 @@ export const CATEGORIES:readonly Category[]=[
 const STRATEGY={usedIn:'Strategy',keys:[STRATEGY_KEY],scope:'device'} as const;
 const ON_OFF=['on','off','switch'] as const;
 export const SETTINGS:readonly Setting[]=/* @__PURE__ */(():Setting[]=>[
- {...STRATEGY,path:'strategy/quick-wins',name:'Quick wins',explain:'How short a task counts as one. The clock at the top puts them first.',control:{kind:'strategy',row:'quick'},synonyms:['short','small','fast','momentum','minutes','first'],words:['2m','5m','10m','15m']},
+ {...STRATEGY,path:'strategy/quick-wins',name:'Quick wins',explain:'How short a task counts as one. The clock at the top puts them first.',control:{kind:'strategy',row:'quick'},synonyms:['short','small','fast','momentum','minutes','first'],words:['2m','3m','5m','10m','15m']},
  {...STRATEGY,path:'strategy/start-early',name:'Start early',explain:'How early a deadline brings its task back to Next.',control:{kind:'strategy',row:'margin'},synonyms:['deadline','margin','due','late'],words:['auto','30m','2h','1d']},
  {...STRATEGY,path:'strategy/working-hours',name:'Working hours',explain:'The hours you work. Next counts only these before a deadline.',control:{kind:'strategy',row:'hours'},scope:'all',fields:['strategyShared'],synonyms:['work','time','day','week','office'],when:'numbers'},
  {...STRATEGY,path:'strategy/rank-by',name:'Rank by',explain:'Multiply: importance times the tasks above it. Own: its own only.',control:{kind:'strategy',row:'ranking'},scope:'all',fields:['strategyShared'],synonyms:['importance','priority','order','sort'],words:['multiply','own']},
@@ -63,17 +64,17 @@ export const SETTINGS:readonly Setting[]=/* @__PURE__ */(():Setting[]=>[
  {path:'account/recovery-key',movesHere:true,name:'Recovery key',explain:'The key that gets you back in if every device is lost.',scope:'account',control:{kind:'sheet',open:'recovery'},synonyms:['lost','recover','replace','security','protected'],when:'hosted'},
  {path:'account/sign-out',movesHere:true,name:'Sign out',explain:'Your tasks leave this device and come back when you sign in.',scope:'account',control:{kind:'sheet',open:'sign-out'},synonyms:['log out','logout','leave'],when:'hosted'},
  {path:'account/delete',movesHere:true,name:'Delete account',explain:'Your account and its tasks, everywhere, and any subscription.',scope:'account',control:{kind:'sheet',open:'delete-account'},synonyms:['close','erase','remove','cancel','gdpr','privacy'],when:'hosted'},
- {path:'backups/automatic',name:'Automatic backups',explain:'A backup every day or week, to a folder you choose.',scope:'device',control:{kind:'sheet',open:'backup-plan'},synonyms:['schedule','daily','weekly','encrypt','password','folder','icloud'],when:'hosted'},
+ {path:'backups/automatic',name:'Automatic backups',explain:'A backup every day or week, and when the last one was. Free.',scope:'device',control:{kind:'sheet',open:'backup-plan'},synonyms:['schedule','daily','weekly','encrypt','password','folder','icloud'],when:'hosted'},
  {path:'backups/download-restore',name:'Download, restore and import',explain:'A backup file now, or your tasks back from one.',scope:'device',control:{kind:'sheet',open:'backups'},keys:['taskandeye.beta.last-backup.v1.*'],synonyms:['export','file','opml','outline','time log','csv'],words:['download','restore','import']},
  {path:'backups/move-in',name:'Move in from another app',explain:'Your tasks from Todoist, Things or Reminders.',scope:'all',control:{kind:'sheet',open:'move-in'},synonyms:['import','migrate','switch','transfer','todoist','things','reminders','clean slate','csv','ics']},
  {path:'backups/keep-safe',name:'Keep your tasks safe',explain:'This browser can clear them if you don’t use them for a while. What to do.',scope:'device',control:{kind:'sheet',open:'keep-safe'},keys:['taskandeye-keep-safe-told-v1'],synonyms:['safari','storage','lost','home screen','dock','install','persistent','missing'],when:'clearable'},
  {path:'workspace/name',name:'Name',explain:'The name of this set of tasks.',scope:'all',control:{kind:'sheet',open:'backups-more'},synonyms:['workspace','title','rename']},
  {path:'workspace/diary',name:'Readable diary',explain:'Others read entries on tasks they see. A task only you see stays private.',scope:'all',control:{kind:'switch',id:'diary-readable'},fields:['diary'],synonyms:['diary','journal','private','privacy','share','agents','entries','access'],words:ON_OFF},
+ {path:HIDE_AI,name:'Hide AI',explain:'Leaves out all mention of it. To bring it back, search Settings for AI.',scope:'all',control:{kind:'switch',id:'hide-ai'},fields:['commandPrefs'],keys:['taskandeye-hide-ai-v1'],synonyms:['ai','artificial intelligence','agent','agents','assistant','claude','chatgpt'],words:ON_OFF},
  {path:'workspace/start-again',name:'Start again',explain:'Replace your tasks with an empty or sample workspace.',scope:'device',control:{kind:'sheet',open:'backups-more'},synonyms:['reset','empty','sample','clear','new']},
- {path:'this-device/new-task-button',name:'New task button',explain:'A ＋ in the top bar. Return or right-click in the list adds in place.',scope:'device',control:{kind:'switch',id:'new-task-button'},keys:['taskandeye-new-task-button-v1'],synonyms:['add','new task','plus','create','toolbar','top bar','button'],words:ON_OFF},
  {path:'this-device/show-importance',name:'Show importance',explain:'Each task’s importance beside its name and in the trail above it.',scope:'device',control:{kind:'switch',id:'show-importance'},keys:['taskandeye-show-importance-v1'],synonyms:['importance','priority','score','number','breadcrumbs','trail','hide'],words:ON_OFF,when:'numbers'},
+ {path:'this-device/step-arrows',name:'Back and forward buttons',explain:'Beside the task’s name on a phone, for when you can’t swipe.',scope:'device',control:{kind:'switch',id:'step-arrows'},keys:['taskandeye-step-arrows-v1'],synonyms:['back','forward','arrows','swipe','previous','history','phone'],words:ON_OFF},
  {path:'this-device/window-title',name:'Window title names the task',explain:'Time trackers can then see which task you are on.',scope:'device',control:{kind:'switch',id:'window-title'},keys:['taskandeye-window-title-v1'],synonyms:['title','timing','tracker','time&i','tab','history'],words:ON_OFF},
- {path:'this-device/return-adds-next',name:'Return adds the next task',explain:'In a new task, Return adds another instead of opening it.',scope:'device',control:{kind:'switch',id:'return-adds-next'},keys:['taskandeye-return-adds-next-v1'],synonyms:['enter','keyboard','new task','typing'],words:ON_OFF,when:'touch'},
  {path:'this-device/focus-time',name:'Log focused time',explain:'The open task gathers time while this window is in front and in use.',scope:'device',control:{kind:'switch',id:'focus-time'},keys:['taskandeye-focus-time-v1'],synonyms:['focus','time','log','track','timer','automatic'],words:ON_OFF},
  {path:'this-device/time-branches',name:'Track time by branch',explain:'Switch any task off, or on again, with everything under it.',scope:'all',control:{kind:'editor',id:'time'},synonyms:['time','track','tracking','timer','off','tree','subtasks','private','exclude','pause'],words:ON_OFF},
  {path:'this-device/time-and-i',name:'Time&I keeps time on this Mac',explain:'Task&I counts nothing by itself while Time&I is running. Timers still work.',scope:'device',control:{kind:'editor',id:'time-and-i'},keys:['taskandeye-timeandi-v1'],fields:['timeDevices'],synonyms:['time&i','timeandi','timer','tracker','menu bar','automatic','twice','away'],words:ON_OFF,when:'hosted-mac'},
@@ -99,7 +100,10 @@ export const SETTINGS:readonly Setting[]=/* @__PURE__ */(():Setting[]=>[
 // Storage keys and Workspace fields that are not settings, each with why.
 const DATA='task data, not a choice';
 export const NOT_SETTINGS:Readonly<Record<string,string>>={
- 'taskandeye-quick-first-v1':'Quick wins first, switched on in the clock’s panel for an hour',
+ 'taskandeye.beta.message-box-height.v1':'a height earlier versions kept for the message box, taken away as the page opens (app/box-resize.ts)',
+ 'taskandeye-wake-tried-v1':'the message two starts of your own Claude did not get answered, so a reload spends no more on it',
+ 'taskandeye-quick-first-v1':'Quick wins first, switched on in the clock’s panel, where it goes off by itself',
+ 'taskandeye-quick-run-v1':'how many quick wins, or how long, chosen beside Quick wins first in the clock’s panel',
  'taskandeye-busy-v1':'counts of the last hour\'s work on this device, for About; nothing to choose',
  'focus':'the one task Next is limited to until you end it or its time comes, the same on every device',
  'energy':'your current body and mind energy, what you refused this session and when it goes up, kept as you press the buttons beside Next and the same on every device',
@@ -112,6 +116,7 @@ export const NOT_SETTINGS:Readonly<Record<string,string>>={
  'taskandeye.note-to-self.*':'the tasks whose message box you set to Myself or Diary, kept as you choose, for each workspace on this device',
  'taskandeye-agent-pending-v1':'a record of what happened, not a choice: agent tickets made here and not yet granted',
  'taskandeye.assistant-model':'a choice made beside To in a message to the Assistant, which is where it shows',
+ 'taskandeye.assistant-agreed':'a record of what happened, not a choice: that what the Assistant sends, and to whom, was read before the first question',
  'taskandeye.assistant-asked':'a record of what happened, not a choice: the questions to the Assistant this browser asked, so one it left unanswered is known at once',
  'taskandeye.support-chat:*':'a record of what happened, not a choice: where this device is in the Support chat, for each account on it, with what the workspace does not hold yet',
  'taskandeye-help-last-v1':'the last question asked in Help’s own sheet, its answer and where it was scrolled, until another is asked or it is cleared; not a choice',
@@ -145,6 +150,7 @@ export const NOT_SETTINGS:Readonly<Record<string,string>>={
  'taskandeye-place-geo-v1':'each place’s centre and radius and Use my location, this device only; coordinates never leave it',
  'taskandeye-filter-pins-v1':'the filters pinned to the outline menu, chosen from the filter menu itself, this device only',
  'taskandeye-next-mode':'Next’s device mode, chosen from Next’s own menu each time',
+ 'taskandeye-backup':'a Web Lock name that keeps one tab’s automatic backup at a time, not stored',
  'taskandeye-agent-round':'a Web Lock name that keeps one tab’s agent round at a time, not stored',
  'taskandeye-newer-build-tried':'a record of what happened, not a choice: the newer release this tab already reloaded into',
  'taskandeye-typed-v1:':'the words typed on this device that are not seen in the saved workspace yet, one record for each open page, each gone once it is; put back if they are missing',
@@ -163,7 +169,6 @@ export const NOT_SETTINGS:Readonly<Record<string,string>>={
  'taskandeye-*':'a backup file name',
  'taskandeye-incremental-*':'a backup file name',
  'taskandeye-unsaved-text-review':'a downloaded file’s format name',
- 'taskandeye.beta.message-box-height.v1':'the message box’s height, kept as you drag its handle',
  'taskandeye.native-sidebar.layout.v1':'the side panel shown or hidden in this tab, set by its button',
  'taskandeye-priority-sums-v1':'whether the Priority list shows its sums, chosen in the menu beside the list, this device only',
  'taskandeye-list-order-v1':'the side panel’s order (Priority, Importance or Urgency; none for the Tree), chosen above the list, this device only',

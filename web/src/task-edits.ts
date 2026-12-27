@@ -49,9 +49,9 @@ export function taskEditChanged(w:Workspace,d:TaskEditDraft):boolean {const t=w.
 // A base stored by an earlier build kept each object's own key order, so it is compared in sorted order. The beta saves as
 // it is typed and asks for fieldsOnly: there a draft is stale only when what applyTaskEdit writes changed under it (the
 // title, the notes or the assignee), not a message, a date or the state. A draft imported from the Mac app keeps the whole-task rule.
-export function taskEditStale(w:Workspace,d:TaskEditDraft,fieldsOnly=false):boolean{
+export function taskEditStale(w:Workspace,d:TaskEditDraft,fieldsOnly=false,baseOf=(id:string):string=>taskEditBase(w,id)):boolean{
   if(d.sourceNeedsReview)return true;
-  const base=taskEditBase(w,d.taskId);if(w.nativeTaskDrafts?.find(n=>n.key===d.taskId)?.webRevision!==d.nativeRevision)return true;
+  const base=baseOf(d.taskId);if(w.nativeTaskDrafts?.find(n=>n.key===d.taskId)?.webRevision!==d.nativeRevision)return true;
   if(base===d.base)return false;
   let before:unknown;try{before=JSON.parse(d.base);}catch{return true;}
   if(!fieldsOnly||d.nativeRevision!==undefined)return orderedJSON(before)!==base;

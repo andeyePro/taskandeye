@@ -6,7 +6,7 @@ type PaddleJs = {
   Initialize(options: { token: string; eventCallback?: (event: PaddleEvent) => void }): void;
   Checkout: { open(options: { items: { priceId: string; quantity: number }[]; customData: CustomData; settings: { displayMode: 'overlay' } }): void; close(): void };
 };
-type CustomData = { account_id: string } | { account_id?: string; kind: 'gift'; claim: string };
+type CustomData = { account_id: string; kind?: 'credit' } | { account_id?: string; kind: 'gift'; claim: string };
 type CheckoutEnds = { paid(transaction: string, total: number | undefined, email: string | undefined, claim: string | undefined): void; closed(): void; failed(): void };
 const SOURCE = 'https://cdn.paddle.com/paddle/v2/paddle.js';
 let loaded: Promise<PaddleJs> | null = null, ends: CheckoutEnds | null = null;

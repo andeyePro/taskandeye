@@ -7,7 +7,7 @@ import type{MessageRecipient,Workspace}from'../model';
 import{taskLink}from'../navigation';
 import{escapeHtml as esc}from'../plain-links';
 import'./awaiting.css';
-import{agentName,agentShown,allowModel,modelFor,connectedGrants,connectedPersonas,contactFor,grantName,listeningText,permissionAsk,type Contact}from'./agent-connections';
+import{agentName,agentShown,allowModel,modelFor,connectedGrants,connectedPersonas,contactFor,grantName,listeningText,permissionAsk,wakingFor,type Contact,type Waking}from'./agent-connections';
 import{waitingText}from'../agent-permission';
 import{AGENT_GLYPH,agentJournal,busyLease,ownerPost,participantAvatar,askAwaiting,statusUnheardOn,workingOf}from'./agent-exchange';
 import{allConnectionReplies,allThreadMarks,allUnread,ownReply,postTask,readAll,repliesRead}from'./browser-agent-connection';
@@ -16,9 +16,9 @@ import{undoable,undoNotice}from'./undo';
 import{awaitingKept}from'../record-undo';
 import{backgroundRender,local,viewCommit,workspaceView}from'./state';
 import{keepPanels}from'./panel-keeper';
-import{sharedNow}from'../share-work';
+import{sharedNow,sharing}from'../share-work';
 
-export type Item=Awaiting&{reason:Escalation|null;name:string;contact:Contact|undefined;waiting?:string;busy?:{task:string;title:string};stopped?:{since:number;until:number}};
+export type Item=Awaiting&{reason:Escalation|null;name:string;contact:Contact|undefined;waiting?:string;wake?:Waking;busy?:{task:string;title:string};stopped?:{since:number;until:number}};
 const firstLine=(text:string)=>text.split('\n').find(l=>l.trim())?.trim()??'';
 const clock=(ms:number)=>new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'}).format(ms);
 // "3 min", "2 h", "4 d": the age of a message waiting.
@@ -78,17 +78,16 @@ export function awaitingItems(now=sharedNow()):Item[]{
  // The first full read of the connections' replies, and their leases: before it nothing is judged, so what was answered while this page was shut is not flagged as it opens.
  const ready=grants.length===0||repliesRead()&&journal!==null;
  const waitingOn=(gid:string|undefined,c:Contact|undefined)=>{const a=gid!==undefined&&c&&!c.listening?permissionAsk(gid):undefined;return a?{waiting:a.task}:{};};
- const key=[found,w.tasks,journal,ready,grants.map(g=>{const c=contactFor(g.gid);return c?`${c.listening}${c.at}`:'-';}).join(),Math.floor(now/10000)];
+ const key=[found,w.tasks,journal,ready,grants.map(g=>{const c=contactFor(g.gid);return `${c?`${c.listening}${c.at}`:'-'}${wakingFor(g.gid,now)?.text??''}`;}).join(),Math.floor(now/10000)];
  if(itemsMemo&&same(itemsMemo.key,key))return itemsMemo.value;
  const value=found.filter(a=>w.tasks.some(t=>t.id===a.taskId)).map(a=>{
   const lease=workingOf(a.taskId),mine=lease&&lease.agent===a.persona&&(a.gid===undefined||lease.gid===undefined||lease.gid===a.gid)?lease:null;
   const gid=a.gid??connectionFor(w,grants,a.persona,a.taskId)?.gid,contact=gid===undefined?undefined:contactFor(gid);
   // A live lease on another task is alive: it is busy there, not deaf.
   const other=mine?undefined:busyLease(a.persona,gid,a.taskId),busy=other?{task:other.task,title:w.tasks.find(t=>t.id===other.task)?.title||'Untitled task'}:undefined;
-  // Connections are known and none covers the task: nobody can hear it. Health unknown (no connections, or not read yet): not judged.
-  const listening=grants.length?(gid===undefined?false:contact?.listening):undefined;
-  const reason=escalation(a,{now,working:mine?{state:mine.state,until:mine.until}:null,listening,busy:!!busy,ready,unheard:mine?.state==='working'&&statusUnheardOn(a.taskId,a.persona,now)});
-  return{...a,reason,name:a.gid!==undefined?grantName(a.gid,a.persona,false):agentName(a.persona,a.taskId,false),contact,...waitingOn(gid,contact),...busy?{busy}:{},...mine?.state==='stopped'?{stopped:{since:mine.since,until:mine.until}}:{}};
+  const wake=gid===undefined?undefined:wakingFor(gid,now),listening=grants.length?(gid===undefined?false:wake?!wake.failed:contact?.listening):undefined;
+  const reason=wake?.next!==undefined&&wake.next>now?null:escalation(a,{now,working:mine?{state:mine.state,until:mine.until}:null,listening,busy:!!busy,ready,unheard:mine?.state==='working'&&statusUnheardOn(a.taskId,a.persona,now)});
+  return{...a,reason,name:a.gid!==undefined?grantName(a.gid,a.persona,false):agentName(a.persona,a.taskId,false),contact,...wake?{wake}:{},...waitingOn(gid,contact),...busy?{busy}:{},...mine?.state==='stopped'?{stopped:{since:mine.since,until:mine.until}}:{}};
  });
  itemsMemo={key,value};
  return value;
@@ -102,7 +101,7 @@ export function escalatedBy(taskId:string):{name:string;ask:string}|undefined{
 }
 export const awaitingCount=():number=>awaitingItems().length;
 
-const waitingWords=(i:Item,now:number)=>`Waiting for ${i.name} · ${ageText(now-i.createdAt)}${i.busy?` · Busy on ${i.busy.title}`:''}`;
+const waitingWords=(i:Item,now:number)=>`Waiting for ${i.name} · ${ageText(now-i.createdAt)}${i.busy?` · Busy on ${i.busy.title}`:i.wake?` · ${i.wake.text}`:''}`;
 // "Waiting for Claude · 12 min": the oldest message waiting on the task, in the task panel.
 export function awaitingBadge(taskId:string,now=Date.now()):string{
  const i=awaitingItems(now).find(x=>x.taskId===taskId);
@@ -114,7 +113,7 @@ export function awaitingGlyph(taskId:string,now=Date.now()):string{
  return `<span class="awaiting-glyph"${i.reason?' data-escalated':''}${now-i.createdAt>30_000?' data-still=""':''}${shown?` data-colour="${shown.colour}"`:''} data-awaiting-task="${esc(taskId)}" title="${esc(words)}">${shown?participantAvatar(shown):`<span class="reply-avatar" aria-hidden="true">${AGENT_GLYPH[i.persona]??''}</span>`}<span class="visually-hidden">${esc(words)}</span></span>`;
 }
 const why=(i:Item,now:number):string=>i.stopped&&i.reason==='stopped'?`${i.name} stopped without replying (${clock(i.stopped.since)}–${clock(i.stopped.until)})`
- :i.reason==='unanswered'?`${i.name} has not answered Task&I’s 3 asks for an ETA`:i.reason==='not-listening'?(i.waiting!==undefined?waitingText(i.name):i.contact?listeningText(i.contact,now):'Not listening'):`No reply for ${ageText(now-i.createdAt)}${i.busy?` · Busy on ${i.busy.title}`:''}`;
+ :i.reason==='unanswered'?`${i.name} has not answered Task&I’s 3 asks for an ETA`:i.reason==='not-listening'?(i.waiting!==undefined?waitingText(i.name):i.wake?i.wake.text:i.contact?listeningText(i.contact,now):'Not listening'):`No reply for ${ageText(now-i.createdAt)}${i.busy?` · Busy on ${i.busy.title}`:''}`;
 // The sheet's choices for Send to…: every other connection that can see the task, by name, with how it is doing.
 function sendChoices(i:Item):{to:MessageRecipient;label:string}[]{
  const w=local.workspace,grants=connectedGrants(),here=i.gid!==undefined?`agent:${i.persona}#${i.gid}`:null;
@@ -122,7 +121,7 @@ function sendChoices(i:Item):{to:MessageRecipient;label:string}[]{
  // With no other connection the same one is offered, so Send to… is always there to use once one is.
  return(other.length?other:all.length?all:[here??`agent:${i.persona}` as MessageRecipient]).map(to=>{
   const r=recipientOf(to)!,gid=r.gid??connectionFor(w,grants,r.persona,i.taskId)?.gid,c=gid===undefined?undefined:contactFor(gid);
-  return{to:to as MessageRecipient,label:`${r.gid?grantName(r.gid,r.persona,false):agentName(r.persona,i.taskId,false)}${c&&!c.listening?' (not listening)':''}`};
+  return{to:to as MessageRecipient,label:`${r.gid?grantName(r.gid,r.persona,false):agentName(r.persona,i.taskId,false)}${c&&!c.listening&&!wakingFor(gid!)?' (not listening)':''}`};
  });
 }
 let sending=new Set<string>(),chosen=new Map<string,string>();
@@ -187,7 +186,8 @@ function listDialog():HTMLDialogElement{
 }
 // An open list follows the page: drawn again after each render, and closed once nothing waits.
 let drawnList='';
-export function refreshAwaitingList():void{
+export const refreshAwaitingList=():void=>sharing(drawAwaitingList);
+function drawAwaitingList():void{
  refreshAwaitingCount();
  const d=document.getElementById('awaiting-list') as HTMLDialogElement|null;
  if(!d?.open)return;

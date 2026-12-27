@@ -1,3 +1,4 @@
+import{aiHidden}from'../hide-ai';
 import{choosableDevices,deviceName,hereNames,ownDevices}from'../priority-navigation';
 import{nextMode,setNextMode,type NextMode}from'../next-mode';
 import{deviceLabel}from'../platform';
@@ -57,7 +58,7 @@ function openMenu(button:HTMLElement):void{
  const away=others();
  menu=document.createElement('div');menu.id='next-mode-menu';menu.className='next-mode-menu';menu.setAttribute('role','menu');menu.setAttribute('aria-label','What Next offers');
  const modes=here?item({kind:'all'},'All tasks')+item({kind:'only'},`Only ${here}`)+(away.length?`<div class="next-mode-group" role="group" aria-label="Before leaving with"><p aria-hidden="true">Before leaving with ▸</p>${away.map(d=>item({kind:'before',device:d.id},d.name)).join('')}</div>`:'')+'<hr>':on.kind==='unblock'?item({kind:'all'},'All tasks')+'<hr>':'';
- menu.innerHTML=menuName(button)+modes+(energyHidden()?'<button type="button" role="menuitem" data-next-energy="body">Too tired in the body for this</button><button type="button" role="menuitem" data-next-energy="mind">Too tired in the mind for this</button><hr>':'')+`<button type="button" role="menuitem" data-next-decks>${reviewPending()?'Back to the review':'Clear the decks…'}</button>`+'<button type="button" role="menuitem" data-next-unblock>Unblock agents…</button>'+'<button type="button" role="menuitem" data-next-settings>Settings for Next…</button>';
+ menu.innerHTML=menuName(button)+modes+(energyHidden()?'<button type="button" role="menuitem" data-next-energy="body">Too tired in the body for this</button><button type="button" role="menuitem" data-next-energy="mind">Too tired in the mind for this</button><hr>':'')+`<button type="button" role="menuitem" data-next-decks>${reviewPending()?'Back to the review':'Clear the decks…'}</button>`+(aiHidden()?'':'<button type="button" role="menuitem" data-next-unblock>Unblock agents…</button>')+'<button type="button" role="menuitem" data-next-settings>Settings for Next…</button>';
  document.body.append(menu);
  const r=button.getBoundingClientRect(),below=r.bottom+6;menu.style.top=`${Math.round(below+menu.offsetHeight<=innerHeight-8?below:Math.max(8,r.top-6-menu.offsetHeight))}px`;menu.style.left=`${Math.round(Math.max(8,Math.min(r.left,innerWidth-menu.offsetWidth-8)))}px`;
  button.setAttribute('aria-expanded','true');

@@ -37,6 +37,8 @@ p.awaiting-line{margin:var(--g-8) 0;padding:var(--g-2) var(--g-8);font-size:var(
 .awaiting-rest [data-awaiting-action=read-all]{color:var(--accent-ink);font-weight:400}
 .awaiting-meta{font-size:var(--t-small);color:var(--soft)}
 .to-health{font-size:var(--t-small);color:var(--soft);white-space:nowrap}
+/* On a phone there is room for who it goes to or for this: the task's own line above says when Claude looks. */
+@media(max-width:759px){.to-health[data-wake]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .to-warning{margin:var(--g-4) 0 0;font-size:var(--t-small);color:var(--danger);font-weight:600}
 .hosted-agent-health[data-listening=false],.hosted-agent-model[data-behind]{color:var(--danger);font-weight:600}
 .hosted-content .hosted-agent-model .hosted-inline{min-height:24px;font-weight:400}

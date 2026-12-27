@@ -19,7 +19,10 @@ test('the name is the button’s own and the line says what it does, once',()=>{
 });
 test('each line is one short sentence or two, and no button has two of them',()=>{
  const all=ABOUT.flatMap(([s])=>s.split(','));assert.equal(new Set(all).size,all.length);
- for(const [selector,line] of ABOUT)assert.ok(line.length<=80&&line.endsWith('.'),`${selector}: ${line}`);
+ for(const [selector,line,name] of ABOUT){assert.ok(line.length<=80&&line.endsWith('.')&&!line.includes('—'),`${selector}: ${line}`);assert.ok(name===undefined||name&&name.length<=30&&!/[.—]$/.test(name),selector);}
+});
+test('a name given here is the one said, whatever the button’s own is made of',()=>{
+ assert.deepEqual(buttonTip({label:'Collapse Invented task',text:'',title:'0 of 9 done',about:'Shows or hides what is under it.',called:'Triangle'}),{name:'Triangle',line:'Shows or hides what is under it.'});
 });
 test('every command has a picture to show when its button is not on screen',()=>{
  const source=readFileSync(new URL('../src/app/key-press.ts',import.meta.url),'utf8'),drawn=[...source.matchAll(/(?:^| |,)'?([a-z-]+)'?:(?:'M|OPEN|LIST|MAIL)/gm)].map(m=>m[1]);

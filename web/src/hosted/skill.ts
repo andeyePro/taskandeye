@@ -74,7 +74,7 @@ Run \`node "<this skill folder>/agent.mjs" --connection "$T/connection.json" hel
 `;
 
 type SkillOwner = AgentOwner & { transport: AgentPairTransport & TicketTransport & Pick<PairingTransport, 'pairCancel' | 'pairGet'>; origin: string };
-export async function makeSkillConnection(o: SkillOwner, root: string | null): Promise<{ connection: string; grant: AgentGrant }> {
+export async function makeSkillConnection(o: SkillOwner, root: string | null, label = SKILL_LABEL): Promise<{ connection: string; grant: AgentGrant }> {
   const acct = o.session.u.acct, dxSeed = crypto.getRandomValues(new Uint8Array(32)), dsSeed = crypto.getRandomValues(new Uint8Array(32));
   const keys = await deviceKeysFromSeeds(dxSeed, dsSeed), ticket = newAgentTicket(acct);
   try {
@@ -83,7 +83,7 @@ export async function makeSkillConnection(o: SkillOwner, root: string | null): P
     const { pid } = await o.transport.pairAgent({ acct, ds, dx, ticket: { id: proof.id, mac: await agentTicketMac(proof.macKey, acct, keys.dx.publicRaw, keys.ds.publicRaw) } });
     const view = await ticketPairing(o.transport, acct, proof);
     if (!view || view.pid !== pid) throw new HostedFlowError('pairing_failed', 'The pairing could not be found. Try again.');
-    const grant = await grantAgent(o, view, { root, personas: ['claude'], label: SKILL_LABEL });
+    const grant = await grantAgent(o, view, { root, personas: ['claude'], label });
     const done = await o.transport.pairGet(pid);
     if (!done.sealed || !(await verifyAgentGrant(proof.macKey, { acct, device: grant.device, gid: grant.gid, pid, sealed: done.sealed, ws: o.ws }, done.proof ?? ''))) throw new HostedFlowError('pairing_failed', 'The grant was not recorded. Try again.');
     return { grant, connection: JSON.stringify({ acct, device: grant.device, ds: b64url(dsSeed), dx: b64url(dxSeed), gid: grant.gid, origin: o.origin, pid, protocol: 'taskandeye-hosted-agent-v1', sealed: done.sealed, ws: o.ws }) + '\n' };

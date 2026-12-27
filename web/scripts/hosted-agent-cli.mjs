@@ -5,6 +5,7 @@ import {homedir} from 'node:os';
 import {basename, dirname, join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {TIME_PERSONA, openAgent} from './hosted-agent/agent.mjs';
+import {LOOK_SECONDS, curlFetch, look, lookingSocket} from './hosted-agent/cloud.mjs';
 import {checkOrigin, connectTicket, forgetGrant, readConnection, readRing, readTicket, startPairing} from './hosted-agent/connection.mjs';
 import {ignoreAll, privateFolder, readPrivateJSON} from './hosted-agent/files.mjs';
 import {guide, timeGuide} from './hosted-agent/guide.mjs';
@@ -177,6 +178,11 @@ export async function runHostedAgentCLI(args, {fetch, socket, now = Date.now, he
     return (await openAgent(args[1], {fetch, socket, now, heartbeat, persona: personaOf(args[1]), env, cwd})).call(request);
   }
   const {positional, named} = options(args, ['--as', '--connection']), [action, fields = '{}'] = positional;
+  if (action === 'look') {
+    const seconds = positional[1] === undefined ? LOOK_SECONDS : Number(positional[1]), path = connectionPath(named, home, cwd);
+    if (positional.length > 2 || !Number.isInteger(seconds) || seconds < 1 || seconds > 600) fail('usage');
+    return look(await openAgent(path, {fetch, socket, now, heartbeat, persona: personaOf(path), env, cwd}), seconds, now);
+  }
   if (!action || positional.length > 2 || Buffer.byteLength(fields) > 65536) fail('usage');
   if (action === 'help') {
     if (positional.length !== 1) fail('usage');
@@ -197,9 +203,9 @@ if (process.env.TASKANDI_EXTENSION !== '1' && process.argv[1] && import.meta.url
   process.removeAllListeners('warning');
   process.on('warning', w => { if (w.name !== 'ExperimentalWarning') process.stderr.write(`${w.name}: ${w.message}\n`); });
   const self = resolve(process.argv[1]), home = homedir();
-  const run = `node ${self.startsWith(home + '/') ? '~' + self.slice(home.length) : self}`;
+  const cloud = process.env.TASKANDI_CLOUD === '1', run = cloud ? 'taskandi' : `node ${self.startsWith(home + '/') ? '~' + self.slice(home.length) : self}`;
   try {
-    const out = await runHostedAgentCLI(process.argv.slice(2), {run, script: self, waiting: line => process.stderr.write(line + '\n')});
+    const out = await runHostedAgentCLI(process.argv.slice(2), {...cloud ? {fetch: curlFetch, socket: lookingSocket(curlFetch)} : {}, run, script: self, waiting: line => process.stderr.write(line + '\n')});
     if (out !== undefined) process.stdout.write(typeof out === 'string' ? out : JSON.stringify(out) + '\n');
   } catch (error) {
     process.stderr.write(JSON.stringify(errorLine(error)) + '\n');

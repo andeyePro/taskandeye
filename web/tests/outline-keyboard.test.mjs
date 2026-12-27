@@ -4,7 +4,7 @@ import{build}from'esbuild';
 import{readFile}from'node:fs/promises';
 const define={TASKANDEYE_LINK_KERNEL_BASE64:JSON.stringify((await readFile(new URL('../.test-output/link-kernel.wasm',import.meta.url))).toString('base64'))};
 const compiled=await build({entryPoints:[new URL('../src/app/outline-keyboard.ts',import.meta.url).pathname],define,bundle:true,write:false,format:'esm',platform:'node',target:'node22'});
-const{keyboardDestination,enterPlace,outlineGraph,applyOutlineBirth,draftDestination,currentBirth,outlineKeyboardKey,outlineTitleKey,outlineRowMoveKey}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
+const{keyboardDestination,enterPlace,outlineGraph,applyOutlineBirth,draftDestination,currentBirth,outlineKeyboardKey,outlineRowMoveKey}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const model=await build({entryPoints:[new URL('../src/model.ts',import.meta.url).pathname],define,bundle:true,write:false,format:'esm',platform:'node'});
 const{workspace,newTask}=await import('data:text/javascript;base64,'+Buffer.from(model.outputFiles[0].text).toString('base64'));
 const tree=()=>{const w=workspace('Invented');w.tasks=[['a',null],['aa','a'],['aaa','aa'],['b',null],['bb','b'],['c',null]].map(([id,parent])=>({...newTask(id,parent),id}));return w;};
@@ -14,26 +14,9 @@ test('outliner handles only plain Enter and Tab, preserving IME, repeats and mod
  for(const key of['Enter','Tab'])for(const extra of[{defaultPrevented:true},{repeat:true},{isComposing:true},{keyCode:229},{altKey:true},{ctrlKey:true},{metaKey:true},{getModifierState:()=>true}])assert.equal(outlineKeyboardKey(event(key,extra)),null);
  assert.equal(outlineKeyboardKey(event('Enter',{shiftKey:true})),null);assert.equal(outlineKeyboardKey(event('Escape')),null);
 });
-test('a new row title: Enter and Cmd/Ctrl+Enter open the task, Shift+Enter starts the next sibling, Tab moves it',()=>{
- for(const extra of[{},{metaKey:true},{ctrlKey:true}])assert.equal(outlineTitleKey(event('Enter',extra)),'open');
- assert.equal(outlineTitleKey(event('Enter',{shiftKey:true})),'next');
- assert.equal(outlineTitleKey(event('Tab')),'indent');assert.equal(outlineTitleKey(event('Tab',{shiftKey:true})),'outdent');assert.equal(outlineTitleKey(event('Tab',{ctrlKey:true})),null);
- for(const extra of[{defaultPrevented:true},{repeat:true},{isComposing:true},{keyCode:229},{altKey:true},{getModifierState:()=>true},{shiftKey:true,metaKey:true}])assert.equal(outlineTitleKey(event('Enter',extra)),null);
- assert.equal(outlineTitleKey(event('Escape')),null);
-});
-test('a new row title with the phone toggle on: Enter starts the next sibling; Cmd/Ctrl+Enter still opens, and off nothing changes',()=>{
- assert.equal(outlineTitleKey(event('Enter'),true),'next');assert.equal(outlineTitleKey(event('Enter'),false),'open');
- for(const extra of[{metaKey:true},{ctrlKey:true}])assert.equal(outlineTitleKey(event('Enter',extra),true),'open');
- assert.equal(outlineTitleKey(event('Enter',{shiftKey:true}),true),'next');assert.equal(outlineTitleKey(event('Tab'),true),'indent');
- for(const extra of[{isComposing:true},{keyCode:229},{repeat:true}])assert.equal(outlineTitleKey(event('Enter',extra),true),null);
-});
-test('on a touch screen a title\'s Return ignores the Shift iOS can report: the toggle alone decides, and a computer is unchanged',()=>{
+test('on a touch screen the Shift iOS can report with Return changes nothing',()=>{
  const shifted=event('Enter',{shiftKey:true});
- assert.equal(outlineTitleKey(shifted,false,true),'open');assert.equal(outlineTitleKey(shifted,true,true),'next');assert.equal(outlineTitleKey(event('Enter'),false,true),'open');
- assert.equal(outlineTitleKey(shifted,false,false),'next');assert.equal(outlineTitleKey(event('Enter',{shiftKey:true,metaKey:true}),false,false),null);
- assert.equal(outlineKeyboardKey(shifted,true),'create');assert.equal(outlineKeyboardKey(shifted),null);
- assert.equal(outlineTitleKey(event('Tab',{shiftKey:true}),false,true),'outdent');assert.equal(outlineKeyboardKey(event('Tab',{shiftKey:true}),true),'outdent');
- for(const extra of[{isComposing:true},{keyCode:229},{repeat:true},{altKey:true}])assert.equal(outlineTitleKey(event('Enter',{shiftKey:true,...extra}),true,true),null);
+ assert.equal(outlineKeyboardKey(shifted,true),'create');assert.equal(outlineKeyboardKey(shifted),null);assert.equal(outlineKeyboardKey(event('Tab',{shiftKey:true}),true),'outdent');
 });
 test('row move uses Alt+bracket only; Tab and other modifiers never move a saved row',()=>{
  assert.equal(outlineRowMoveKey(event(']',{code:'BracketRight',altKey:true})),'indent');assert.equal(outlineRowMoveKey(event('[',{code:'BracketLeft',altKey:true})),'outdent');

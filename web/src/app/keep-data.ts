@@ -6,7 +6,8 @@ import{escapeHtml as esc}from'../plain-links';
 import{error,message,root}from'./dom';
 import{hostedFailing}from'./hosted-chip';
 import{local,render}from'./state';
-import{lastBackup,openBackups}from'./workspace-tools';
+import{plusLine}from'./plus';
+import{lastBackup,openBackupSchedule,openBackups}from'./workspace-tools';
 import'./keep-data.css';
 
 export const retention=new StorageRetention(window.isSecureContext?navigator.storage:undefined);
@@ -26,10 +27,11 @@ export function afterSave():void{
  if(!waiting&&risk()==='clears'&&!kept(TOLD))waiting=setTimeout(tell,PAUSE);
 }
 addEventListener('keydown',()=>{typed=Date.now();},true);
+// The guide has its own step about this, so it is not said over it.
 function tell():void{
  waiting=undefined;
  if(risk()!=='clears'||kept(TOLD)||withoutSample(local).tasks.length<WORTH)return;
- if(Date.now()-typed<BUSY||document.visibilityState!=='visible'||document.querySelector('dialog[open],:popover-open')||document.getElementById('notice')?.firstChild){waiting=setTimeout(tell,BUSY);return;}
+ if(Date.now()-typed<BUSY||document.visibilityState!=='visible'||document.querySelector('dialog[open],:popover-open')||document.getElementById('notice')?.firstChild||document.querySelector('.guide-step')){waiting=setTimeout(tell,BUSY);return;}
  const actions=document.createElement('div');actions.className='next-prompt-actions';actions.innerHTML='<button type="button" id="keep-safe-go">Keep them</button>';
  actions.querySelector('button')!.onclick=()=>{message('');showKeepSafe();};
  message(`${who()} can clear your tasks after about a month without Task&I.`,{sticky:true,actions});
@@ -55,8 +57,8 @@ export function showKeepSafe():void{
   <li><p>Open Task&amp;I from its icon ${mac?'in the Dock':'on the Home Screen'}. Press <strong>Choose backup</strong> and pick the file in Downloads.</p></li></ol>
   <p>From then on, use the icon. What you add in ${who()==='Safari'?'Safari':'the browser'} stays there.</p>`
   :`<p>They are only in this browser. It can clear them when the disk is nearly full, and clearing your browsing data removes them.</p>
-  <ul><li><p>Save them in a file now and then.</p><div class="keep-safe-do">${save}</div></li>${asksPerson()&&retention.canRequest?'<li><p>Let Firefox keep them when space runs low. It asks you first.</p><div class="keep-safe-do"><button type="button" class="secondary" id="keep-safe-ask">Ask Firefox</button><span id="keep-safe-answer" role="status"></span></div></li>':''}</ul>`}
- ${globalThis.TASKANDEYE_HOSTED?`<p>Or have them on all your devices with Plus. <a href="/docs/plus/what-plus-adds/">What Plus adds</a></p>`:''}</div>`;
+  <ul>${globalThis.TASKANDEYE_HOSTED?'<li><p>Have a backup made every day or week. It’s free.</p><div class="keep-safe-do"><button type="button" class="primary" id="keep-safe-schedule">Set up backups</button></div></li>':''}<li><p>${globalThis.TASKANDEYE_HOSTED?'Or save them in a file now.':'Save them in a file now and then.'}</p><div class="keep-safe-do">${save}</div></li>${asksPerson()&&retention.canRequest?'<li><p>Let Firefox keep them when space runs low. It asks you first.</p><div class="keep-safe-do"><button type="button" class="secondary" id="keep-safe-ask">Ask Firefox</button><span id="keep-safe-answer" role="status"></span></div></li>':''}</ul>`}
+ ${globalThis.TASKANDEYE_HOSTED?`<p>Plus also keeps your tasks the same on all your devices. ${plusLine()} <a href="/docs/plus/what-plus-adds/">What Plus adds</a></p>`:''}</div>`;
  const find=<T extends HTMLElement>(id:string)=>dialog.querySelector<T>('#'+id);
  find('close-keep-safe')!.onclick=()=>dialog.close();
  // Backups' own Download, which knows whether this device is signed in; its line there says when it was sent.
@@ -64,6 +66,7 @@ export function showKeepSafe():void{
   const before=lastBackup();document.getElementById('export')?.click();
   const watch=setInterval(()=>{if(!dialog.isConnected||lastBackup()!==before){clearInterval(watch);const said=find('keep-safe-saved');if(said)said.textContent='Sent to your downloads. Check it is there.';}},200);
  };
+ const schedule=find('keep-safe-schedule');if(schedule)schedule.onclick=()=>{dialog.close();openBackupSchedule();};
  const ask=find<HTMLButtonElement>('keep-safe-ask');
  if(ask)ask.onclick=()=>void retention.run(true).then(()=>{find('keep-safe-answer')!.textContent=retention.state==='persistent'?'Firefox will keep them.':'Firefox did not agree.';});
  dialog.addEventListener('close',()=>dialog.remove());

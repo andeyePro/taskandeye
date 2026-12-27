@@ -27,8 +27,23 @@ const ORDER_PATHS={
 };
 export const orderGlyph=(order:keyof typeof ORDER_PATHS):string=>`<svg class="order-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ORDER_PATHS[order]}</svg>`;
 
+export const treeGlyph=():string=>glyph('<g fill="currentColor" stroke="none"><path d="M2 3.2h7.4L5.7 8.2z"/><path d="M6 10l5 3-5 3zM6 16.8l5 3-5 3z"/></g><path d="M12 5.5h9M14 13h7M14 19.8h7"/>');
+
 export const SCHEDULE_GLYPH='<svg class="schedule-glyph" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>';
 
 export type PanelName='side'|'notes'|'messages';
 const INSIDE:Record<PanelName,string>={side:'M4 5h.01M4 10h.01M4 15h.01M7.5 5h9M7.5 10h9M7.5 15h9',notes:'M5 2.5h10v15H5zM8 6.5h4M8 9.5h4M8 12.5h2.5',messages:'M4 3.5h12a1.5 1.5 0 0 1 1.5 1.5v7.5A1.5 1.5 0 0 1 16 14H9l-4 3v-3H4a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 4 3.5z'};
 export const panelGlyph=(panel:PanelName):string=>`<svg class="panel-glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="${INSIDE[panel]}"/></svg>`;
+// Next, wherever it is drawn, and what posts a message.
+export const NEXT_GLYPH='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7"/></svg>',POST_GLYPH='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg>';
+
+// What is done to a row where it stands (row-bar.ts), as the tree draws it: a row is its circle and its line, and the new one a heavy +, under
+// the first at its level, or in from it and joined to it. With a light + and a line of its own, two of four readers new to it saw a list.
+const NEW=(at:string):string=>`<path d="${at}" stroke-width="2.6"/>`;
+export const taskPageGlyph=():string=>glyph('<rect x="3" y="2.5" width="18" height="19" rx="3"/><circle cx="7.8" cy="7.8" r="1.7"/><path d="M12 7.8h5M7 13h10M7 17h6"/>');
+export const newBelowGlyph=():string=>glyph('<circle cx="4.8" cy="4.6" r="2.8"/><path d="M11 4.6H22"/>'+NEW('M6.2 11.2v10.8M.8 16.6h10.8'));
+export const newChildGlyph=():string=>glyph('<circle cx="4.2" cy="4.6" r="2.8"/><path d="M10.4 4.6H22M4.2 10.6v4a2 2 0 0 0 2 2h1.2"/>'+NEW('M15.8 11.2v10.8M10.4 16.6h10.8'));
+export const moveGlyph=():string=>glyph('<path d="M12 2.6v18.8M2.6 12h18.8M8.8 5.8 12 2.6l3.2 3.2M8.8 18.2l3.2 3.2 3.2-3.2M5.8 8.8 2.6 12l3.2 3.2M18.2 8.8l3.2 3.2-3.2 3.2"/>');
+export const moreGlyph=():string=>glyph('<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></g>');
+const ARROW={up:'M12 20V4M5.5 10.5 12 4l6.5 6.5',down:'M12 4v16M5.5 13.5 12 20l6.5-6.5',out:'M20 12H4M10.5 5.5 4 12l6.5 6.5',in:'M4 12h16M13.5 5.5 20 12l-6.5 6.5'};
+export const arrowGlyph=(way:keyof typeof ARROW):string=>glyph(`<path d="${ARROW[way]}"/>`);

@@ -7,12 +7,12 @@ const DENY=['Say what you believe. If it’s right you get a tick; if it’s wro
 export const denyButton=(on:boolean):string=>`<button type="button" id="deny-chip" class="reply-deny" aria-pressed="${on}" aria-label="Deny if wrong" title="${DENY[Number(on)]}">${icon(TICK)}<span aria-hidden="true">Deny</span></button>`;
 const opens=(c:ReplyChoice):string=>`${CHOICE_NAMES[c]}. Change what you want back`;
 export function replyChoice(c:ReplyChoice,agent:boolean,who:string):string{
- return `<div class="reply-choice" role="group" aria-label="What you want back" data-choice="${c}">${agent?denyButton(c==='deny'):''}<button type="button" id="choice-open" class="conversation-icon" popovertarget="choice-menu" aria-haspopup="menu" aria-label="${opens(c)}" title="${opens(c)}">${GLYPHS[c]}</button><div id="choice-menu" class="choice-menu" role="menu" aria-label="What you want back" popover>${choicesFor(agent).map(o=>`<button type="button" role="menuitemradio" tabindex="-1" data-reply-choice="${o}" aria-checked="${o===c}">${GLYPHS[o]}<span><strong>${CHOICE_NAMES[o]}</strong><small>${esc(choiceLine(o,who))}</small></span>${icon(TICK)}</button>`).join('')}</div></div>`;
+ return `<div class="reply-choice" role="group" aria-label="What you want back" data-choice="${c}"><button type="button" id="choice-open" class="conversation-icon" popovertarget="choice-menu" aria-haspopup="menu" aria-label="${opens(c)}" title="${opens(c)}">${GLYPHS[c]}</button><div id="choice-menu" class="choice-menu" role="menu" aria-label="What you want back" popover>${choicesFor(agent).map(o=>`<button type="button" role="menuitemradio" tabindex="-1" data-reply-choice="${o}" aria-checked="${o===c}">${GLYPHS[o]}<span><strong>${CHOICE_NAMES[o]}</strong><small>${esc(choiceLine(o,who))}</small></span>${icon(TICK)}</button>`).join('')}</div></div>`;
 }
 export function refreshDeny(on:boolean):void{const chip=document.getElementById('deny-chip');if(chip){chip.setAttribute('aria-pressed',String(on));chip.title=DENY[Number(on)]!;}}
 export function refreshChoice(c:ReplyChoice):void{
  const row=document.querySelector<HTMLElement>('.reply-choice'),open=document.getElementById('choice-open');if(!row||!open||row.dataset.choice===c)return;
- row.dataset.choice=c;open.innerHTML=GLYPHS[c];open.setAttribute('aria-label',opens(c));open.title=opens(c);refreshDeny(c==='deny');
+ row.dataset.choice=c;open.innerHTML=GLYPHS[c];open.setAttribute('aria-label',opens(c));open.title=opens(c);
  for(const item of row.querySelectorAll<HTMLElement>('[data-reply-choice]'))item.setAttribute('aria-checked',String(item.dataset.replyChoice===c));
 }
 export function bindReplyChoice(choose:(c:ReplyChoice)=>void):void{

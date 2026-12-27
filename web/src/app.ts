@@ -1,4 +1,7 @@
 import'./styles';
+import'./app/event-gate';
+import{settleHideAi}from'./app/no-ai';
+import{settleGuide}from'./app/guide-end';
 import{count,keepBusy,timed}from'./busy';
 import{applePlatform,coarsePointer,energyShortcut,sendNextShortcut,workspaceShortcut}from'./keyboard-shortcuts';
 import{flash,pressEnergy}from'./app/energy';
@@ -6,6 +9,7 @@ import{textareaFieldText}from'./textarea-fields';
 import{newAnswers,nextConversation,seeShown}from'./app/browser-agent-connection';
 import{bindAgentExchange,unkeptOwnerTasks}from'./app/agent-exchange';
 import{outlineDraftPanel,pauseOutlineDraft}from'./app/outline-create';
+import{namingStays}from'./app/row-naming';
 import{TaskContentPreferences,bindTaskContentPreferences,taskContentState}from'./task-content-preferences';
 import{bindNativeProject}from'./app/native-project';
 import{bindTaskShare}from'./app/task-share';
@@ -23,6 +27,7 @@ import{nextCandidates}from'./priority-navigation';
 import{bindTaskEditor,catchUpTaskEdits,flushTaskEditor,taskEditorValue,taskRevertPanel,taskEditorDraftIDs,taskEditorDraftsReady}from'./app/task-editor';
 import{onOtherTabSave,onStorageWaiting}from'./storage';
 import{draftFor,editDraftFor,setMessageDraft}from'./conversation';
+import{keepThisBuild}from'./app/keep-build';
 import{type HeldDraft,beforeNewerBuild,heldBeforeUpdate,keepHeld,idleWhen,needsNewerBuild,newerWorkspace,releaseHeld,reloadingIntoNewer,showNewerBuild}from'./app/newer-build';
 import{bindManualPlanning}from'./app/manual-planning';
 import {holdsUnsavedInput} from './unsaved-input';
@@ -74,6 +79,7 @@ import{backWithin,bindAcknowledgments,bindConversation,bindPersonal,conversation
 import{currentStrategy}from'./strategy';
 import{sharedNow,sharing}from'./share-work';
 import{quickNow}from'./quick-first';
+import{quickFirstOver}from'./app/quick-first';
 import{showStrategy}from'./app/strategy';
 import{keepPanels}from'./app/panel-keeper';
 import{refreshUrgentQuestions,urgentNotificationsOn}from'./app/urgent-questions';
@@ -93,6 +99,7 @@ import'./app/panels.css';
 import'./app/wide.css';
 import'./app/controls.css';
 import'./app/copy-box';
+import{typingFor,watchTyping}from'./pace';
 import{markWide}from'./app/wide';
 import'./app/notice.css';
 import'./app/touch.css';
@@ -103,7 +110,7 @@ let renderedContentScope: string | undefined;
 let renderedContentView: string | undefined;
 let renderedConflict='';
 let composingDraftScope:string|null=null,deferredDraftRender=false;
-root.addEventListener('compositionstart',e=>{if((e.target as HTMLElement).closest('#outline-birth,#message-draft,#edit-message-text'))composingDraftScope=JSON.stringify([workspaceView,local.syncScope??null,local.workspace.id]);});
+root.addEventListener('compositionstart',e=>{if((e.target as HTMLElement).closest('#outline-birth,.row-name,#message-draft,#edit-message-text'))composingDraftScope=JSON.stringify([workspaceView,local.syncScope??null,local.workspace.id]);});
 root.addEventListener('compositionend',()=>{composingDraftScope=null;if(deferredDraftRender){deferredDraftRender=false;setTimeout(render,0);}});
 const TYPING_PAUSE=3000;
 let typedAt=0,heldRender:ReturnType<typeof setTimeout>|undefined,backgroundDraw=false;
@@ -134,13 +141,19 @@ function unseen():boolean{
   unseenDraw=true;paintTitle();armAwaiting();refreshUrgentQuestions();return true;
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&unseenDraw){unseenDraw=false;if(local&&core)backgroundRender();}});
+// The search field comes back from a redraw as a new one, without the keyboard, and the letters typed next go nowhere: whatever would
+// redraw waits until it is left.
+const searching=():boolean=>document.activeElement?.id==='search';
+// One round of the agents asks for several: what comes within a second of the last is drawn together.
+const TOGETHER=1000;let drewAt=0;
+const drewJustNow=():number=>drewAt+TOGETHER-Date.now();
 function backgroundRender(): void {
   clearTimeout(heldRender);heldRender=undefined;if(unseen())return;
-  refreshAwaitingList();
-  // The search field comes back as a new one, which closes the keyboard, so a redraw waits until it is left.
-  const field=document.activeElement,wait=field?.id==='search'?TYPING_PAUSE:typedAt+TYPING_PAUSE-Date.now();
+  // It goes over every message, so it too waits out a letter being typed.
+  if(!typingFor())refreshAwaitingList();
+  const field=document.activeElement,wait=searching()?TYPING_PAUSE:typedAt+TYPING_PAUSE-Date.now();
   if(wait>0&&root.contains(field)&&(field instanceof HTMLTextAreaElement||field instanceof HTMLInputElement&&['text','search'].includes(field.type))&&renderedContentView===workspaceView){heldRender=setTimeout(backgroundRender,wait);return;}
-  const moving=Math.max(touches||pressed?SCROLL_PAUSE:scrolledAt+SCROLL_PAUSE-Date.now(),draggedAt+DRAG_PAUSE-Date.now(),outlineQuiet());
+  const moving=Math.max(touches||pressed?SCROLL_PAUSE:scrolledAt+SCROLL_PAUSE-Date.now(),draggedAt+DRAG_PAUSE-Date.now(),outlineQuiet(),drewJustNow());
   if(moving>0){heldRender=setTimeout(backgroundRender,moving);return;}
   if(choosingText()){heldRender=setTimeout(backgroundRender,SCROLL_PAUSE);return;}
   // Backups, open over the page, is drawn again too: not while it asks something, or a name is being typed in it.
@@ -148,27 +161,26 @@ function backgroundRender(): void {
   if(sheet&&(sheet.querySelector('.tool-confirming')||sheet.contains(field)&&field instanceof HTMLInputElement&&field.type==='text')){heldRender=setTimeout(backgroundRender,TYPING_PAUSE);return;}
   backgroundDraw=true;render();
 }
-// A ring appearing is not held for typing (the redraw keeps the field, its caret and the pane's scroll), but still waits out a
-// finger or a scroll, and an open card, which a redraw would close.
-// A ring going is drawn even with its card open: the card goes with it.
 let ringHeld:ReturnType<typeof setTimeout>|undefined,ringEnding=false;
 function ringRender(ending=false): void {
   clearTimeout(ringHeld);ringHeld=undefined;ringEnding||=ending;if(unseen())return;
-  const moving=Math.max(touches||pressed?SCROLL_PAUSE:scrolledAt+SCROLL_PAUSE-Date.now(),draggedAt+DRAG_PAUSE-Date.now(),outlineQuiet());
+  if(searching()){ringEnding=false;backgroundRender();return;}
+  const moving=Math.max(touches||pressed?SCROLL_PAUSE:scrolledAt+SCROLL_PAUSE-Date.now(),draggedAt+DRAG_PAUSE-Date.now(),outlineQuiet(),typingFor());
   if(moving>0||!ringEnding&&document.querySelector('.working-popover:popover-open')){ringHeld=setTimeout(ringRender,Math.max(moving,SCROLL_PAUSE));return;}
   ringEnding=false;backgroundDraw=true;render();
 }
 let arrivalHeld:ReturnType<typeof setTimeout>|undefined;
 function arrivalRender(): void {
   clearTimeout(arrivalHeld);if(unseen())return;
-  if(touches||pressed){arrivalHeld=setTimeout(arrivalRender,SCROLL_PAUSE);return;}
+  if(searching()){backgroundRender();return;}
+  const wait=touches||pressed?SCROLL_PAUSE:Math.max(typingFor(TYPING_PAUSE),drewJustNow());if(wait>0){arrivalHeld=setTimeout(arrivalRender,wait);return;}
   backgroundDraw=true;render();
 }
 // A phone's date wheel closes when its field is redrawn, so render waits for the field to lose focus.
 const holdingDate=holdDateChanges(root,coarsePointer,()=>{if(deferredDraftRender){deferredDraftRender=false;setTimeout(render,0);}});
 // Through backgroundRender, so a press still down (focus leaving a field for a button) is not drawn out from under its click.
 const holdingOpen=holdOpenControls(root,()=>{if(deferredDraftRender){deferredDraftRender=false;setTimeout(backgroundRender,0);}});
-trackKeyboardInset();trackScroll(message);
+watchTyping();trackKeyboardInset();trackScroll(message);
 // A reload into a newer release on its own (app/newer-build.ts reloadWhenIdle) waits for a minute without a press, key or touch,
 // and for nothing to be open or held only in this page: a control, a selection, a message being edited, a search typed, a
 // completion or removal being chosen, a new row, a repeat not yet saved (the beta saves each choice at once).
@@ -193,7 +205,7 @@ keepPaneScroll({
 function paintTitle():void{if(local)document.title=windowTitle(local.workspace,taskOnScreen(),browserDeviceId,titleNamesTask());}
 function render(): void {count('draw');timed(()=>sharing(draw));}
 function draw(): void {
-  const background=backgroundDraw;backgroundDraw=false;
+  const background=backgroundDraw;backgroundDraw=false;if(background)drewAt=Date.now();
   clearTimeout(heldRender);heldRender=undefined;keepUndoScope();keepTimerTicking();
   if(composingDraftScope===JSON.stringify([workspaceView,local.syncScope??null,local.workspace.id])||(holdingDate()||background&&holdingOpen())&&location.hash===renderedHash){deferredDraftRender=true;return;}
   const openWorkspacePanels=['workspace-backups','native-import-panel','account-panel'].filter(id=>document.getElementById(id)?.hasAttribute('open'));
@@ -203,8 +215,8 @@ function draw(): void {
   const route = readTaskLink(location.hash,w), unavailable = unavailableRoute(route,w);
   // Back from a task opened from the phone's list shows the list again, as the list's own back does.
   const arrival=routeChanged?takeArrival(route.kind==='task'?route.taskId:null):null;
-  if(routeChanged){setTaskLifecycleIntent(null);setCompletionIntent(null);setRevealOutline(true);showPhonePane(arrival?.outline?'outline':'task');leavePage();openPanels(route.kind==='task'&&route.messageId?'messages':null);}
-  const renderNow=sharedNow();syncFocus(renderNow);const quick=quickNow(renderNow),analysis=analyze(core,w,available,renderNow),deviceDrafts=taskEditorDraftIDs(),candidates=nextCandidates(core,w,deviceDrafts,renderNow,available,quick,unkeptOwnerTasks(),currentStrategy().deadlineMargin,nextConversation()),nextCandidate=candidates[0]??null,next=nextCandidate?.task??null;
+  if(routeChanged){setTaskLifecycleIntent(null);setCompletionIntent(null);setRevealOutline(true);showPhonePane(arrival?.outline||namingStays(route.kind==='task'?route.taskId:null)?'outline':'task');leavePage();openPanels(route.kind==='task'&&route.messageId?'messages':null);}
+  const renderNow=sharedNow();syncFocus(renderNow);const analysis=analyze(core,w,available,renderNow),deviceDrafts=taskEditorDraftIDs(),offers=(quick:number)=>nextCandidates(core,w,deviceDrafts,renderNow,available,quick,unkeptOwnerTasks(),currentStrategy().deadlineMargin,nextConversation()),withQuick=offers(quickNow(renderNow)),candidates=quickFirstOver(w,withQuick,renderNow)?offers(0):withQuick,nextCandidate=candidates[0]??null,next=nextCandidate?.task??null;
   if (unavailable) setSelected(null);
   else if (route.kind==='task') setSelected(route.taskId);
   else if (!selected || !w.tasks.some(t => t.id===selected)) setSelected(next?.id ?? w.tasks[0]?.id ?? null);
@@ -214,7 +226,9 @@ function draw(): void {
   
   if(!t)resetOccurrences();
   const contentScope=JSON.stringify([local.syncScope??null,w.id]),contentView=workspaceView;
-  const sameTask=renderedTask===t?.id&&renderedContentScope===contentScope&&renderedContentView===contentView;
+  // A device that joins the workspace its account has elsewhere keeps the view under another workspace id (sync-account.ts mergeOntoService).
+  const joined=!!local.syncScope&&!!renderedContentScope&&JSON.parse(renderedContentScope)[0]===local.syncScope;
+  const sameTask=renderedTask===t?.id&&(joined||renderedContentScope===contentScope)&&renderedContentView===contentView;
   const contentState=sameTask?taskContentState(document.querySelector('.focus')):undefined;
   const titleInput=document.activeElement instanceof HTMLTextAreaElement&&document.activeElement.id==='edit-title'?document.activeElement:null;
   const titleSelection=sameTask&&titleInput?[titleInput.selectionStart,titleInput.selectionEnd] as const:null;
@@ -239,8 +253,8 @@ function draw(): void {
   const conflictFocus=shownConflict?.contains(document.activeElement)?document.activeElement as HTMLElement:null,conflictTop=shownConflict?.scrollTop??0;
   const retainedDraft=document.getElementById('outline-birth');
   // A button the keyboard is on is drawn afresh: the new one takes the focus. A property's panel sees to its own.
-  const at=sameTask?document.activeElement:null,pressed=at instanceof HTMLElement&&(at.matches('.command-pin,[name=outline-order]')||at.matches('button,summary')&&!!at.id&&!at.closest('.property-popover'))?at:null,
-   again=!pressed?'':pressed.matches('[name=outline-order]')?`[name=outline-order][value="${(pressed as HTMLInputElement).value}"]`:pressed.matches('.command-pin')?`.command-pin[data-pin="${pressed.dataset.pin}"][data-place="${pressed.dataset.place}"]`:`#${CSS.escape(pressed.id)}`;
+  const at=sameTask?document.activeElement:null,pressed=at instanceof HTMLElement&&(at.matches('.command-pin,[name=outline-order],.property-chips [data-property]')||at.matches('button,summary')&&!!at.id&&!at.closest('.property-popover'))?at:null,
+   again=!pressed?'':pressed.matches('.property-chips [data-property]')?`.property-chips [data-property="${pressed.dataset.property}"]`:pressed.matches('[name=outline-order]')?`[name=outline-order][value="${(pressed as HTMLInputElement).value}"]`:pressed.matches('.command-pin')?`.command-pin[data-pin="${pressed.dataset.pin}"][data-place="${pressed.dataset.place}"]`:`#${CSS.escape(pressed.id)}`;
   const retainedFocus=retainedDraft?.contains(document.activeElement)?document.activeElement as HTMLTextAreaElement:null;
   if(retainedDraft&&renderedTask!==t?.id)pauseOutlineDraft();
   const draftPanel=outlineDraftPanel();
@@ -249,7 +263,7 @@ function draw(): void {
   const showTask=!draftPanel&&t,pane=draftPanel||(t?taskView({w,t,editor:editor!,analysis,candidates,deviceDrafts,renderNow,breadcrumbs:breadcrumbs!,conversation:conversation!}):emptyPane(unavailable));
   const html = `
     <div class="workspace-shell">${workspaceToolbar(w,activeTimerPanel(showTask?t.id:undefined))}
-    ${''}${''}<section id="urgent-questions" class="urgent-questions" aria-label="Urgent agent questions" hidden></section>${awayPrompt()}
+    ${''}${''}<section id="urgent-questions" class="urgent-questions" aria-label="Urgent questions" hidden></section>${awayPrompt()}
     <div class="layout" data-sidebar-visible="true" data-sidebar-width="${renderedSidebarWidth()}" ${`data-phone-pane="${currentPhonePane()}" data-show="${shownPanels()}"`}><aside id="task-sidebar" class="outline" aria-label="Tasks">${sidebarHead(w)}<nav aria-label="Task outline">${navHtml}</nav>${captureResumePanel()}${sidebarStatus(w)}</aside><div class="sidebar-separator panel-edge" role="separator"${` title="${EDGE_TIPS.side}"`} aria-label="Side panel width" aria-orientation="vertical" tabindex="0"><i></i></div>${panelRail('side')}
     <div class="task-pane">${panelRail('notes')}<section class="focus" aria-label="Selected task"${sameTask&&headScrolled?' data-scrolled':''}${pane.includes('<form id="message-form"')?' data-composer':''}>${pane}
     </section>${panelRail('messages',showTask&&!messagesShown()?newAnswers(t.id):0)+panelEdge()}</div></div>${nextCorner('corner-next')}</div>
@@ -431,7 +445,7 @@ setRender(render,backgroundRender,ringRender,arrivalRender);setWorkspaceReady(ta
 // Keys, All commands and pinned buttons (app/commands.ts), from the first drawing.
 bindCommands();
 try {
-  await loadState();await taskEditorDraftsReady();
+  await loadState();await settleHideAi();if(!local.syncBound)await settleGuide();await taskEditorDraftsReady();
   render();startHistory();checkRetention();void restoreHeld().catch(error);
   // Settings: its ⌘, shortcut, its #settings link and the right-click or press and hold on anything marked data-setting.
   bindSettings();
@@ -444,6 +458,7 @@ startTypedLog();
   const accountReturn=null;
   if(accountReturn==='1'||accountReturn==='error')void refreshAccount().catch(error);
   if(accountReturn==='error')message('Sign-in could not be completed. Local work is unchanged. Open Account & sync to sign in again; provider recovery must return the same identity.');
+  void keepThisBuild();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => message('Offline installation is unavailable in this browser context.'));
 } catch(e) { void newerWorkspace(e).then(reloading=>{if(reloading)return;if(needsNewerBuild(e))showNewerBuild(root);else showStorageFailure(root, e);}); }
 startAway();startFocusTime();onFocusChange(paintTimerPill);

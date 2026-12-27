@@ -62,15 +62,17 @@ async function saveWorkspaceName(draft:WorkspaceNameDraft,view:string,wid:string
 }
 const icon=(paths:string)=>`<svg class="sheet-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">${paths}</svg>`;
 let advancedOpen=false;
-type BackupRow={markup:()=>string;bind:()=>void};
+type BackupRow={markup:()=>string;bind:()=>void;open:()=>void};
 let hostedBackups:BackupRow|null=null;
 export const setHostedBackups=(row:BackupRow)=>{hostedBackups=row;};
+// The one place backups are scheduled, for Settings, the guide and Keep your tasks safe: the sheet that sets them up, or changes them.
+export function openBackupSchedule():void{if(hostedBackups)hostedBackups.open();else openBackups();}
 // Beta: when this device last backed this workspace up, by Download or an automatic backup, kept in localStorage.
 const lastBackupKey=()=>`taskandeye.beta.last-backup.v1.${local.workspace.id}`;
 export function lastBackup():number|null {try{const at=Number(localStorage.getItem(lastBackupKey()));return Number.isSafeInteger(at)&&at>0?at:null;}catch{return null;}}
 // Whether that one went to the browser's downloads, where nothing says if it was kept.
 const sentKey=()=>lastBackupKey()+'.sent';
-const lastBackupText=()=>{const at=lastBackup();return at===null?'':`${localStorage.getItem(sentKey())===String(at)?'Last sent to your downloads':'Last backup'}: ${new Date(at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}`;};
+export const lastBackupText=():string=>{const at=lastBackup();return at===null?'':`${localStorage.getItem(sentKey())===String(at)?'Last sent to your downloads':'Last backup'}: ${new Date(at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}`;};
 export function noteBackup(at:number,sent:boolean):void {
   if(at<=(lastBackup()??0))return;
   try{localStorage.setItem(lastBackupKey(),String(at));if(sent)localStorage.setItem(sentKey(),String(at));}catch{ /* Shown again once a backup is recorded. */ }

@@ -1,10 +1,11 @@
+import{aiHidden}from'../hide-ai';
 import{ASK_AFTER_CHOICES}from'../still-doing';
-import{STRATEGY_KEY,strategyFor,shareStrategy,loadStrategy,updateStrategy,hoursProblem,ruleProblem,topLevelTasks,MARGIN_CHOICES,QUICK_WIN_CHOICES,TIERS,type DeadlineMargin,type Effect,type ScheduleRule,type Strategy,type Tier,type Weekday,type WorkingHours}from'../strategy';
+import{STRATEGY_KEY,strategyFor,shareStrategy,loadStrategy,updateStrategy,hoursProblem,ruleProblem,topLevelTasks,MARGIN_CHOICES,QUICK_LENGTHS,TIERS,type DeadlineMargin,type Effect,type ScheduleRule,type Strategy,type Tier,type Weekday,type WorkingHours}from'../strategy';
 import{backgroundRender,commit,local,render,workspaceView}from'./state';
 import{error}from'./dom';
 import{keepPanels}from'./panel-keeper';
 import type{PriorityRanking}from'../decimal-priority';
-import{quickLength}from'../quick-first';
+import{quickLength,withQuickLength}from'../quick-first';
 import{escapeHtml as esc}from'../plain-links';
 import{notificationAccess,notificationsWork,requestNotificationAccess}from'./urgent-questions';
 import{notificationNote}from'../urgent-questions';
@@ -64,8 +65,8 @@ type RowParts={name:string;tip:string;icon:string;control:string;after?:string};
 export function strategyRow(id:StrategyRow,s:Strategy=effective()):RowParts|null{
   const contexts=topLevelTasks(local.workspace),decimal=local.workspace.priorityPolicy==='decimal-v1';
   switch(id){
-    case 'quick':return{name:'Quick wins',tip:'Quick wins come before Priority only while you switch on Quick wins first, in the clock at the top. It goes off after an hour.',icon:G.quick,control:segments('id="strategy-quick" class="b-segments"','strategy-quick','A quick win takes under',QUICK_WIN_CHOICES.filter(n=>n>0).map(n=>[n,`${n}m`,`${n} min`]),quickLength())};
-    case 'margin':return{name:'Start early',tip:decimal?'How early a hard deadline brings back a task you put off, and makes an agent’s question urgent. Auto allows for the work left.':'How early My next task brings deadline work forward. Auto allows for the work left.',icon:G.deadline,control:segments('id="strategy-margin" class="b-segments"','strategy-margin','Start deadline work early by',MARGIN_CHOICES.map(m=>[m,...MARGIN_SHORT[m]]),s.deadlineMargin)};
+    case 'quick':return{name:'Quick wins',tip:'Quick wins come before Priority only while you switch on Quick wins first, in the clock at the top. It goes off by itself, after the number of tasks or the time you choose there.',icon:G.quick,control:segments('id="strategy-quick" class="b-segments"','strategy-quick','A quick win takes up to',QUICK_LENGTHS.map(n=>[n,`${n}m`,`${n} min`]),quickLength())};
+    case 'margin':return{name:'Start early',tip:decimal?'How early a hard deadline brings back a task you put off'+(aiHidden()?'':', and makes an agent’s question urgent')+'. Auto allows for the work left.':'How early My next task brings deadline work forward. Auto allows for the work left.',icon:G.deadline,control:segments('id="strategy-margin" class="b-segments"','strategy-margin','Start deadline work early by',MARGIN_CHOICES.map(m=>[m,...MARGIN_SHORT[m]]),s.deadlineMargin)};
     // Working hours and Urgency apply to number importances only (urgency.ts); other workspaces keep their words.
     case 'hours':return decimal?{name:'Working hours',tip:'When you work, in one or more ranges. Next counts only this time before a deadline when it judges how urgent the work is.',icon:G.hours,control:`<button id="strategy-add-hours" type="button" aria-label="Add working hours" title="Add working hours">${G.add}</button>`,after:hoursList(s.workingHours)}:null;
     case 'ranking':return{name:'Rank by',tip:'How importances rank. Multiply: a task’s importance times the importance of every task above it. Own: each task by its own importance only.',icon:G.rank,control:segments('id="strategy-ranking" class="b-segments"','strategy-ranking','Rank importances by',[['multiplicative','Multiply','Multiply by the tasks above'],['absolute','Own','Own importance only']],s.priorityRanking)};
@@ -113,7 +114,7 @@ function flagged(items:readonly HTMLElement[],problems:readonly(string|null)[]):
 }
 function readRow(id:StrategyRow,box:HTMLElement,s:Strategy):Strategy|null{
   switch(id){
-    case 'quick':return{...s,quickWinMinutes:Number(choice(box,'#strategy-quick'))};
+    case 'quick':return withQuickLength(s,Number(choice(box,'#strategy-quick')));
     case 'margin':return{...s,deadlineMargin:margin(choice(box,'#strategy-margin'))};
     case 'ranking':return{...s,priorityRanking:choice(box,'#strategy-ranking') as PriorityRanking};
     case 'habit':return{...s,allowForHabit:box.querySelector<HTMLInputElement>('#strategy-habit')!.checked};

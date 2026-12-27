@@ -69,22 +69,24 @@ function validateCopies(input: unknown): Recovery[] {
 // of them, copied twice at every save) and are only ever replaced, never changed in place, so they are shared.
 const SHARED = new Set(['base', 'outgoing', 'recoveries']);
 export const copyLocal = (l: Local): Local => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, SHARED.has(k) ? v : copyRecord(v)])) as Local;
+const sentChecked = new WeakSet<Workspace>();
 // `reading`: a record read from storage, whose base copy is checked then rather than on every save. `own`: the caller's own, checked as it
 // is and not copied.
-export function validateLocal(input: Local, reading = false, own = false): Local {
+export function validateLocal(input: Local, reading = false, own = false, known?: Workspace): Local {
   const checked = own ? check : validate;
   if (!input || typeof input.dirty !== 'boolean' || typeof input.syncBound !== 'boolean' ||
     !natural(input.syncVersion) || !natural(input.generation)) throw new Error('Invalid local sync state. Existing data has not been reset.');
   if(input.syncScope!==undefined&&(typeof input.syncScope!=='string'||!input.syncScope||input.syncScope.length>1000))throw new Error('Invalid account sync binding.');
   if(input.replacement!==undefined&&(typeof input.replacement!=='string'||!input.replacement||input.replacement.length>100))throw new Error('Invalid local sync state. Existing data has not been reset.');
-  const local = { ...input, workspace: checked(input.workspace) };
+  const local = { ...input, workspace: input.workspace === known ? known : checked(input.workspace) };
   const taskIds=new Set(local.workspace.tasks.map(t=>t.id));const queue=input.parentReviewQueue;if(queue!==undefined&&(!queue||queue.workspaceId!==local.workspace.id||!Array.isArray(queue.ids)||queue.ids.some(id=>typeof id!=='string'||!taskIds.has(id))||new Set(queue.ids).size!==queue.ids.length))throw new Error('Invalid local parent review queue.');
   if (input.outgoing != null) {
     const o = input.outgoing;
     if (typeof o.operationId !== 'string' || !o.operationId || o.operationId.length > 200 ||
       !natural(o.baseVersion) || o.baseVersion !== input.syncVersion || !input.dirty)
       throw new Error('Invalid pending sync operation. Existing data has not been reset.');
-    local.outgoing = { operationId: o.operationId, baseVersion: o.baseVersion, workspace: checked(o.workspace) };
+    local.outgoing = { operationId: o.operationId, baseVersion: o.baseVersion, workspace: own && sentChecked.has(o.workspace) ? o.workspace : checked(o.workspace) };
+    sentChecked.add(local.outgoing.workspace);
     if (local.outgoing.workspace.id !== local.workspace.id) throw new Error('Pending sync belongs to another workspace.');
   }
   // A base this build cannot read is left out: the next conflict compares the two whole copies, as before.
@@ -198,9 +200,10 @@ export async function read(): Promise<Local | null> {
   }));
 }
 export type TaskEditWrite={scope:string;value:TaskEditStore;expected:number;source?:{scope:string;expected:number;missing?:true}};
-export async function write(local: Local, restoring = false, taskEdit?:TaskEditWrite, replacing = false): Promise<number> {
+// `checked`: the workspace the caller has just checked in this same turn.
+export async function write(local: Local, restoring = false, taskEdit?:TaskEditWrite, replacing = false, checked?:Workspace): Promise<number> {
   const apart = copiesApart(), copiesChanged = apart && copiesKey(local.recoveries) !== storedCopies;
-  const candidate = validateLocal(apart && !copiesChanged ? { ...local, recoveries: undefined } : local, false, true);
+  const candidate = validateLocal(apart && !copiesChanged ? { ...local, recoveries: undefined } : local, false, true, checked);
   if (copiesChanged && candidate.recoveries) candidate.recoveries = newestCopies(candidate.recoveries);
   // What goes into the workspace record: without the copies when they are kept apart.
   const record = (generation: number): Local => { const { recoveries, ...rest } = candidate; void recoveries; return { ...(apart ? rest : candidate), generation }; };

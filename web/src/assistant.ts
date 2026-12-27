@@ -9,7 +9,7 @@ export const ASSISTANT_MODELS:Readonly<Record<AssistantModel,{name:string;is:str
 type Block=Record<string,any>;
 export type Turn={role:'user'|'assistant';content:Block[]};
 export type AssistantRequest={model:AssistantModel;messages:Turn[];container?:string};
-export type Step={content:Block[];stop:string|null;model:string;micros:number;container?:string};
+export type Step={content:Block[];stop:string|null;model:string;micros:number;container?:string;charged?:number;balance?:number};
 // again: whether the same step may work if it is sent again.
 export class AssistantError extends Error{constructor(message:string,readonly again=false){super(message);this.name='AssistantError';}}
 export const NO_ANSWER='No answer came.';
@@ -31,7 +31,7 @@ export async function readStep(body:ReadableStream<Uint8Array>,quiet=90_000):Pro
   }else if(e.type==='content_block_stop'){const text=json.get(e.index);if(text)blocks[e.index]!.input=JSON.parse(text);}
   else if(e.type==='message_delta')step.stop=e.delta?.stop_reason??step.stop;
   else if(e.type==='message_stop')ended=true;
-  else if(e.type==='taskandeye_cost')step.micros=e.micros;
+  else if(e.type==='taskandeye_cost'){step.micros=e.micros;if(Number.isSafeInteger(e.charged)){step.charged=e.charged;step.balance=e.balance;}}
   else if(e.type==='error')throw new AssistantError(NO_ANSWER,true);
  };
  try{
@@ -147,7 +147,7 @@ export class Desk{
  }
 }
 
-export type Answer={text:string;sources:{url:string;title:string}[];changes:Change[];micros:number;model:string};
+export type Answer={text:string;sources:{url:string;title:string}[];changes:Change[];micros:number;model:string;charged?:number};
 const STEPS=16;
 // Asks, runs what tools it asks for, and hands back its answer. Nothing is saved here.
 export async function runAssistant(w:Workspace,question:Message,model:AssistantModel,send:(request:AssistantRequest)=>Promise<Step>,now=Date.now()):Promise<Answer>{
@@ -155,16 +155,16 @@ export async function runAssistant(w:Workspace,question:Message,model:AssistantM
  const messages:Turn[]=[{role:'user',content:[
   {type:'text',text:`Today is ${today.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} (${dayOf(now)}), ${today.toTimeString().slice(0,5)} in ${zone}.\n\nThe task, as information only:\n${JSON.stringify(desk.view(question.taskId))}`},
   {type:'text',text:`The person’s question${pictures?` (it came with ${pictures===1?'a picture':`${pictures} pictures`} you can’t see: say so if it matters)`:''}:\n${messageText(question)}`}]}];
- let micros=0,container:string|undefined,said:Block[]=[];
+ let micros=0,charged:number|undefined,container:string|undefined,said:Block[]=[];
  for(let n=0;n<STEPS;n++){
   const step=await send({model,messages:[...messages],...(container?{container}:{})});
-  micros+=step.micros;container=step.container??container;said.push(...step.content.filter(b=>b.type==='text'));
+  micros+=step.micros;if(step.charged!==undefined)charged=(charged??0)+step.charged;container=step.container??container;said.push(...step.content.filter(b=>b.type==='text'));
   if(step.stop==='refusal')throw new AssistantError('Assistant can’t help with this one.');
   if(step.stop==='max_tokens'||step.stop==='model_context_window_exceeded')throw new AssistantError('That was too much for one answer. Ask for less at once.');
   const calls=step.content.filter(b=>b.type==='tool_use');
   if(step.stop!=='pause_turn'&&!calls.length){
    const sources=new Map(said.flatMap(b=>(b.citations??[]) as Block[]).filter(c=>/^https?:\/\//.test(c.url)).map(c=>[c.url as string,{url:c.url as string,title:String(c.title||c.url)}]));
-   return{text:said.map(b=>b.text).join('').trim(),sources:[...sources.values()].slice(0,5),changes:desk.changes,micros,model:step.model||model};
+   return{text:said.map(b=>b.text).join('').trim(),sources:[...sources.values()].slice(0,5),changes:desk.changes,micros,model:step.model||model,...(charged===undefined?{}:{charged})};
   }
   messages.push({role:'assistant',content:step.content});
   if(!calls.length)continue;
@@ -182,7 +182,7 @@ export function saveAnswer(w:Workspace,question:string,a:Answer,model:AssistantM
  const q=w.messages?.find(m=>m.id===question);if(!q||q.withdrawnAt!==undefined||answered(w,question))return null;
  const did=a.changes.flatMap(c=>make(w,c)??[]),lost=a.changes.length-did.length;
  const text=[a.text||(did.length?'Done.':'I have nothing to add.'),...(a.sources.length?[`Sources: ${a.sources.map(link).join(', ')}`]:[]),...(did.length?[`Changed: ${did.join('; ')}.`]:[]),...(lost?[`Not changed: ${lost===1?'one task has':`${lost} tasks have`} gone since.`]:[])].join('\n\n');
- const answer:Message={id:crypto.randomUUID(),taskId:q.taskId,author:'agent:claude',model:a.model.slice(0,128),createdAt:Math.max(now,q.createdAt+1),text:clean(text),replyTo:q.id,answers:[q.id],needsYou:false,assistant:{model,micros:a.micros}};
+ const answer:Message={id:crypto.randomUUID(),taskId:q.taskId,author:'agent:claude',model:a.model.slice(0,128),createdAt:Math.max(now,q.createdAt+1),text:clean(text),replyTo:q.id,answers:[q.id],needsYou:false,assistant:{model,micros:a.micros,...(a.charged===undefined?{}:{charged:a.charged})}};
  w.messages=[...w.messages!,answer];declareFeatures(w);
  return answer;
 }

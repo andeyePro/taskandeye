@@ -1,10 +1,11 @@
+import{aiHidden}from'../hide-ai';
 import{nativeBatchComposer,nativeBatchComposerForced,bindNativeBatch,performNativeBatch}from'./native-batch';
 import{inNativeMode,nativeNodeHead,renderNativeResult,submitNativeCommand}from'./native-owner';
 import{bindTextareaField,showStoredText,textareaFieldText}from'../textarea-fields';
 import{applePlatform,isPrimaryShortcut,isPlainEnter,coarsePointer,sendNextShortcut}from'../keyboard-shortcuts';
 import{accountInfo,conflictWaiting}from'./sync-account';
 import{breaksIn,focusOn,setBreakIn}from'./focus';
-import{type Reply,allConnectionReplies,connectionReplies,connectionThreadMarks,liveOn,ownReply,postTask,repliesRead,setLive}from'./browser-agent-connection';
+import{type Reply,allConnectionReplies,connectionReplies,connectionThreadMarks,liveOn,ownReply,replyOwner,postTask,repliesRead,setLive}from'./browser-agent-connection';
 import{AGENT_GLYPH,announceWorking,drawnIn,ownerPost,participantAvatar,heldBy,askStatusNow,setStatusAsker,workingRow,workingSign}from'./agent-exchange';
 import{recordStatusAsk}from'../status-asks';
 import{hostedFailing}from'./hosted-chip';
@@ -16,7 +17,7 @@ import{bindReplyChoice,denyButton,refreshChoice,refreshDeny,replyChoice}from'./r
 import{canBeDiary,diaryTask,isDiary}from'../diary';
 import{DIARY_GLYPH}from'./diary-mark';
 import{PI,assignable,connectAgent}from'./task-properties';
-import{type Shown,agentName,agentShown,connectedGrants,contactFor,grantName,healthText,ownerShown,personaShown}from'./agent-connections';
+import{type Shown,agentName,agentShown,connectedGrants,contactFor,grantName,healthText,ownerShown,personaShown,wakingFor}from'./agent-connections';
 import{AGENT_PERSONAS,ASSISTANT,agentOf,connectionFor,defaultRecipient,personaName,recipientChoices,recipientOf,savedRecipient,usualRecipient}from'../agent-exchange';
 import{addConversationBatchTarget,batchComposer,batchComposerSelected,bindBatchComposer,composerPicker,conversationComposerMode,showTaskComposer}from'./batch-reply';
 import{trackNativeTaskSave}from'../native-capacity';
@@ -26,7 +27,7 @@ import{nativeConversationText}from'../native-visibility';
 import{nativeReplyClosedIDs}from'../native-conversation-visibility';
 import{error,message,on,reenable,listen}from'./dom';
 import{nativeAmendmentPanel,nativeMessagePanel}from'./native';
-import{activeEdit,activeHistory,backgroundRender,commit,conversationPage,conversationTask,core,draftBuffers,editKey,historyPage,local,messageKey,render,saveFailure,saveQueue,selectTask,selected,setActiveEdit,setActiveHistory,setConversationPage,setConversationTask,setDraftSave,setHistoryPage,setShowArchived,showArchived,viewCommit,workspaceView}from'./state';
+import{holdWrite,activeEdit,activeHistory,backgroundRender,commit,conversationPage,conversationTask,core,draftBuffers,editKey,historyPage,local,messageKey,render,saveFailure,saveQueue,selectTask,selected,setActiveEdit,setActiveHistory,setConversationPage,setConversationTask,setDraftSave,setHistoryPage,setShowArchived,showArchived,viewCommit,workspaceView}from'./state';
 import{moveOnFrom,refreshArchiveAvailability}from'./task-panel';
 import{beginMessageEdit,deleteMessage,discardMessageEdit,draftFor,editDraftFor,isMessageArchived,messageDeleted,messagePreview,messageRevision,messageText,quoteReply,quoteSources,rebaseMessageEdit,replyQuote,setDraftDiary,setMessageArchived,setMessageBlocking,setMessageDraft,setMessageRecipient,setMessageWithdrawn,setThreadDone,submitMessageDraft,submitMessageEdit,updateMessageEdit,withAgentPosts,workedWithClaude,type AgentPost}from'../conversation';
 import{repliesByMessage}from'../message-replies';
@@ -34,7 +35,7 @@ import{openWithin}from'./task-history';
 import{doneThreads,threadRoots,toggleRange,toggleUnit}from'../thread-done';
 import{DraftCoalescer,DraftDelay}from'../draft-queue';
 import{SELF,participant}from'../participants';
-import{orderGlyph}from'./bar-glyphs';
+import{POST_GLYPH,orderGlyph}from'./bar-glyphs';
 import{NEXT_GLYPH,markPostNext}from'./next-corner';
 import{IMAGE_ACCEPT,attachStatus,attaching,bindConversationImages,attachStamp,endAttach,holdForAttach,draftImages,messageImages}from'./conversation-images';
 import{declareFeatures,type Message,type MessageRecipient,type Workspace}from'../model';
@@ -47,6 +48,7 @@ import{titleNamesTask}from'../window-title';
 import{ackIntent,appendFixtureQuestion,enablePersonalFixture,personalMessageFlags,recordAcknowledgment,reviseFixtureQuestion}from'../personal';
 import{fingerprint,nativeQuoteContext}from'../personal-schema';
 import{readBy}from'../read-marks';
+import{whenQuiet}from'../pace';
 import{escapeHtml as esc}from'../plain-links';
 import{type Local}from'../storage';
 import{draftKept,editKept,messageKept,mostTyped,type Kept}from'../record-undo';
@@ -58,12 +60,12 @@ import{isCloseAsk,isDeny}from'../message-intent';
 import{AGAIN_POPUP,bindDeny,checkDenyWords,denialIds,denyMark,denyNoticed,setDeny}from'./deny';
 import{painted}from'./show-first';
 import{afterRender,beforeRender,focusField,holdStill,justSent,refocus,returnTo,revealContent,type KeptPlace}from'./scroll-keeper';
-import{bindBoxResize,fit as fitBox}from'./box-resize';
+import{bindBoxResize}from'./box-resize';
 import{bindMessageLook}from'./message-look';
-import{ASSISTANT_GLYPH,askAssistant,assistantCost,assistantModels,assistantState}from'./assistant';
+import{ASSISTANT_GLYPH,askAssistant,assistantCost,assistantModels,assistantReady,assistantState}from'./assistant';
 import{assistantOffered}from'./assistant-offer';
 import{copyText}from'./copy-box';
-import{messagesShown,reveal}from'./panels';
+import{reveal}from'./panels';
 import{joinThreads,setJoins,splitThread,threadOf}from'../thread-join';
 import{checkChoices,checkMenuItem,holdCheck,taskFromMessage}from'./message-checks';
 import{HELP_NAME}from'../help-bot';
@@ -72,7 +74,7 @@ import{typingPause}from'../gather';
 import{forgetTyped}from'./typed-log';
 import{drawn,lastShown,overStored,sentElsewhere,settled,shows,unseen,writtenElsewhere}from'./typed-over';
 import{diaryQuestion,readersHere,readersSay}from'./diary-readers';
-const CLOCK='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>',SEND='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg>',CLOSE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>',LIVE=orderGlyph('urgency');
+const CLOCK='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>',SEND=POST_GLYPH,CLOSE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>',LIVE=orderGlyph('urgency');
 let nativeBatchSelected=true;
 // The working card open across redraws, and whether Ask for an ETA held focus.
 let workingCard:string|null=null,etaFocused=false;
@@ -103,8 +105,7 @@ const chosenTo=(workspace:string,task:string):MessageRecipient|undefined=>{
  const to=toChoice?.workspace===workspace&&toChoice.task===task?toChoice.to:keptTo(workspace,task);
  return to==='diary'&&answering(workspace,task)?undefined:to;
 };
-const ME_KEYS=/Mac|iP(hone|ad|od)/.test(globalThis.navigator?.platform??'')?'⌥M':'Alt+M';
-// The To the composer shows when nothing is chosen: where the keys and the Myself button go back to.
+// The To the composer shows when nothing is chosen: where the keys for Myself and Diary go back to.
 let derivedTo:{workspace:string;task:string;to:MessageRecipient|undefined}|null=null;
 const boxText=():string=>textareaFieldText(document.getElementById('message-draft') as HTMLTextAreaElement);
 function pickTo(to:Choice,focus:string):void{
@@ -128,10 +129,12 @@ function toggleTo(own:'owner'|'diary',focus:string):void{
 }
 // The draft on a task is marked as for the diary while that is its To (conversation.ts setDraftDiary).
 const keepDraftDiary=(w:Workspace,task:string):boolean=>setDraftDiary(w,task,composerTo(w.id,task)==='diary');
-let toKeyBound=false;
+let toKeyBound=false,denyToggle:()=>void=()=>{};
 function bindToKey():void{
  if(toKeyBound)return;toKeyBound=true;
  document.addEventListener('command-to-diary',()=>toggleTo('diary','message-draft'));
+ document.addEventListener('command-to-me',()=>toggleTo('owner','message-draft'));
+ document.addEventListener('command-deny',()=>{const row=document.querySelector('#choice-open,#deny-chip');if(!row)return;if(!row.getClientRects().length)focusField(document.getElementById('message-draft'),'command');denyToggle();});
  addEventListener('keydown',e=>{
   if(e.code!=='KeyM'||!e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||e.isComposing||document.querySelector('dialog[open]'))return;
   if(!document.getElementById('message-to'))return;
@@ -144,7 +147,9 @@ function toHealth(to:MessageRecipient|undefined,task:string):{line:string;warnin
  const r=to&&to!=='owner'?recipientOf(to):null;if(!r)return{line:'',warning:''};
  const gid=r.gid??connectionFor(local.workspace,connectedGrants(),r.persona,task)?.gid,c=gid===undefined?undefined:contactFor(gid);
  if(!c)return{line:'',warning:''};
- const how=healthText(gid!,recipientName(to!,task,false),c);
+ const how=healthText(gid!,recipientName(to!,task,false),c),wake=wakingFor(gid!);
+ if(wake&&!wake.failed)return{line:`<span class="to-health" data-wake data-listening="true" title="${esc(how)}">${esc(wake.short)}</span>`,warning:''};
+ if(wake)return{line:'',warning:`<p class="to-warning" role="status" data-not-listening>${esc(how)}</p>`};
  return c.listening?{line:`<span class="to-health" data-listening="true">${esc(how)}</span>`,warning:''}:{line:'',warning:`<p class="to-warning" role="status" data-not-listening>${esc(how)}. This will show as unanswered at once.</p>`};
 }
 // A recipient by name and picture: Myself, Diary, a persona (the connection that covers the task), or one connection by its grant.
@@ -168,24 +173,11 @@ const noReplyOn=(workspace:string,task:string,text:string):boolean=>!toAgent(wor
 const blockingAuto=(workspace:string,task:string,text:string):boolean=>toAgent(workspace,task)&&!isDeny(text)&&!noReplyOn(workspace,task,text);
 const blockingOn=(workspace:string,task:string,text:string):boolean=>toAgent(workspace,task)&&noReplyOn(workspace,task,text)?false:said.get(saidKey(workspace,task))?.blocking??blockingAuto(workspace,task,text);
 const choiceHere=(workspace:string,task:string,text:string):ReplyChoice=>choiceNow({agent:toAgent(workspace,task),deny:isDeny(text),noReply:noReplyOn(workspace,task,text),blocking:blockingOn(workspace,task,text)});
-const phone=():boolean=>!!globalThis.matchMedia?.('(max-width:759px)').matches;
-// On a phone the message box is one row until it is typed in; it stays open until something outside it is pressed or focused, so
-// a press on one of its own buttons never finds them moved.
-let boxOpen:string|null=null,pressing=false,shut=false;
-function openBox(target:EventTarget|null,typing:boolean):void{
- const form=document.querySelector<HTMLElement>('#message-form'),inside=!!form&&target instanceof Node&&form.contains(target);
- if(typing&&inside&&(target as Element).id==='message-draft')boxOpen=form!.dataset.conversationTask??null;else if(inside)return;
- // Nor does what is pressed elsewhere move from under the finger: the box shuts once the press is over.
- else if(pressing){shut=true;return;}else boxOpen=null;
- const was=!!form?.hasAttribute('data-open');form?.toggleAttribute('data-open',boxOpen!==null);
- // A row more or less under the box is that much less or more room for one made taller (box-resize.ts).
- if(form&&was!==(boxOpen!==null))fitBox();
+function keptPost(w:Workspace,task:string,post:Reply):{workspace:Workspace;replyTo:string|null}{
+ const workspace=withAgentPosts(w,connectionReplies(task),replyOwner())??w;
+ return{workspace,replyTo:workspace.messages?.some(m=>m.id===post.id&&m.taskId===task)?post.id:null};
 }
-globalThis.document?.addEventListener?.('focusin',e=>openBox(e.target,true),true);
-globalThis.document?.addEventListener?.('pointerdown',e=>{pressing=true;shut=false;openBox(e.target,false);},true);
-for(const end of ['pointerup','pointercancel'])globalThis.document?.addEventListener?.(end,()=>setTimeout(()=>{pressing=false;if(shut&&!document.activeElement?.closest('#message-form'))openBox(null,false);shut=false;},300),true);
-globalThis.document?.addEventListener?.('focusout',e=>{if(!e.relatedTarget)setTimeout(()=>{if(!pressing&&!document.activeElement?.closest('#message-form'))openBox(null,false);},120);},true);
-// Whether the box holds something the › beside it would send: words, a picture, or one still being added.
+const agentTo=(post:Reply,to:MessageRecipient|undefined):MessageRecipient|undefined=>{const persona=Object.keys(AGENT_PERSONAS).find(p=>AGENT_PERSONAS[p]===post.author);return to??(persona?`agent:${persona}` as MessageRecipient:undefined);};
 const toSend=(task:string,text:string):boolean=>!!text.trim()||!!draftFor(local.workspace,task)?.images?.length||attaching(task);
 let replyPost:{key:string;aim:string;text:string;to:MessageRecipient|undefined;live:boolean;noReply:boolean;id:string}|null=null;
 let opened=new Set<string>(),lineWords=new Map<string,{author:string;text:string}[]>(),lineOf=new Map<string,string>(),rootOf=new Map<string,string>();
@@ -197,7 +189,7 @@ const openedLines=new Map<string,Set<string>>();
 // choosing by tap, after a long press.
 let picked={ids:new Set<string>(),anchor:null as string|null,touch:false};
 // connect: in the hosted build the message box's own To ends with Connect an agent…, which opens Account's agents and leaves the To as it was.
-const toSelect=(id:string,options:readonly Choice[],value:Choice|undefined,attr:string,task:string,withWrote=true,connect=false)=>`<select ${attr} id="${esc(id)}" aria-label="Send to">${value===undefined?'<option value="" selected disabled>Choose…</option>':''}${options.map(o=>`<option value="${esc(o)}"${o===value?' selected':''}>${esc(recipientName(o,task,withWrote))}</option>`).join('')}${globalThis.TASKANDEYE_HOSTED&&connect?'<option value="connect">Connect an agent…</option>':''}</select>`;
+const toSelect=(id:string,options:readonly Choice[],value:Choice|undefined,attr:string,task:string,withWrote=true,connect=false)=>`<select ${attr} id="${esc(id)}" aria-label="Send to">${value===undefined?'<option value="" selected disabled>Choose…</option>':''}${options.map(o=>`<option value="${esc(o)}"${o===value?' selected':''}>${esc(recipientName(o,task,withWrote))}</option>`).join('')}${globalThis.TASKANDEYE_HOSTED&&connect&&!aiHidden()?'<option value="connect">Connect an agent…</option>':''}</select>`;
 const sentTo=(to:MessageRecipient|undefined,task:string,editable?:{id:string;options:readonly MessageRecipient[]},quiet=false)=>{
  const arrow='<span class="avatar-arrow" aria-hidden="true">→</span>',name=to&&recipientName(to,task,false),diary=to==='diary',note=to==='owner'&&!quiet||diary,tag=(note?' data-note':'')+(diary?' data-diary':''),words=note?`<span class="message-note">${esc(name!)}</span>`:'';
  if(!editable)return to?`<span class="message-to"${quiet?' data-quiet':''}${tag} data-setting="agents" role="img" aria-label="To ${esc(name!)}" title="To ${esc(name!)}">${arrow}${recipientFace(to,task)}${words}</span>`:'';
@@ -295,13 +287,13 @@ function messageEditor(taskId: string, all: Message[]): string {
   return `<form id="edit-message-form" class="message-editor" ${editScope(w,m)}><h4>Edit message</h4>${nativeHumanMessage(w,m)?AMENDS:''}${e.stale?`<div class="edit-conflict"><p>The saved version changed. Compare it with your draft before saving.</p><strong>Current saved text</strong><p class="message-text">${esc(messageText(m))}</p>${rebaseButton(w,m,'Use this draft for current version')}</div>`:''}<label>Your edit<textarea id="edit-message-text" rows="4">${esc(e.text)}</textarea></label><p id="edit-draft-status" role="status">${e.failed===undefined?'Edit draft saved in this workspace.':e.failed?'Edit draft could not save. Keep this page open. Use Download unsaved text before reloading.':'Saving edit draft…'}</p><div class="tool-actions"><button type="submit" ${savingEdit||e.stale?'disabled':''}>Save edit</button><button type="button" id="discard-edit">Discard edit draft</button></div></form>`;
 }
 // Beta: the message box with the message being edited in it, in place of the draft, which comes back once the edit ends.
-function editBox(e:Editing,done:string,toLine:string,agent:boolean):string{
+function editBox(e:Editing,toLine:string,agent:boolean):string{
   const w=local.workspace,{m}=e;
-  return `<form id="message-form" data-conversation-workspace="${esc(w.id)}" data-conversation-task="${esc(m.taskId)}" ${editScope(w,m)}${boxOpen===m.taskId?' data-open':''}><div class="draft-reply edit-head"><p class="editing-what">Editing message</p>${nativeHumanMessage(w,m)?AMENDS:''}${e.stale?`<div class="edit-conflict"><p role="status">This message changed elsewhere. It now says:</p><p class="message-text">${esc(messageText(m))}</p>${rebaseButton(w,m,'Keep my version')}</div>`:''}</div>${done}${toLine}${agent?`<div class="reply-choice">${denyButton(isDeny(e.text))}</div>`:''}${RESIZE}<label${ownColour(w)}><span class="visually-hidden">Edit message</span><textarea id="message-draft" data-edit-id="${esc(m.id)}" data-conversation-workspace="${esc(w.id)}" data-conversation-task="${esc(m.taskId)}" rows="3" placeholder="Message">${esc(e.text)}</textarea>${LOOK}</label><p id="edit-draft-status" role="status"></p><div class="message-edit-actions"><button type="button" id="discard-edit">Cancel</button><button type="submit" class="primary" ${savingEdit||e.stale?'disabled':''}>Save</button></div></form>`;
+  return `<form id="message-form" data-conversation-workspace="${esc(w.id)}" data-conversation-task="${esc(m.taskId)}" ${editScope(w,m)}><div class="draft-reply edit-head"><p class="editing-what">Editing message</p>${nativeHumanMessage(w,m)?AMENDS:''}${e.stale?`<div class="edit-conflict"><p role="status">This message changed elsewhere. It now says:</p><p class="message-text">${esc(messageText(m))}</p>${rebaseButton(w,m,'Keep my version')}</div>`:''}</div>${toLine}${agent?`<div class="reply-choice">${denyButton(isDeny(e.text))}</div>`:''}${RESIZE}<label${ownColour(w)}><span class="visually-hidden">Edit message</span><textarea id="message-draft" data-edit-id="${esc(m.id)}" data-conversation-workspace="${esc(w.id)}" data-conversation-task="${esc(m.taskId)}" rows="3" placeholder="Message">${esc(e.text)}</textarea>${LOOK}</label><p id="edit-draft-status" role="status"></p><div class="message-edit-actions"><button type="button" id="discard-edit">Cancel</button><button type="submit" class="primary" ${savingEdit||e.stale?'disabled':''}>Save</button></div></form>`;
 }
 const UNSAVED_DRAFT='Draft could not save. Keep this page open. Use Download unsaved text before reloading.';
 // In the beta a line under the box would push it up as it is typed in: the notice says it all.
-const draftUnsaved=(e:unknown):void=>error(e,'Keep this page open.');
+const draftUnsaved=(e:unknown):void=>error(e,'Keep this page open.',document.getElementById('message-draft'));
 const LOOK='<span class="message-look" aria-hidden="true"></span>',ownColour=(w:Workspace):string=>{const c=participant(w,'owner')?.colour;return c?` data-colour="${esc(c)}"`:'';};
 const RESIZE='<div id="message-resize" class="message-resize" role="separator" aria-orientation="horizontal" aria-label="Resize message box" aria-controls="message-draft" tabindex="0" title="Drag to resize; double-click for automatic"></div>';
 const nativeAmendmentChoices=new Set<string>();
@@ -423,7 +415,7 @@ function recipient(w:Workspace,taskId:string,target:string|null,replies:Reply[])
   return defaultRecipient(w,connectedGrants(),w.tasks.find(t=>t.id===taskId)!,replies.filter(r=>!ownReply(r)).map(r=>r.author));
 }
 // done: the task's Done button, first in the message box's row on a phone, or '' where it is beside the title.
-export type Conversation={body:string;composer:(done:string)=>string;holdsDone:boolean;empty:boolean};
+export type Conversation={body:string;composer:()=>string;empty:boolean};
 globalThis.document?.addEventListener?.('click',e=>{
   const button=e.target instanceof Element?e.target.closest<HTMLElement>('[data-message-copy]'):null;if(!button)return;
   const id=button.dataset.messageCopy!,m=local.workspace.messages?.find(m=>m.id===id),text=m?messageText(m):allConnectionReplies().find(r=>r.id===id)?.text;
@@ -551,8 +543,8 @@ for(const e of drawn)if(!e.help&&whole.has(rootIn(e)))groups.set(rootIn(e),[...g
   const agentTo=toValue!==ASSISTANT&&recipientOf(toValue)!==null;
   const live=asking?'':agentTo||liveOn(taskId)||focusOn()?`<button type="button" id="live-mode" class="conversation-icon" aria-pressed="${liveOn(taskId)||breaksIn(taskId)}" aria-label="${focusOn()?'Urgent: waiting for the reply, and it breaks into your focus':'Live: waiting for the reply'}" title="${focusOn()?'Urgent: Next brings it first, even in a focus':'Live: Next brings the reply first'}">${LIVE}</button>`:'';
   const toShown=to===SELF?ownerShown():persona?personaShown(persona,taskId):undefined;
-  const readers=toValue==='diary'&&!asking?readersHere(taskId):'',health=readers?{line:'',warning:`<p class="diary-readers" role="status" data-diary-readers>${esc(readers)}.</p>`}:beta&&!asking?toHealth(toValue,taskId):{line:'',warning:''},note=toValue==='owner'&&!asking,own=note||toValue==='diary'&&!asking,named=toOptions.some(o=>recipientOf(o)),toLine=(shownChoices.length>1?`<div class="reply-recipient"${own?' data-note':''}${named?'':' data-alone'} data-setting="agents" role="group" aria-label="To ${esc(recipientName(shownChoice!,taskId))}"><span class="to-word">To</span> ${recipientFace(shownChoice!,taskId)}${toSelect('message-to',shownChoices,shownChoice,'',taskId,true,true)}${health.line}${named?`<button type="button" id="to-me" class="to-me" aria-pressed="${note}" aria-keyshortcuts="Alt+M" title="${note?'To yourself, not sent to an AI. Press again to send to the agent':'Send this to yourself, not to an AI'} (${ME_KEYS})">${PI.person}<span>Myself</span></button>`:''}</div>`
-    :to?`<p class="reply-recipient" data-setting="agents" aria-label="To ${esc(toShown?.name??to)}"><span class="to-word">To</span> ${avatar(to,toShown)}<span>${esc(toShown?.name??to)}</span>${health.line}</p>`:'')+health.warning;
+  const readers=toValue==='diary'&&!asking?readersHere(taskId):'',health=readers?{line:'',warning:`<p class="diary-readers" role="status" data-diary-readers>${esc(readers)}.</p>`}:beta&&!asking?toHealth(toValue,taskId):{line:'',warning:''},blind=beta&&draft?.images?.length?asking?'Help can’t look at pictures. Take the picture off to ask.':toValue===ASSISTANT?'Assistant can’t see pictures. It answers your words alone.':'':'',note=toValue==='owner'&&!asking,own=note||toValue==='diary'&&!asking,named=toOptions.some(o=>recipientOf(o)),toLine=(shownChoices.length>1?`<div class="reply-recipient"${own?' data-note':''}${named?'':' data-alone'} data-setting="agents" role="group" aria-label="To ${esc(recipientName(shownChoice!,taskId))}"><span class="to-word">To</span> ${recipientFace(shownChoice!,taskId)}${toSelect('message-to',shownChoices,shownChoice,'',taskId,true,true)}${health.line}</div>`
+    :to?`<p class="reply-recipient" data-setting="agents" aria-label="To ${esc(toShown?.name??to)}"><span class="to-word">To</span> ${avatar(to,toShown)}<span>${esc(toShown?.name??to)}</span>${health.line}</p>`:'')+health.warning+(blind?`<p class="to-warning" role="status" data-no-pictures>${blind}</p>`:'');
   const cancel=beta?`<button type="button" id="cancel-reply" class="conversation-icon" aria-label="Remove reply target" title="Remove reply target">${CLOSE}</button>`:'<button type="button" id="cancel-reply">Remove reply target</button>';
   const replying=original?`<div class="draft-reply">${quoteContext(w,draft!,original,aim?.id===original.id?aim.quote:'')}${draft?.replyRevision&&draft.replyRevision!==messageRevision(original)?'<p role="status">The reply target has a newer revision. Review it and choose Reply again before saving. Your text is kept.</p>':''}${cancel}</div>`
     :aimed?`<div class="draft-reply"><p class="reply-context">${replyLine(ownReply(aimed)?SELF:aimed.author,aim!.quote||firstLine(aimed.text),ownReply(aimed)?ownerShown():agentShown(aimed.gid))}</p>${cancel}</div>`:'';
@@ -563,7 +555,7 @@ for(const e of drawn)if(!e.help&&whole.has(rootIn(e)))groups.set(rootIn(e),[...g
     <div id="message-move-popover" class="message-move-popover" role="dialog" aria-label="Move to another task" popover="auto"></div>
     ${AGAIN_POPUP}
     <section id="native-quote-popover" class="native-quote-popover" popover="auto" role="dialog" aria-label="Original message" tabindex="-1"${''}></section>${panels}
-    </section>`,empty:!!empty,holdsDone:(phone())&&messagesShown()&&!inNativeMode()&&composerMode!=='batch',composer:done=>(inNativeMode()?forcedBatch?'':`<div class="reply-composer-mode" role="group" aria-label="Reply composer mode"><button id="composer-batch" aria-pressed="${nativeBatchSelected}" ${w.editDrafts?.length?'disabled':''}>Batch</button><button id="composer-task" aria-pressed="${!nativeBatchSelected}" ${w.editDrafts?.length?'disabled':''}>This task</button></div>`:composerPicker(w))+(composerMode==='batch'?(inNativeMode()?nativeBatchComposer({workspaceId:w.id,view:workspaceView,selectedID:taskId,visibleHead:nativeNodeHead(taskId)}):batchComposer(w)):editing?editBox(editing,done,toLine,!inNativeMode()&&agentTo):`<form id="message-form" data-conversation-workspace="${esc(w.id)}" data-conversation-task="${esc(taskId)}"${boxOpen===taskId?' data-open':''}>${toValue==='diary'&&!asking?diaryQuestion():''}${replying}${done}${toLine}${toValue===ASSISTANT&&!asking?assistantModels():(!inNativeMode())&&toValue!==undefined&&toValue!=='diary'&&!asking?replyChoice(choiceHere(w.id,taskId,buffer?.text??draft?.text??''),recipientOf(toValue)!==null,recipientName(toValue,taskId,false)):''}${RESIZE}<label${beta?ownColour(w):''}>${beta?'<span class="visually-hidden">Message</span>':'Message'}<textarea id="message-draft" data-conversation-workspace="${esc(w.id)}" data-conversation-task="${esc(taskId)}" rows="3" placeholder="${asking?'Ask Help about Task&amp;I':'Message'}">${esc(buffer?.text ?? draft?.text ?? '')}</textarea>${beta?LOOK:''}</label>${inNativeMode()?'':draftImages(draft?.images)}${inNativeMode()?'':attachStatus(taskId)}<p id="draft-status" role="status">${''}</p><div class="message-form-actions">${`<button type="submit" class="primary post-message" aria-label="Post" title="Post" ${sendingMessage?'disabled':''}>${SEND}</button><button type="button" id="post-next" class="primary post-message" aria-label="Next" title="Next" data-send="Send and next (${applePlatform()?'⌘Return':'Ctrl+Enter'})" aria-keyshortcuts="${applePlatform()?'Meta':'Control'}+Enter"${!asking&&toSend(taskId,buffer?.text??draft?.text??'')?' data-sends=""':''}><svg class="next-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V4M4.5 9.5 10 4l5.5 5.5"/></svg>${NEXT_GLYPH}</button>${live}`}${inNativeMode()||w.nativeLive||asking?'':`<input type="file" id="message-image-input" class="visually-hidden" tabindex="-1" aria-hidden="true" aria-label="Add image" accept="${IMAGE_ACCEPT}" multiple>`}</div></form>`)};
+    </section>`,empty:!!empty,composer:()=>(inNativeMode()?forcedBatch?'':`<div class="reply-composer-mode" role="group" aria-label="Reply composer mode"><button id="composer-batch" aria-pressed="${nativeBatchSelected}" ${w.editDrafts?.length?'disabled':''}>Batch</button><button id="composer-task" aria-pressed="${!nativeBatchSelected}" ${w.editDrafts?.length?'disabled':''}>This task</button></div>`:composerPicker(w))+(composerMode==='batch'?(inNativeMode()?nativeBatchComposer({workspaceId:w.id,view:workspaceView,selectedID:taskId,visibleHead:nativeNodeHead(taskId)}):batchComposer(w)):editing?editBox(editing,toLine,!inNativeMode()&&agentTo):`<form id="message-form" data-conversation-workspace="${esc(w.id)}" data-conversation-task="${esc(taskId)}">${toValue==='diary'&&!asking?diaryQuestion():''}${replying}${toLine}${toValue===ASSISTANT&&!asking?assistantModels():(!inNativeMode())&&toValue!==undefined&&toValue!=='diary'&&!asking?replyChoice(choiceHere(w.id,taskId,buffer?.text??draft?.text??''),recipientOf(toValue)!==null,recipientName(toValue,taskId,false)):''}${RESIZE}<label${beta?ownColour(w):''}>${beta?'<span class="visually-hidden">Message</span>':'Message'}<textarea id="message-draft" data-conversation-workspace="${esc(w.id)}" data-conversation-task="${esc(taskId)}" rows="3" placeholder="${asking?'Ask Help about Task&amp;I':'Message'}">${esc(buffer?.text ?? draft?.text ?? '')}</textarea>${beta?LOOK:''}</label>${inNativeMode()?'':draftImages(draft?.images)}${inNativeMode()?'':attachStatus(taskId)}<p id="draft-status" role="status">${''}</p><div class="message-form-actions">${`<button type="submit" class="primary post-message" aria-label="Post" title="Post" ${sendingMessage?'disabled':''}>${SEND}</button><button type="button" id="post-next" class="primary post-message" aria-label="Next" title="Next" data-send="Send and next (${applePlatform()?'⌘Return':'Ctrl+Enter'})" aria-keyshortcuts="${applePlatform()?'Meta':'Control'}+Enter"${!asking&&toSend(taskId,buffer?.text??draft?.text??'')?' data-sends=""':''}><svg class="next-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V4M4.5 9.5 10 4l5.5 5.5"/></svg>${NEXT_GLYPH}</button>${live}`}${inNativeMode()||w.nativeLive||asking?'':`<input type="file" id="message-image-input" class="visually-hidden" tabindex="-1" aria-hidden="true" aria-label="Add image" accept="${IMAGE_ACCEPT}" multiple>`}</div></form>`)};
 }
 export function bindPersonal():void {
   on('enable-personal','click',async()=>{await viewCommit(current=>enablePersonalFixture(current.workspace)?{...current,dirty:true}:null,true);render();});
@@ -610,8 +602,8 @@ function jumpTo(id:string,from:string|undefined):boolean {
   if(taskId!==selected){selectTask(taskId,m&&id);go();showFlash();return true;}
   openWithin(taskId,{from,to:id});
   const back=document.getElementById('task-back');
-  if(!back||!cardOf(id)){render();return true;}
-  for(const name of ['aria-label','title'])back.setAttribute(name,'Back to the message');
+  if(!cardOf(id)){render();return true;}
+  for(const name of ['aria-label','title'])back?.setAttribute(name,'Back to the message');
   document.getElementById('task-forward')?.remove();showFlash();return true;
 }
 // The line under the title that says an agent needs an answer (task-view.ts): to what it asked, bringing hidden messages back for this task.
@@ -1177,7 +1169,7 @@ bindToKey();
       }
     } catch(e) { if(selected===id&&local.workspace.id===workspaceId&&wasPending!==!!text.trim())refreshArchiveAvailability();if(draftBuffers.get(key)?.sequence===sequence) draftBuffers.get(key)!.failed=true;  draftUnsaved(e); }});
   });
-  on('message-draft','blur',()=>void composerDrafts.flush());
+  on('message-draft','blur',()=>{const kept=holdWrite();void whenQuiet(0,1500).then(()=>composerDrafts.flush()).finally(kept);});
   document.querySelectorAll<HTMLButtonElement>('[data-message-visibility]').forEach(button=>{
     const id=selected!,workspaceId=local.workspace.id,view=workspaceView,messageId=button.dataset.messageVisibility!,withdrawn=button.dataset.withdraw==='true';
     const shown=local.workspace.messages!.find(m=>m.id===messageId&&m.taskId===id)!;
@@ -1221,7 +1213,6 @@ bindToKey();
     if(globalThis.TASKANDEYE_HOSTED&&select.value==='connect'){select.value=select.querySelector<HTMLOptionElement>('option[selected]')?.value??'';connectAgent();return;}
     pickTo(select.value as Choice,'message-to');
   });
-  on('to-me','click',()=>{if(view===workspaceView)toggleTo('owner','to-me');});
   document.querySelectorAll<HTMLSelectElement>('[data-message-to]').forEach(select=>{
     const id=selected!,workspaceId=local.workspace.id,messageId=select.dataset.messageTo!;
     select.onchange=()=>{if(!select.isConnected||view!==workspaceView||!select.value)return;select.disabled=true;
@@ -1324,9 +1315,10 @@ bindToKey();
       const aim=aimFor(workspaceId,id),replyTo=draftFor(local.workspace,id)?.replyTo??null,to=composerTo(workspaceId,id),live=liveOn(id),assistant=to===ASSISTANT,noReply=(to!==undefined)&&noReplyOn(workspaceId,id,text);
       const blocks=blockingOn(workspaceId,id,text),blocking=blocks===blockingAuto(workspaceId,id,text)?undefined:blocks;
       if(assistant&&!text.trim())throw new Error('Write your question first: Assistant can’t see pictures.');
-      if(aim&&to!=='diary'&&!assistant&&replyTo===null&&connectionReplies(id).some(r=>r.id===aim.id)){
+      if(assistant&&!await assistantReady()){if(waiting&&!composerDrafts.has(key))composerDrafts.schedule(key,waiting);return false;}
+      const post=aim&&to!=='diary'&&!assistant&&replyTo===null?connectionReplies(id).find(r=>r.id===aim.id):undefined,pictures=!!draftFor(local.workspace,id)?.images?.length;
+      if(aim&&post&&!pictures){
         if(!text.trim())throw new Error('Write a message before saving. Your draft is kept.');
-        if(draftFor(local.workspace,id)?.images)throw new Error('A reply to an agent carries text only. Remove the images or the reply target; your draft is kept.');
         const body=quoteReply(aim.quote,text),was=draftFor(local.workspace,id)?.text??'';
         checkAgentReply(body);
         if(sentElsewhere(field,text,was)){refused=true;shows(field,was);throw new Error('Already sent or changed in another tab.');}
@@ -1354,15 +1346,16 @@ bindToKey();
       let theirs='';
       await viewCommit(current=>{
         if(view!==workspaceView||current.workspace.id!==workspaceId) throw new Error('The workspace changed. Your message was not submitted.');
-        const replyTo=draftFor(current.workspace,id)?.replyTo??null,under=draftFor(current.workspace,id)?.text??'';
+        const kept=post?keptPost(current.workspace,id,post):null;if(kept)current={...current,workspace:kept.workspace};
+        const replyTo=kept?kept.replyTo:draftFor(current.workspace,id)?.replyTo??null,under=draftFor(current.workspace,id)?.text??'';
         // The text stays in the box; the field now knows what is stored, so Send pressed again sends it.
         if(sentElsewhere(field,text,under)){refused=true;shows(field,under);throw new Error('Already sent or changed in another tab.');}
         theirs=unseen(field,text,under,before);
-        setMessageDraft(current.workspace,id,replyTo!==null&&aim?.id===replyTo?quoteReply(aim.quote,text):text,replyTo);const saved=submitMessageDraft(current.workspace,id,Date.now(),to,live,noReply,blocking); savedId=saved.id;
+        setMessageDraft(current.workspace,id,aim&&(kept||aim.id===replyTo)?quoteReply(aim.quote||(kept&&!kept.replyTo?firstLine(post!.text):''),text):text,replyTo);const saved=submitMessageDraft(current.workspace,id,Date.now(),kept?agentTo(post!,to):to,live,noReply,blocking); savedId=saved.id;
         if(theirs)setMessageDraft(current.workspace,id,theirs,null,undefined,null);
         return {...current,dirty:true};
       },true);
-      if((aim?.id===replyTo||assistant)&&replyAim===aim)replyAim=null;
+      if((aim?.id===replyTo||post||assistant)&&replyAim===aim)replyAim=null;
       chosenDone(to);if(assistant&&savedId)void askAssistant(savedId);
       const buffered=draftBuffers.get(key); if(buffered && buffered.sequence<=sequenceAtSubmit && buffered.text===text) draftBuffers.delete(key);
       if(to!=='diary'&&liveOn(id))setLive(id,true);
@@ -1382,8 +1375,8 @@ bindToKey();
     setDeny(field,c==='deny'&&toAgent(workspaceId,id));refreshChoice(choiceHere(workspaceId,id,textareaFieldText(field)));
   };
   bindReplyChoice(choose);
-  // Pressed again, Deny goes back to what it was before: the usual.
-  on('deny-chip','click',()=>{const field=document.getElementById('message-draft') as HTMLTextAreaElement,on=isDeny(textareaFieldText(field));if(boxEdit||on)setDeny(field,!on);else choose('deny');});
+  // By its keys, and in the edit box by its button. Pressed again, Deny goes back to what it was before: the usual.
+  denyToggle=()=>{const field=document.getElementById('message-draft') as HTMLTextAreaElement,on=isDeny(textareaFieldText(field));if(boxEdit||on)setDeny(field,!on);else choose('deny');};on('deny-chip','click',denyToggle);
   on('live-mode','click',()=>{
     const id=document.querySelector<HTMLFormElement>('#message-form')!.dataset.conversationTask!,live=!(liveOn(id)||breaksIn(id));
     setLive(id,live);void setBreakIn(id,live).catch(error);render();document.getElementById('live-mode')?.focus({preventScroll:true});message(live?'Live for 30 minutes after your last message: Next brings the reply first.':'Live off.');

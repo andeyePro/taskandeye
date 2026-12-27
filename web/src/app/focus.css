@@ -34,7 +34,7 @@ body[data-profile=beta] .outline-row.in-focus .task-row-title{color:var(--accent
 #focus-left button:hover{background:var(--field);color:var(--ink)}#focus-left span{min-width:0;overflow-wrap:anywhere}#focus-left small{font-size:var(--t-small);color:var(--soft)}
 @media(max-width:759px){#focus-left button{min-height:44px;align-items:center}}
 @media(min-width:760px){
- body[data-profile=beta] .workspace-toolbar>#notice>.focus-left-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--t-small);line-height:15px;white-space:normal}
+ body[data-profile=beta] .workspace-toolbar>#notice>.focus-left-text{font-size:var(--t-small)}
  body[data-profile=beta] .workspace-toolbar>#notice:has(>.focus-left-text)>.next-prompt-actions{order:0}body[data-profile=beta] .workspace-toolbar>#notice>.focus-left-text~button:not([data-focus-left]),body[data-profile=beta] .workspace-toolbar>#notice>.focus-left-text~* button:not([data-focus-left]){min-height:26px;padding-block:0;font-size:var(--t-body)}
  body[data-profile=beta] .workspace-toolbar:has(#focus-left:not([hidden])){z-index:5}
  body[data-profile=beta] .workspace-toolbar>#notice>#focus-left{position:absolute;z-index:6;top:calc(100% + 4px);right:0;width:min(420px,90vw);padding:var(--g-8);border-radius:var(--r-12);background:var(--raised);color:var(--ink);box-shadow:var(--lift);white-space:normal}

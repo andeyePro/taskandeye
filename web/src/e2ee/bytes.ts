@@ -22,24 +22,34 @@ export const randomBytes = (n: number): Bytes => crypto.getRandomValues(new Uint
 export const copy = (b: Uint8Array): Bytes => new Uint8Array(b);
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const CODES = utf8(B64), VALUES = new Int8Array(128).fill(-1);
+for (let i = 0; i < 64; i++) VALUES[CODES[i]] = i;
 export function b64url(bytes: Uint8Array): string {
-  let out = '';
-  for (let i = 0; i < bytes.length; i += 3) {
-    const n = (bytes[i] << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0);
-    const chars = B64[(n >> 18) & 63] + B64[(n >> 12) & 63] + B64[(n >> 6) & 63] + B64[n & 63];
-    out += chars.slice(0, Math.min(4, Math.ceil(((bytes.length - i) * 8) / 6)));
+  const n = bytes.length, out = new Uint8Array(Math.ceil((n * 4) / 3));
+  let at = 0, i = 0;
+  for (; i + 2 < n; i += 3) {
+    const x = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+    out[at++] = CODES[x >> 18]; out[at++] = CODES[(x >> 12) & 63]; out[at++] = CODES[(x >> 6) & 63]; out[at++] = CODES[x & 63];
   }
-  return out;
+  if (i < n) {
+    const x = (bytes[i] << 16) | ((bytes[i + 1] ?? 0) << 8);
+    out[at++] = CODES[x >> 18]; out[at++] = CODES[(x >> 12) & 63];
+    if (i + 1 < n) out[at++] = CODES[(x >> 6) & 63];
+  }
+  return decoder.decode(out);
 }
 export function fromB64url(text: string, length?: number): Bytes {
-  if (typeof text !== 'string' || !/^[A-Za-z0-9_-]*$/.test(text) || text.length % 4 === 1) throw new FormatError('Not base64url without padding.');
+  const bad = () => new FormatError('Not base64url without padding.');
+  if (typeof text !== 'string' || text.length % 4 === 1) throw bad();
   const out = new Uint8Array(Math.floor((text.length * 6) / 8));
   let bits = 0, value = 0, at = 0;
-  for (const c of text) {
-    value = (value << 6) | B64.indexOf(c); bits += 6;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i), six = code < 128 ? VALUES[code] : -1;
+    if (six < 0) throw bad();
+    value = ((value << 6) | six) & 0xffff; bits += 6;
     if (bits >= 8) { bits -= 8; out[at++] = (value >> bits) & 255; }
   }
-  if (b64url(out) !== text) throw new FormatError('Non-canonical base64url.');
+  if (value & ((1 << bits) - 1)) throw new FormatError('Non-canonical base64url.');
   if (length !== undefined && out.length !== length) throw new FormatError(`Expected ${length} bytes.`);
   return out;
 }

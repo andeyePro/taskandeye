@@ -25,6 +25,7 @@ export async function releaseAssets(directory) {
   await writeFile(join(directory,'sw.js'),`const CACHE=${JSON.stringify(cache)};
 const ASSETS=${JSON.stringify(assets)};
 const absolute=path=>new URL(path,self.registration.scope).href;
+const fresh=async response=>new Response(await response.arrayBuffer(),{status:response.status,statusText:response.statusText,headers:response.headers});
 async function verified(response,hash){
   if(!response.ok)throw new Error('Asset unavailable');
   const bytes=await response.clone().arrayBuffer();
@@ -32,11 +33,19 @@ async function verified(response,hash){
   if(actual!==hash)throw new Error('Asset changed');
   return response;
 }
+// The page of the release that last opened the tasks here, kept by that page (src/app/keep-build.ts). It opens when there is no
+// connection, before this worker's own, which can be older: a page from the network can be a newer release than this worker,
+// whose successor may not finish installing. BEFORE is that page as it was when this worker began to install.
+const OPENED='taskandeye-opened',PAGE=absolute('./index.html?opened'),BEFORE=absolute('./index.html?opened-before');
+const openedPage=async()=>await (await caches.match(PAGE))?.text()??'';
 self.addEventListener('install',event=>event.waitUntil((async()=>{
-  const entries=await Promise.all(Object.entries(ASSETS).map(async([path,hash])=>[absolute(path),await verified(await fetch(absolute(path),{cache:'no-store'}),hash)]));
+  const before=await openedPage();
+  // What a page of this release already brought here is not downloaded again: on a poor connection that is most of the update.
+  const entries=await Promise.all(Object.entries(ASSETS).map(async([path,hash])=>[absolute(path),await verified((path.includes('?v=')&&await caches.match(absolute(path)))||await fetch(absolute(path),{cache:'no-store'}),hash)]));
   const cache=await caches.open(CACHE);
+  await cache.put(BEFORE,new Response(before));
   // A host that redirects /index.html to / hands back a redirected response, which a navigation refuses: store the bytes afresh.
-  await Promise.all(entries.map(async([url,response])=>cache.put(url,new Response(await response.arrayBuffer(),{status:response.status,statusText:response.statusText,headers:response.headers}))));
+  await Promise.all(entries.map(async([url,response])=>cache.put(url,await fresh(response))));
   await self.skipWaiting();
 })()));
 // Keep this release and the one before it, which tabs opened before the update may still use; delete older ones.
@@ -44,38 +53,58 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   const older=(await caches.keys()).filter(name=>name!==CACHE&&name.startsWith('taskandeye-release-'));
   await Promise.all(older.slice(0,-1).map(name=>caches.delete(name)));
+  // Downloaded after that page last opened, this release is the newer. One that opened meanwhile may be newer still: it stays.
+  const last=await openedPage();
+  if(last&&last===await (await (await caches.open(CACHE)).match(BEFORE))?.text())await (await caches.open(OPENED)).delete(PAGE);
   await self.clients.claim();
 })()));
+const needs=html=>{
+  const app=/app\\.js\\?v=([a-f0-9]{64})&amp;core=([a-f0-9]{64})/.exec(html),css=/app\\.css\\?v=[a-f0-9]{64}/.exec(html);
+  return app&&css?{app:app[1],urls:[app[0].replace('&amp;','&'),css[0],'core.wasm?v='+app[2]].map(name=>absolute('./'+name))}:null;
+};
+async function opened(){
+  const page=await caches.match(PAGE);
+  if(!page)return;
+  for(const url of needs(await page.clone().text()).urls)if(!await caches.match(url))return;
+  return page;
+}
+async function asset(url){
+  const cache=await caches.open(CACHE),kept=await cache.match(url)??await caches.match(url),version=new URL(url).searchParams.get('v');
+  if(kept)return kept;
+  if(!/^[a-f0-9]{64}$/.test(version))throw new Error('Invalid asset version');
+  const response=await verified(await fetch(url),version);
+  await cache.put(url,response.clone()).catch(()=>{});
+  return response;
+}
+// A page from the network counts as here once all it needs is here: its few lines can come through a connection too weak for the
+// rest. It is set aside for keep-build.ts, which keeps it if it opens the tasks. Nothing for a server error.
+async function arrive(network){
+  const response=await network;
+  if(response.status>=500&&response.status!==511)return;
+  const page=response.ok&&/html/.test(response.headers.get('content-type'))&&needs(await response.clone().text());
+  if(page){
+    await fresh(response.clone()).then(async copy=>(await caches.open(OPENED)).put(absolute('./index.html?page='+page.app),copy)).catch(()=>{});
+    await Promise.all(page.urls.map(asset));
+  }
+  return response;
+}
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
   if(event.request.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith('/api/')||url.pathname.startsWith('/auth/'))return;
   if(event.request.mode==='navigate'){
-    // A network that answers nothing (a train tunnel, one bar) would hold the page blank: after 4 s this release opens.
+    // A network that answers nothing (a train tunnel, one bar) would hold the page blank: after 4 s the release kept here opens,
+    // and what is still on its way is kept for the next opening.
     // A server error page opens this release too; any other answer, a redirect included, passes through, and so does a
     // 511 from a network that answers with its own login page (one that breaks TLS fails, and this release opens).
-    const cached=async()=>{const cache=await caches.open(CACHE);return (await cache.match(url.origin+url.pathname))??cache.match(absolute('./index.html'));};
+    const cached=async()=>{const cache=await caches.open(CACHE),index=absolute('./index.html'),path=url.origin+url.pathname;return (path!==index&&await cache.match(path))||await opened()||cache.match(index);};
     const network=fetch(event.request,{cache:'no-store'});
-    event.respondWith(Promise.race([network,new Promise(resolve=>setTimeout(resolve,4000))]).then(async response=>response&&(response.status<500||response.status===511)?response:await cached()??response??network).catch(cached));
+    const arrived=arrive(network);
+    event.waitUntil(arrived.catch(()=>{}));
+    event.respondWith(Promise.race([arrived,new Promise(resolve=>setTimeout(resolve,4000))]).catch(()=>{}).then(async response=>response??await cached()??network));
     return;
   }
-  const version=url.searchParams.get('v');
-  if(version&&/\\/(app\\.js|app\\.css|core\\.wasm)$/.test(url.pathname)){
-    event.respondWith((async()=>{
-      const cache=await caches.open(CACHE);
-      const cached=await cache.match(event.request);
-      if(cached)return cached;
-      for(const name of await caches.keys()){
-        if(name===CACHE||!name.startsWith('taskandeye-release-'))continue;
-        const previous=await (await caches.open(name)).match(event.request);
-        if(previous)return previous;
-      }
-      try{
-        if(!/^[a-f0-9]{64}$/.test(version))throw new Error('Invalid asset version');
-        const response=await verified(await fetch(event.request),version);
-        await cache.put(event.request,response.clone());
-        return response;
-      }catch{return new Response('',{status:503});}
-    })());
+  if(url.searchParams.get('v')&&/\\/(app\\.js|app\\.css|core\\.wasm)$/.test(url.pathname)){
+    event.respondWith(asset(url.href).catch(()=>new Response('',{status:503})));
     return;
   }
   if(Object.keys(ASSETS).some(path=>absolute(path)===url.href)){

@@ -1,6 +1,7 @@
 // Help: finds the parts of the guide that hold the words of a question (scripts/help-index.mjs makes the index as the app is
 // built). A fixed rule and no AI: the same question always gets the same answer. Plain data in and out, with nothing of a
 // browser's, so the native app can follow it.
+import{mentionsAi}from'./hide-ai';
 // opening: the words under a page's title, where the page has more. says: the sentences that can answer. text: all of it to read, a
 // block to a line, each with what it is first: a space for a paragraph, - or # for an item of a list or of steps, then for
 // what belongs to the item before it, $ for a command to copy and + for more words.
@@ -25,6 +26,8 @@ export function stem(word:string):string{
  }
  return w;
 }
+// The guide with AI hidden (hide-ai.ts): what is about it is left out, and so is each sentence elsewhere that mentions it.
+export const withoutAi=(index:HelpIndex):HelpIndex=>({...index,parts:index.parts.filter(p=>!mentionsAi(p.page,p.head,p.under??'',p.url.replace(/\W/g,' '))).map(p=>({...p,says:p.says.filter(s=>!mentionsAi(s)),text:p.text.filter(l=>!mentionsAi(l))})).filter(p=>p.says.length)});
 const stems=(text:string):string[]=>fold(text).split(' ').filter(Boolean).map(stem);
 const contentOf=(small:ReadonlySet<string>)=>(text:string):string[]=>fold(text).split(' ').filter(w=>w&&!small.has(w)).map(stem);
 
@@ -175,11 +178,12 @@ export function urgentHelp(index:HelpIndex,question:string):boolean{
 }
 // What Help says of itself, and where it has no answer. Its first words are said once, before its first answer.
 export const HELP_NAME='Help';
-export const helpFirst=(ai:boolean,person:boolean):string=>{
- const on=[...ai?['higher-carbon AI support']:[],...person?[`highest-carbon human support`]:[]].join(', or ');
- return `Hello, I’m Help. I’m a low-carbon, AI-free assistant that looks for your words in the guide.${on?` If I get it wrong, I can pass you on to ${on}.`:''} Your feedback will help us improve me and the guide.`;
+export const helpFirst=(ai:boolean,person:boolean,noAi=false):string=>{
+ if(noAi)return `Hello, I’m Help. I look for your words in the guide.${person?' If I get it wrong, I can pass you on to a person.':''} Your feedback will help us improve me and the guide.`;
+ const more=ai?` If I get it wrong, I can pass you on to higher-carbon AI support${person?', or highest-carbon human support':''}.`:person?' If I get it wrong, I can pass you on to a person.':' If I get it wrong, tell us what you were looking for.';
+ return `Hello, I’m Help. I’m a low-carbon, AI-free assistant that looks for your words in the guide.${more} Your feedback will help us improve me and the guide.`;
 };
-export const HELP_PLUS='For help that can think, Plus lets you connect an AI agent of your own.';
+export const HELP_PLUS='With Plus, I can also pass you on to AI support, or to a person.';
 export const HELP_NONE='I can’t find that in the guide. It may be there under a word I don’t know, so try one or two plain ones, such as “deadline” or “repeat”.';
 export const HELP_GUESS='I’m not sure about this one, but it may help.';
 export const HELP_GLAD='Thank you, I’m glad I could be of help.';

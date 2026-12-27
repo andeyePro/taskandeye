@@ -86,3 +86,12 @@ body[data-profile=beta] .hosted-agent-ask{display:flex;align-items:center;gap:va
 body[data-profile=beta] .hosted-agent-ask>span:not(.hosted-icon){flex:1;min-width:12em}
 body[data-profile=beta] .hosted-agent-ask .hosted-icon{color:var(--accent-ink)}
 @media(max-width:759px){body[data-profile=beta] .hosted-agent-ask button{min-height:44px}}
+/* Setting up a Claude that a message starts (wake-setup.ts): one thing to copy or paste at each step. */
+.hosted-content .hosted-wake-steps{display:grid;gap:var(--g-16);margin:0;padding-inline-start:var(--g-24)}
+.hosted-content .hosted-wake-steps button[data-wake-copy]{min-height:44px;margin:var(--g-4) 0;padding:0 var(--g-12)}
+.hosted-content .hosted-wake-steps .hosted-field{display:grid;gap:var(--g-4);margin-top:var(--g-8)}
+.hosted-content .hosted-wake-steps .hosted-field input{width:100%;min-height:44px;box-sizing:border-box;text-transform:none;letter-spacing:0}
+#hosted-wake-done[hidden],#hosted-wake-cancel[hidden]{display:none!important}
+.hosted-content .hosted-wake-try{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g-8);margin-top:var(--g-8)}
+.hosted-content .hosted-wake-try>[role=status]{flex:1 1 12em;min-width:0}
+.hosted-content .hosted-agents .hosted-wake-try{margin-top:0}

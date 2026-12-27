@@ -1,3 +1,4 @@
+import { copyRecord } from './copy-record';
 import { validate, upgradeWorkspace, type Workspace } from './model';
 import { copiesApart, validateLocal, equalRecord as same, type Local } from './storage';
 import { timerNeedsReview } from './timer-recovery';
@@ -18,6 +19,7 @@ export function begunAgain(local: Local, restores: Restored[] = []): boolean {
   if (local.restore !== undefined && taken < 0) return false;
   return restores.slice(taken + 1).some(r => r.version === 0) || !local.syncVersion && restores[taken]?.version === 0;
 }
+export const neverAgreed = (local: Local): boolean => local.syncScope?.startsWith('["hosted",') === true && !local.syncVersion && !local.base && local.restore === undefined;
 export const lastRestore = (result: SyncResult): string | undefined => result.restores?.at(-1)?.id;
 export function restoreTaken(local: Local, result: SyncResult): Local {
   const { restore: _, ...rest } = local, restore = lastRestore(result);
@@ -49,11 +51,13 @@ export const caughtUp = (head: Head, syncVersion: number): boolean => head.synce
 // The caller MUST durably save this frozen outbox before calling sync.
 export function prepareSync(input: Local): Local {
   // Saved conflict copies are not checked or copied again at each sync, when they are kept apart (storage.ts copiesApart).
-  const local = copiesApart() && input.recoveries ? { ...validateLocal({ ...input, recoveries: undefined }), recoveries: input.recoveries } : validateLocal(input);
+  // A workspace about to be sent is checked and copied just below (upgradeWorkspace), so not here too.
+  const known = !input.outgoing && input.dirty === true && Array.isArray(input.workspace?.tasks) ? input.workspace : undefined;
+  const local = copiesApart() && input.recoveries ? { ...validateLocal({ ...input, recoveries: undefined }, false, false, known), recoveries: input.recoveries } : validateLocal(input, false, false, known);
   if (local.outgoing || !local.dirty) return local;
   const workspace=upgradeWorkspace(local.workspace),operationId=crypto.randomUUID();
   answered.add(operationId);
-  return { ...local, workspace, outgoing: { operationId, baseVersion: local.syncVersion, workspace: structuredClone(workspace) } };
+  return { ...local, workspace, outgoing: { operationId, baseVersion: local.syncVersion, workspace: copyRecord(workspace) } };
 }
 // A device's new pending operation is noted by `note` (the hosted link's record of when it was made) before it is saved or sent.
 export function noteCreated(before: Local, after: Local, note?: (operationId: string) => void): Local {
@@ -102,7 +106,7 @@ export async function sync(sent: Local, token: string, request: typeof fetch = f
   try { workspace = result.workspace === null ? null : validate(result.workspace); } catch (e) { unknown(); throw e; }
   if (sent.outgoing && (result.version !== sent.outgoing.baseVersion + 1 || !same(workspace, sent.outgoing.workspace))) {
     unknown(); throw new Error('Sync receipt did not match the pending operation. It has been kept for retry.'); }
-  if (!sent.outgoing && sent.syncBound && workspace && workspace.id !== sent.workspace.id && !begunAgain(sent, result.restores)) throw new Error('This token points to a different workspace. Use the explicit load action after exporting a backup.');
+  if (!sent.outgoing && sent.syncBound && workspace && workspace.id !== sent.workspace.id && !neverAgreed(sent) && !begunAgain(sent, result.restores)) throw new Error('This token points to a different workspace. Use the explicit load action after exporting a backup.');
   const restores: Restored[] | undefined = result.restores, apart = sent.outgoing ? undefined : apartFrom(sent, restores);
   if (!sent.outgoing && result.version < sent.syncVersion && apart === undefined) throw new Error('The sync service has an older revision. Local data has been kept.');
   return { version: result.version, workspace, ...restores ? { restores } : {}, ...apart === undefined ? {} : { apart } };

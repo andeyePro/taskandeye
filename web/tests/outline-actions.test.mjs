@@ -10,6 +10,7 @@ const stubs={
  undo:`import{commit}from'state';export const undoable=(label,target,fn)=>commit(fn);`,
  outline:`export const phoneOutline=()=>false,refreshPicker=()=>{};`,
  'bulk-select':`export const bulkChosen=()=>[],bulkDragging=()=>false,bulkDrop=async()=>{},bulkSelected=()=>false,icon=()=>'',menuIcon=()=>'';`,
+ 'row-bar':`export const bindRowBar=()=>{},dropSlide=()=>{},endSlide=()=>{},holdRow=()=>false,overSlide=()=>{},selectSeveral=()=>{},sliding=()=>false,startSlide=()=>{};`,
  'native-project':`export const nativeProjectAvailable=()=>false,openNativeProject=()=>{};`,'native-owner':`export const inNativeMode=()=>false,nativeNodeHead=()=>'';`,
  'native-control':`export const submitNativeControl=()=>{},moveNativeTask=()=>{};`,capture:`export const openCapture=()=>{};`,
  focus:`export const FOCUS_ICON='',openFocusSheet=id=>globalThis.actionsHarness.focused.push(id);`,'task-share':`export const taskUrl=id=>'link:'+id;`,'task-drag-link':`export const carryTaskLink=(data,id)=>{data.id=id;};`,

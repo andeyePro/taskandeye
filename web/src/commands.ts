@@ -1,3 +1,4 @@
+import{aiHidden}from'./hide-ai';
 import{declareFeatures,timestamp,type Workspace}from'./model';
 
 // Where a command is used, and where its button can be pinned: the app's top bar, the open task's top bar, the message box.
@@ -6,12 +7,12 @@ export type Place=typeof PLACES[number];
 export const PLACE_NAMES:Record<Place,string>={app:'Top bar',task:'Task',message:'Message box'};
 // click: the control it presses, the first that is there; press: the keys an older handler answers, sent to the focused element;
 // needs, the control that must be there; act: app/commands.ts does it.
-export type Run={click:string}|{press:string;needs?:string}|{act:'palette'|'back'|'forward'|'backups'|'strategy'|'customize'|'account'|'email'|'focus'|'end-focus'|'priority'|'task-time'|'task-needs'|'expand-steps'|'collapse-steps'|'connect-subtree'|'wont-fit'|'diary'|'to-diary'|'check-denies'|'panel-side'|'panel-notes'|'panel-messages'};
+export type Run={click:string}|{press:string;needs?:string}|{act:'palette'|'back'|'forward'|'backups'|'strategy'|'customize'|'account'|'email'|'focus'|'end-focus'|'priority'|'task-time'|'task-needs'|'expand-steps'|'collapse-steps'|'connect-subtree'|'wont-fit'|'diary'|'to-diary'|'to-me'|'deny'|'new-task'|'check-denies'|'panel-side'|'panel-notes'|'panel-messages'};
 export type Command={id:string;name:string;place:Place;key:string;run:Run;legacy?:true;fixed?:true;when?:'hosted';words?:readonly string[];controls?:string;list?:true};
 
 export const COMMANDS:readonly Command[]=[
  {id:'palette',name:'All commands',place:'app',key:'Mod+KeyK',run:{act:'palette'},words:['palette','search','find','run','keys','shortcuts']},
- {id:'new-task',name:'New task',place:'app',key:'Alt+Shift+KeyN',run:{click:'#capture-link'},words:['add','create','capture']},
+ {id:'new-task',name:'New task',place:'app',key:'Alt+Shift+KeyN',run:{act:'new-task'},controls:'[data-command=new-task]',words:['add','create','capture']},
  {id:'next',name:'Next',place:'app',key:'Mod+Period',run:{click:'#next'},legacy:true,words:['my next task','what now']},
  {id:'next-in-list',name:'Next in list',place:'app',key:'Mod+Quote',run:{click:'#outline-next'},legacy:true,words:['down','outline']},
  {id:'back',name:'Back',place:'app',key:'Mod+BracketLeft',run:{act:'back'},controls:'#task-back',legacy:true,words:['previous','history']},
@@ -99,12 +100,15 @@ export const COMMANDS:readonly Command[]=[
  {id:'email-waiting',name:'Email: waiting for them',place:'task',key:'Mod+Shift+KeyU',run:{click:'[data-email-choice="waiting"]'},when:'hosted',words:['email','mail','reply']},
  {id:'send',name:'Send',place:'message',key:'Enter',run:{click:'#message-form .post-message'},legacy:true,fixed:true,words:['post','message']},
  {id:'send-and-next',name:'Send and next',place:'message',key:'Mod+Enter',run:{click:'#post-next'},legacy:true,words:['post','message','next']},
- {id:'note-to-self',name:'To Myself, and back',place:'message',key:'Alt+KeyM',run:{click:'#to-me'},legacy:true,words:['note to self','me','you','private','recipient']},
+ {id:'note-to-self',name:'To Myself, and back',place:'message',key:'Alt+KeyM',run:{act:'to-me'},controls:'#message-to',legacy:true,words:['note to self','me','you','private','recipient']},
  {id:'to-diary',name:'To Diary, and back',place:'message',key:'Mod+Shift+Comma',run:{act:'to-diary'},words:['journal','entry','private','recipient']},
- {id:'deny-if-wrong',name:'Deny if wrong',place:'message',key:'Alt+Shift+Slash',run:{click:'#deny-chip'},words:['tick','check','believe','confirm','no reply']},
+ {id:'deny-if-wrong',name:'Deny if wrong',place:'message',key:'Alt+Shift+Slash',run:{act:'deny'},controls:'#deny-chip,[data-reply-choice=deny]',words:['tick','check','believe','confirm','no reply']},
  {id:'attach',name:'Attach a picture',place:'message',key:'Alt+Shift+KeyU',run:{click:'#message-image-input'},words:['image','photo','screenshot','upload']},
  {id:'live',name:'Urgent message',place:'message',key:'Alt+Shift+Digit1',run:{click:'#live-mode'},words:['live','now','agent']},
 ];
+// Those that are only about agents, which Hide AI leaves out (hide-ai.ts).
+const ABOUT_AI=new Set(['waiting','check-denies','assign','agent-project','note-to-self','deny-if-wrong','live']);
+export const commandShown=(c:Command):boolean=>(c.when!=='hosted'||!!globalThis.TASKANDEYE_HOSTED)&&!(aiHidden()&&ABOUT_AI.has(c.id));
 export const commandById=(id:string):Command|undefined=>COMMANDS.find(c=>c.id===id);
 
 const CODE=/^(?:Key[A-Z]|Digit[0-9]|F(?:[1-9]|1[0-9])|Period|Comma|Slash|Backslash|Quote|Semicolon|BracketLeft|BracketRight|Minus|Equal|Backquote|Enter|Space|Backspace|Delete|Escape|Tab|Arrow(?:Left|Right|Up|Down)|Home|End|PageUp|PageDown)$/;

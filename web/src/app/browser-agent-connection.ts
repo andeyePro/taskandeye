@@ -11,7 +11,7 @@ import {taskEditStorageFailed} from './task-editor';
 import {arrivalRender,backgroundRender,commit,local,render,selected,workspaceView} from './state';
 import {ReadQueue,markRead,readUpTo} from '../read-marks';
 import {large} from '../gather';
-import {once} from '../share-work';
+import {once,sharedNow} from '../share-work';
 import type {ThreadMark} from '../thread-done';
 import type {Message,MessageRecipient} from '../model';
 import type {SearchReply} from '../search-occurrences';
@@ -35,6 +35,7 @@ export function showReplies(scope:string,workspace:string,replies:Reply[],owner?
  shownReplies=next;arrivalRender();
 }
 export const postTask=(taskId:string,post:string):string=>globalThis.TASKANDEYE_HOSTED?taskId:connectionReplies(taskId).find(r=>r.id===post)?.postedOn??taskId;
+export const replyOwner=():string=>shownReplies?.owner??accountInfo?.account?.accountId??'';
 export const ownReply=(r:Reply):boolean=>r.author===(shownReplies?.owner??accountInfo?.account?.accountId);
 // Every reply the connections hold, on the task each shows on (homed), once they are all loaded; none before.
 // With none, the same empty list each time: awaiting.ts works out what waits again only when these change, and a new one had
@@ -129,7 +130,7 @@ let inView:string|null=null,unreadMemo:{key:unknown[];value:ReadonlyMap<string,U
 function unread():ReadonlyMap<string,Unread>{
  const w=local.workspace,key=[w.messages,w.tasks,w.threadsDone,w.awaitingDismissals,w.noReplyReceipts,w.answeredElsewhere,w.readMarks,w.personal,w.nativeConversationVisibility,shownHere(),seenRecord(),[...passed].join()];
  if(unreadMemo&&key.every((k,i)=>k===unreadMemo!.key[i]))return unreadMemo.value;
- unreadMemo={key,value:unreadAnswers(w,nextConversation())};return unreadMemo.value;
+ unreadMemo={key,value:unreadAnswers(w,nextConversation(),sharedNow())};return unreadMemo.value;
 }
 // How many answers on a task this person has not had in view on any device, for the strip its hidden messages leave (panels.ts).
 export function newAnswers(task:string):number{
@@ -172,7 +173,7 @@ const leavePage=():void=>{screen.hide();void read.flush().then(wrote=>{if(wrote)
 export const leaveTask=():void=>screen.leave();
 addEventListener('pagehide',leavePage);
 for(const type of['focus','blur'])addEventListener(type,()=>{if(local)seeShown();});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')leavePage();else seeShown();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')leavePage();else if(local)seeShown();});
 document.addEventListener('phone-pane',seeShown);
 export const liveOn=(task:string):boolean=>{const x=deviceRecord('live',local.workspace.id,isLive)?.[task];return !!x&&x[1]&&Date.now()-x[0]<LIVE_MS;};
 export function setLive(task:string,on:boolean):void {

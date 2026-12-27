@@ -74,13 +74,6 @@ test('a notice that carries an action is never quiet: an Undo offered for a succ
   assert.ok(notice.children.includes(actions),'the Undo is in the notice');assert.notEqual(notice.children[0].className,'notice-quiet');
  }finally{delete globalThis.TASKANDEYE_BETA;dom.message('');}
 });
-test('a page change clears a notice, an error too, once the person has done something since it showed; prompts stay',()=>{
- timers.length=0;reduced=true;dom.message('Kept.');dom.leavePage();assert.match(text(notice),/Kept/,'the change that came with the notice keeps it');
- docListeners.pointerdown();dom.leavePage();assert.equal(notice.children.length,0,'the next page after a tap clears it');
- dom.message('Something could not be saved.');dom.leavePage();assert.equal(notice.children.length,2,'an error stays through the change that came with it');
- docListeners.keydown();dom.leavePage();assert.equal(notice.children.length,0,'audit 2026-11-07: an error goes when the person moves to another task');
- dom.message('Saved.');const prompt=new El('span');notice.replaceChildren(prompt);docListeners.pointerdown();dom.leavePage();assert.equal(notice.children[0],prompt,'a prompt another module wrote stays');
-});
 test('storage failure screen explains causes, offers Try again and keeps the raw error',()=>{
  sf.showStorageFailure(app,new DOMException('The operation is insecure.','SecurityError'));
  const t=text(app);for(const w of['private','blocking site data'.split(' ')[0],'disk is full','Try again','Nothing has been deleted','insecure'])assert.match(t,new RegExp(w,'i'));

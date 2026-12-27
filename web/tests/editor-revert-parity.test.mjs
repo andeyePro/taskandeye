@@ -9,10 +9,11 @@ import {build} from 'esbuild';
 // Run the actual editor callbacks with disposable storage and a small DOM surface.
 // Browser undo/selection semantics are covered by editor-revert-parity-browser.cjs.
 const mocks={
+ './guide':`export const guideHtml=()=>null;`,
  './state':`const h=globalThis.editorHarness;export const local=h.state,selected='11111111-1111-4111-8111-111111111111',workspaceView='editor-test',searchQuery='',taskEditDisplay=new Map(),completionIntent=null,saveFailure=null,saveQueue=Promise.resolve();export let taskEditorSaving=false;export const setTaskEditorSaving=v=>taskEditorSaving=v,render=()=>h.renders++,backgroundRender=()=>h.renders++,requireWorkspaceView=()=>{},taskEditToken=()=>'',commit=(...args)=>h.commit(...args);`,
  '../storage':`export class SaveConflict extends Error{};export const readTaskEditRecord=async()=>null,writeTaskEditRecord=async(scope,value,generation)=>{const h=globalThis.editorHarness;await h.hold;h.record=structuredClone(value);return generation+1;};`,
  './dom':`export const noticeVersion=0,message=()=>{},error=e=>globalThis.editorHarness.errors.push(e.message);`,
- './outline':`export const refreshBreadcrumb=()=>{},refreshSearch=()=>{};`,
+ './outline':`export const refreshBreadcrumb=()=>{},refreshSearch=()=>{},listSoon=()=>{};`,
  './native-owner':`export const inNativeMode=()=>false,nativeNodeHead=()=>'',submitNativeCommand=()=>{throw Error('Unexpected Native command')};`,
  './native-control':`export const submitNativeControl=()=>{throw Error('Unexpected Native control')};`
 };

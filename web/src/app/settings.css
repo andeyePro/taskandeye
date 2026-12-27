@@ -74,6 +74,7 @@ html body[data-profile=beta] #settings-dialog.settings-dialog{width:640px;height
  #settings-dialog .settings-search>.sheet-icon{left:26px}
  #settings-dialog #settings-search{min-height:44px;font-size:var(--t-read)}
  #settings-dialog .settings-body{padding:0 var(--g-16) calc(var(--g-24) + env(safe-area-inset-bottom))}
+ #settings-dialog #settings-body{padding-bottom:calc(var(--corner) + var(--g-16));scroll-padding-bottom:var(--corner)}
  #settings-dialog .settings-name{font-size:var(--t-read)}
  #settings-dialog .settings-explain{font-size:var(--t-body)}
  #settings-dialog .settings-row{padding:var(--g-12) 0}

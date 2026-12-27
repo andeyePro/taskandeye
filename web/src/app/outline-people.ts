@@ -1,3 +1,4 @@
+import{aiHidden,mentionsAi}from'../hide-ai';
 import{SELF}from'../participants';
 import{NO_PEOPLE_FILTER,UNAVAILABLE,filtering,type PeopleFilter}from'../outline-filters';
 import{nextWaits,type NextWait}from'../priority-navigation';
@@ -62,7 +63,7 @@ type Option={key:string;name:string;picture:string};
 const chosenOf=(f:PeopleFilter,n:Node):readonly string[]=>n==='set-by'?f.setBy:n==='assigned-to'?f.assignedTo:f.unavailable??[];
 const withChosen=(f:PeopleFilter,n:Node,list:readonly string[]):PeopleFilter=>n==='set-by'?{...f,setBy:list}:n==='assigned-to'?{...f,assignedTo:list}:{...f,unavailable:list};
 function optionsOf(n:Node):Option[]{
- if(n==='available')return UNAVAILABLE.map(u=>({key:u.key,name:u.label,picture:''}));
+ if(n==='available')return UNAVAILABLE.filter(u=>!aiHidden()||!mentionsAi(u.label)).map(u=>({key:u.key,name:u.label,picture:''}));
  const c=choices();return (n==='set-by'?c.setBy:c.assignedTo).map(key=>({key,...person(key)}));
 }
 function stateOf(f:PeopleFilter,n:Node):'true'|'false'|'mixed'{

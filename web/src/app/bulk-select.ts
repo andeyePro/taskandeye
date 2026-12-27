@@ -1,6 +1,7 @@
 // Beta multi-select in the outline and the side panel's other orders, and the bar that edits every selected task at once.
 // Cmd/Ctrl-click toggles a row, Shift-click selects a range, Cmd/Ctrl+A selects every row shown, Escape clears.
-// A long touch on a row starts selecting, with a check on each row, and a tap on a row or its check then toggles it.
+// A long touch on a row starts selecting, with a check on each row, and a tap on a row or its check then toggles it; in a phone's list a long
+// touch selects the one row (row-bar.ts), whose menu has Select several.
 // Each bar action is one edit of the workspace, so it syncs as any edit does; its notice offers one Undo for all of it.
 import'../bulk-edit.css';
 import{SELF}from'../participants';
@@ -25,17 +26,18 @@ import{undoable,undoNotice}from'./undo';
 import{recordStep,type Step}from'../undo-history';
 import{FOCUS_ICON}from'./focus';
 type ViewBar={html:(ids:readonly string[])=>string;run:(name:string,ids:readonly string[])=>Promise<void>};
-type Hooks={rows:()=>readonly string[];refresh:()=>void;focus:(id:string)=>void;bar?:ViewBar};
+type Hooks={rows:()=>readonly string[];refresh:()=>void;focus:(id:string)=>void;bar?:ViewBar;hold?:(id:string)=>boolean};
 // The task card's icons, Assign's choices and quick dates come from task-properties.ts, which hands them over as it
 // loads: importing it here would bundle its stylesheets ahead of the outline's and change which rules win.
 type Parts=Pick<typeof import('./task-properties'),'PI'|'assignable'>&{quickDate:(days:number)=>number};
 let parts:Parts;
 export function provideBulkParts(p:Parts):void{parts=p;}
 type Panel='priority'|'assign'|'deadline'|'estimate'|'tags'|'move'|'delete';
-const LONG_PRESS=500;
+// Before an iPhone lifts a held row to drag it, at about half a second.
+const LONG_PRESS=350;
 let chosen=new Set<string>(),anchor:string|null=null,picking=false,scope='',panel:Panel|null=null,moveQuery='',hooks:Hooks|undefined;
 // A selection belongs to one workspace on screen: another workspace, or a replaced one, starts with none.
-function current():void{const now=JSON.stringify([workspaceView,local.workspace.id]);if(now!==scope){scope=now;chosen=new Set();anchor=null;picking=false;panel=null;}}
+function current():void{const now=JSON.stringify([workspaceView,local?.workspace.id]);if(now!==scope){scope=now;chosen=new Set();anchor=null;picking=false;panel=null;}}
 export function bulkSelected(id:string):boolean{current();return chosen.has(id);}
 export function bulkPicking():boolean{current();return picking;}
 // Rows chosen, or a choosing begun: a reload would drop them.
@@ -48,6 +50,8 @@ function clearBulk():void{current();if(!chosen.size&&!picking)return;clear();cha
 export function bulkToggle(id:string):void{current();if(chosen.has(id))chosen.delete(id);else chosen.add(id);anchor=id;changed(id);}
 // The rows chosen, in the order chosen.
 export function bulkChosen():string[]{current();return[...chosen];}
+// Choosing several begins with one, as from a row's menu on a phone.
+export function bulkStart(id:string):void{current();picking=true;chosen=new Set([id]);anchor=id;changed(id);}
 export function bulkAdd(ids:readonly string[]):void{current();chosen=new Set([...chosen,...ids]);changed();}
 // A press on a row: true when it changed the selection rather than opening the task.
 export function bulkClick(e:MouseEvent,id:string):boolean{
@@ -73,7 +77,7 @@ export async function bulkDrop(to:OutlineDestination):Promise<void>{
 const bindings=new WeakMap<HTMLElement,AbortController>();
 let timer=0,start:[number,number,number]|null=null,swallow=false,undo:{id:string;chosen:Set<string>;anchor:string|null;picking:boolean;moved:boolean}|null=null;
 const cancel=()=>{clearTimeout(timer);start=null;};
-const pick=(id:string)=>{cancel();swallow=true;undo={id,chosen:new Set(chosen),anchor,picking,moved:false};picking=true;chosen.add(id);anchor=id;changed(id);};
+const pick=(id:string)=>{cancel();swallow=true;if(hooks?.hold?.(id))return;undo={id,chosen:new Set(chosen),anchor,picking,moved:false};picking=true;chosen.add(id);anchor=id;changed(id);};
 const restore=()=>{if(!undo?.moved)return;({chosen,anchor,picking}=undo);undo=null;changed();};
 export function bindBulkRows(nav:HTMLElement,h:Hooks):void{
  hooks=h;current();mountBar();
@@ -97,7 +101,7 @@ export function bindBulkRows(nav:HTMLElement,h:Hooks):void{
  // A long touch that becomes a drag selects nothing: once the drag leaves its row, the drop or the drag's end puts the
  // selection back as it was. Lifted on its own row, the drag leaves the row selected. The drag's end goes to the row it
  // started from, which a redraw mid-drag can have taken out of the page, so the row itself hears it.
- nav.addEventListener('dragstart',e=>{cancel();(e.target as Element).addEventListener('dragend',restore);},{signal});
+ nav.addEventListener('dragstart',e=>{const row=(e.target as Element).closest<HTMLElement>('[data-outline-task]');if(start&&row&&hooks?.hold)pick(row.dataset.outlineTask!);else cancel();(e.target as Element).addEventListener('dragend',restore);},{signal});
  nav.addEventListener('dragover',e=>{if(undo&&(e.target as Element).closest<HTMLElement>('[data-outline-task]')?.dataset.outlineTask!==undo.id)undo.moved=true;},{signal});
  nav.addEventListener('drop',restore,{signal});
  nav.addEventListener('contextmenu',e=>{

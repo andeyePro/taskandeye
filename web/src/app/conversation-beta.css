@@ -30,17 +30,15 @@ body[data-profile=beta] .active-timer-pill button:hover:not(:disabled){backgroun
 body[data-profile=beta] .active-timer-pill svg{width:var(--i-16);height:var(--i-16);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;--stroke:var(--stroke-16)}
 body[data-profile=beta] .active-timer-pill button svg{fill:currentColor;stroke:none}
 @media(min-width:760px){
- body[data-profile=beta] .workspace-toolbar>#notice:not(:empty):not(:has(>.notice-quiet)){position:relative;flex:0 1 auto;min-width:0;max-width:min(640px,100%);max-height:32px;margin:0 auto;padding:0 var(--g-2) 0 var(--g-12);gap:var(--g-4);flex-wrap:nowrap;border:0;border-radius:var(--r-full);white-space:nowrap}
- body[data-profile=beta] .workspace-toolbar>#notice>span{overflow:hidden;text-overflow:ellipsis}
+ body[data-profile=beta] .workspace-toolbar>#notice:not(:empty):not(:has(>.notice-quiet)){position:relative;flex:0 1 auto;min-width:0;max-width:min(640px,100%);min-height:32px;align-self:flex-start;margin:0 auto -400px;z-index:5;padding:0 var(--g-2) 0 var(--g-12);gap:var(--g-4);flex-wrap:nowrap;border:0;border-radius:var(--r-12)}
+ body[data-profile=beta] .workspace-toolbar>#notice>span{min-width:0;padding-block:var(--g-4);line-height:1.25;overflow-wrap:anywhere}
  body[data-profile=beta] .workspace-toolbar>#notice>:is(button,.next-prompt-actions>button){min-width:28px;min-height:28px;font-size:var(--t-read)}
  body[data-profile=beta] .workspace-toolbar>#notice .next-prompt-actions{display:flex;gap:var(--g-4);flex:none}
  body[data-profile=beta] .workspace-toolbar>#notice .next-prompt-actions:has(>button+button){margin-right:var(--g-8)}body[data-profile=beta] .workspace-toolbar>#notice div.next-prompt-actions>:is(button+button,button:has(+button)){min-height:26px;padding-block:0}
  /* The raw text of a problem opens under the notice, as a menu would, rather than making the toolbar taller. */
  body[data-profile=beta] .workspace-toolbar>#notice .notice-problem details[open]>:not(summary){position:absolute;z-index:6;top:calc(100% + 4px);left:0;max-width:min(560px,90vw);padding:var(--g-8) var(--g-12);border-radius:var(--r-12);background:var(--raised);box-shadow:var(--lift);white-space:normal}
 }
-@media(max-width:759px){body[data-profile=beta] .workspace-shell>#notice:not(:empty):not(:has(>.notice-quiet)){position:static;width:fit-content;max-width:calc(100% - 32px);margin:var(--g-8) auto var(--g-8) var(--g-16);border:0}
- /* Over the trail or the search box while the pane is at its top (dom.ts), so nothing under it moves. */
- body[data-profile=beta] .workspace-shell>#notice[data-over]:not(:empty):not(:has(>.notice-quiet)){position:absolute;left:0;z-index:5;margin-block:var(--g-4);padding-block:var(--g-2);line-height:1.25}}
+@media(max-width:759px){body[data-profile=beta] .workspace-shell>#notice:not(:empty):not(:has(>.notice-quiet)){position:fixed;left:var(--g-16);z-index:5;width:fit-content;max-width:calc(100% - 32px);margin:0;border:0}}
 body[data-profile=beta] #notice[data-leaving]{pointer-events:none}
 body[data-profile=beta] #notice:has(>.notice-quiet){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;box-shadow:none}
 body[data-profile=beta] #notice:has(>:is(.notice-pill,.notice-problem)){padding:var(--g-4) var(--g-4) var(--g-4) var(--g-16);gap:var(--g-4);border-radius:var(--r-full);background:var(--raised);color:var(--ink);box-shadow:var(--lift)}
@@ -87,6 +85,8 @@ body[data-profile=beta] .message-list>[data-side]>.message-text:has(+.message-me
 body[data-profile=beta] .message-list>[data-side]>.message-text:has(+.message-meta>:nth-child(2))::after{width:4.25rem}
 body[data-profile=beta] .message-list>[data-side]>.message-text:has(+.message-meta>time[data-dated])::after{width:5.5rem}
 body[data-profile=beta] .message-list>[data-side]>.message-text:has(+.message-meta>time[data-dated]+*)::after{width:6.75rem}
+body[data-profile=beta] .message-list>[data-side]>.message-text:has(+.message-meta>:is(.status-asks,[data-eta]))::after{content:none}
+body[data-profile=beta] .message-list>[data-side]>.message-text+.message-meta:has(>:is(.status-asks,[data-eta])){margin-top:0}
 body[data-profile=beta] .message-list>[data-side]>.message-meta{grid-column:1;justify-self:end;display:inline-flex;align-items:center;gap:var(--g-4);color:var(--soft);font-size:var(--t-small);line-height:1.35;white-space:nowrap}
 body[data-profile=beta] .message-list>[data-side=own][data-colour]>.message-meta{color:inherit}
 body[data-profile=beta] .message-mark{display:inline-grid;place-items:center;min-width:12px;line-height:1}
@@ -174,8 +174,6 @@ body[data-profile=beta] .draft-reply>p[role=status]{flex-basis:100%;order:3;marg
 body[data-profile=beta] .reply-recipient{display:inline-flex;align-items:center;gap:var(--g-8);margin:0 0 var(--g-8);padding:var(--g-2) var(--g-8) var(--g-2) var(--g-4);border:var(--w-line) solid var(--line);border-radius:var(--r-12);color:var(--soft);font-size:var(--t-body)}
 body[data-profile=beta] .reply-recipient>span:last-child{color:var(--ink)}
 body[data-profile=beta] .reply-recipient select{width:auto;max-width:100%;field-sizing:content;margin:0;padding:0 var(--g-2);border:0;background-color:transparent;color:var(--ink);font:inherit}
-body[data-profile=beta] .reply-recipient>.to-me{flex:none;min-height:24px;margin:0 0 0 var(--g-2);padding:0 var(--g-8);border:var(--w-line) solid var(--line);border-radius:var(--r-12);background:transparent;color:var(--soft);font:inherit;font-size:var(--t-small);cursor:pointer}
-body[data-profile=beta] .reply-recipient>.to-me[aria-pressed=true]{border-color:transparent;background:var(--accent);color:var(--on-accent)}
 body[data-profile=beta] .reply-recipient[data-note]{border-style:dashed}
 body[data-profile=beta] .reply-choice{display:flex;align-items:center;gap:var(--g-2)}
 body[data-profile=beta] .reply-deny{display:inline-flex;align-items:center;justify-content:center;gap:var(--g-4);min-width:var(--press);height:var(--press);min-height:0;padding:0 var(--g-8);border:0;border-radius:var(--r-full);background:transparent;color:var(--soft);font:inherit;font-size:var(--t-small);font-weight:600;cursor:pointer}
@@ -193,7 +191,7 @@ body[data-profile=beta] .deny-mark .deny-again+.deny-again{margin-left:var(--g-1
 .choice-menu>button>span{flex:1;display:grid;gap:var(--g-2)}
 .choice-menu strong{font-size:var(--t-body);font-weight:600}
 .choice-menu small{color:var(--soft);font-size:var(--t-small);line-height:1.35}
-.choice-menu>button:not([aria-checked=true])>svg:last-child{visibility:hidden}
+.choice-menu>button:not([aria-checked=true])>span+svg{visibility:hidden}
 body[data-profile=beta] .deny-again-day{display:flex;flex-wrap:wrap;align-items:end;gap:var(--g-8);margin:0 0 var(--g-12)}
 body[data-profile=beta] .message-note{font-style:italic}
 body[data-profile=beta] .message-list>[data-side=own]:has(>header>.message-to[data-note]){background:transparent;color:var(--ink);outline:var(--w-line) dashed var(--line);outline-offset:-1px}
@@ -223,7 +221,7 @@ body[data-profile=beta] .focus>#message-form>.message-form-actions>[type=submit]
 body[data-profile=beta] .focus>#message-form>.message-form-actions>#post-next{grid-column:5}
 body[data-profile=beta] .focus>#message-form>.message-form-actions>#live-mode{grid-row:3;grid-column:5}
 body[data-profile=beta] .focus>#message-form:not(:has(#live-mode))>.message-form-actions>.command-pins{grid-column:3/6}
-body[data-profile=beta] .focus>#message-form>.reply-recipient{grid-row:3;grid-column:1;justify-self:start;max-width:min(150px,40vw,100%);height:var(--press);margin:var(--g-8) 0 0;padding:0 var(--g-8) 0 var(--g-4);border-radius:var(--r-full)}
+body[data-profile=beta] .focus>#message-form>.reply-recipient{grid-row:3;grid-column:1;justify-self:start;max-width:min(60vw,100%);height:var(--press);margin:var(--g-8) 0 0;padding:0 var(--g-8) 0 var(--g-4);border-radius:var(--r-full)}
 /* Editing a message: the same box, across the row the Send buttons leave, with Cancel and Save where they were. */
 body[data-profile=beta] .focus>#message-form[data-edit-id]{grid-template-columns:minmax(0,auto) max-content minmax(max-content,1fr)}
 body[data-profile=beta] .focus>#message-form[data-edit-id]>label{grid-column:1/-1;margin-right:0}
@@ -235,31 +233,13 @@ body[data-profile=beta] .edit-head>.edit-conflict{flex-basis:100%;max-height:30v
 body[data-profile=beta] .focus>#message-form>.reply-recipient>.to-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body[data-profile=beta] .focus>#message-form>.reply-recipient>:is(select,span:last-child){min-width:0;min-height:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body[data-profile=beta] .focus>#message-form>.reply-recipient>select{height:calc(var(--press) - 2px)}
-body[data-profile=beta] .focus>#message-form>.reply-recipient:has(>.to-me){max-width:min(60vw,100%)}
 /* There is room beside it on a computer for what is said of an agent that is away. */
-@media(min-width:760px){body[data-profile=beta] .focus>#message-form>.reply-recipient:has(>.to-me){max-width:min(400px,100%)}}
-body[data-profile=beta] .to-me>svg{display:none;width:var(--i-20);height:var(--i-20);fill:none;stroke:currentColor;stroke-width:var(--stroke-20);stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:759px){body[data-profile=beta] .focus>#message-form>.reply-recipient{gap:var(--g-2)}body[data-profile=beta] .focus>#message-form>.reply-recipient>select{appearance:none;padding:0;background-image:none}body[data-profile=beta] .focus>#message-form>.reply-recipient>.to-me{display:grid;place-items:center;width:var(--press);padding:0;margin-left:0}body[data-profile=beta] .to-me>svg{display:block}body[data-profile=beta] .to-me>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-@media(max-width:389px){body[data-profile=beta] .focus>#message-form>.reply-recipient>.to-me{display:none}}
-body[data-profile=beta] .focus>#message-form>.reply-recipient>.to-me{min-height:var(--press);margin-right:calc(-1*var(--g-8));border:0}
+@media(min-width:760px){body[data-profile=beta] .focus>#message-form>.reply-recipient{max-width:min(400px,100%)}}
+@media(max-width:759px){body[data-profile=beta] .focus>#message-form>.reply-recipient{gap:var(--g-2)}body[data-profile=beta] .focus>#message-form>.reply-recipient>select{appearance:none;padding:0;background-image:none}}
 body[data-profile=beta] .focus>#message-form>.draft-images{grid-row:3;grid-column:3;display:flex;flex-wrap:nowrap;gap:var(--g-8);height:var(--press);margin:var(--g-8) var(--g-8) 0 0;overflow:auto hidden;overscroll-behavior-x:contain}
 body[data-profile=beta] .focus>#message-form .draft-image{flex:none}
 body[data-profile=beta] .focus>#message-form .draft-images img{height:calc(var(--press) - 2px);width:auto;max-width:84px;max-height:calc(var(--press) - 2px);object-fit:cover}
 body[data-profile=beta] .focus>#message-form>:is(#attach-status,#draft-status){grid-row:4;margin:var(--g-8) 0 0}
-/* At rest on a phone the message box is one row, Done to its left; who the message is for and what goes with it show while it is
-   written, or holds something. Done gives its room to the words while the box is typed in. */
-@media(max-width:759px){
- body[data-profile=beta] .focus>#message-form>#done{grid-row:2;grid-column:1;justify-self:start;align-self:end;width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;color:var(--accent-ink)}
- body[data-profile=beta] .focus>#message-form:has(>#done)>label{margin-left:calc(var(--h-touch) + var(--g-4))}
- body[data-profile=beta] .focus>#message-form:has(#message-draft:focus)>label{margin-left:0}
- body[data-profile=beta] .focus>#message-form:has(#message-draft:focus)>#done{display:none}
- body[data-profile=beta] .focus>#message-form:not([data-open]):has(#message-draft:placeholder-shown):not(:has(>:is(.draft-images,.draft-reply)))>:is(.reply-recipient,.reply-choice){display:none}
- body[data-profile=beta] .focus>#message-form:not([data-open]):has(#message-draft:placeholder-shown):not(:has(>:is(.draft-images,.draft-reply)))>.message-form-actions>:where(#live-mode,.command-pins):not(.post-message){display:none}
- body[data-profile=beta] .focus>#message-form>#done>.completion-circle{width:40px;height:40px;border:var(--w-bold) solid currentColor;color:var(--accent-ink)}
- body[data-profile=beta] .focus>#message-form>#done>.completion-circle.blocked{color:var(--warn)}
- body[data-profile=beta] .focus>#message-form>#done>.completion-circle.completed{border-color:var(--accent);color:var(--on-accent)}
- body[data-profile=beta] #done svg{width:var(--i-24);height:var(--i-24);fill:none;stroke:currentColor;stroke-width:var(--w-bold);stroke-linecap:round;stroke-linejoin:round}
-}
 @media(max-width:759px){body[data-profile=beta] .focus>#message-form .command-pins[data-place=message]>.command-more{width:44px;height:44px}}
 /* Where a box cannot grow with what is typed, one line that scrolls, rather than three rows of the thread's room. */
 /* The handle that resizes the message box (box-resize.ts): no height of its own, at the box's top edge, a 36 by 4 bar on the edge
@@ -383,4 +363,6 @@ body[data-profile=beta] #next-hint kbd{box-sizing:border-box;min-width:22px;heig
 body[data-profile=beta] #next-hint kbd:last-of-type{margin-right:var(--g-4)}
 body[data-profile=beta] #next-hint .key-faces{display:inline-flex;flex-direction:column;justify-content:center;padding:0 var(--g-8);font-size:var(--t-small);line-height:8px}
 @media(max-width:759px){body[data-profile=beta] #next-hint button{min-height:44px}}
+body[data-profile=beta] #message-form #live-mode[aria-pressed=true]{position:relative;isolation:isolate;background:none;color:var(--on-accent)}
+body[data-profile=beta] #live-mode[aria-pressed=true]::before{content:"";position:absolute;z-index:-1;inset:calc(50% - 16px);border-radius:var(--r-full);background:var(--accent-fill)}
 body[data-profile=beta] #live-mode[aria-pressed=true]>.order-glyph{fill:currentColor}

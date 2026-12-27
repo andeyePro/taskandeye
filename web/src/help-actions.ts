@@ -1,4 +1,4 @@
-import{COMMANDS}from'./commands';
+import{COMMANDS,commandShown}from'./commands';
 import{SETTINGS,type Setting}from'./settings-registry';
 import type{Action}from'./help-bot';
 // The settings and commands Help may offer as a button: every setting, and the commands that open something. One that would
@@ -7,5 +7,5 @@ const OPENS=['new-task','search','view-tree','view-priority','view-importance','
 const VAGUE=['workspace/name','devices/devices','about/ask','this-device/show-importance','backups/automatic','account/delete','agents/budget','devices/pair','this-device/time-and-i'];
 export const helpActions=(shown:(s:Setting)=>boolean):Action[]=>[
  ...SETTINGS.filter(s=>shown(s)&&!VAGUE.includes(s.path)).map(s=>({kind:'setting' as const,id:s.path,name:s.name,explain:s.explain,words:s.synonyms??[]})),
- ...COMMANDS.filter(c=>OPENS.includes(c.id)).map(c=>({kind:'command' as const,id:c.id,name:c.name,explain:'',words:c.words??[]})),
+ ...COMMANDS.filter(c=>OPENS.includes(c.id)&&commandShown(c)).map(c=>({kind:'command' as const,id:c.id,name:c.name,explain:'',words:c.words??[]})),
 ];

@@ -1,7 +1,8 @@
 import { type ArkChainLink, type DirectoryEntry, type Envelope, type KeyringDocument, type Sealed, b64url, canonicalString, decodeBinary, encodeBinary, fromB64url, signLabelled, utf8 } from '../e2ee';
-import type { Switch, BillingView, Checkout } from './billing';
+import { SAYS_PRICE, type Switch, type BillingView, type Checkout } from './billing';
 import type { InboxTransport, InboxView } from './email-inbox';
 import { HostedApiError } from './errors';
+import type { WakeSaid } from './wake';
 import { SOURCE_COMMIT, SYNC_LEVEL } from '../build-profile';
 import { noteServiceTime } from '../clock';
 import type { ProblemReport } from './problem-report';
@@ -139,7 +140,7 @@ export class FetchTransport implements HostedTransport, InboxTransport {
     return this.read<T>(response);
   }
   private async send(method: Method, path: string, body?: { type: string; bytes: string | Uint8Array<ArrayBuffer> }, wait = this.wait): Promise<Response> {
-    const headers: Record<string, string> = { 'Taskandeye-Build': SOURCE_COMMIT || 'unrecorded', 'Taskandeye-Sync': String(SYNC_LEVEL), ...(body ? { 'Content-Type': body.type } : {}), ...(method === 'GET' ? {} : { 'Idempotency-Key': crypto.randomUUID() }) };
+    const headers: Record<string, string> = { 'Taskandeye-Build': SOURCE_COMMIT || 'unrecorded', 'Taskandeye-Sync': String(SYNC_LEVEL), ...(path.startsWith('/billing') ? SAYS_PRICE : {}), ...(body ? { 'Content-Type': body.type } : {}), ...(method === 'GET' ? {} : { 'Idempotency-Key': crypto.randomUUID() }) };
     const sending = body ? Math.round(body.bytes.length / SLOWEST_BYTES_PER_MS) : 0;
     const response = await this.request(this.base + path, { method, credentials: 'same-origin', headers, signal: AbortSignal.timeout(wait + sending), ...(body ? { body: body.bytes } : {}) });
     noteServiceTime(response.headers.get('Date'));
@@ -178,12 +179,13 @@ export class FetchTransport implements HostedTransport, InboxTransport {
   switchPreview() { return this.call<Switch>('POST', '/billing/switch', {}); }
   switchToYearly(agreed: { amount: number; currency: string }) { return this.call<{ ok: true }>('POST', '/billing/switch', { agreed }); }
   giftState(code: string) { return this.call<{ state: string }>('POST', '/billing/gift-state', { code }); }
-  redeemGift(code: string) { return this.call<{ ok: true; redeemed: 'now' | 'before'; paid_until: string }>('POST', '/billing/redeem', { code }); }
+  redeemGift(code: string) { return this.call<{ ok: true; redeemed: 'now' | 'before'; paid_until: string; credit?: number }>('POST', '/billing/redeem', { code }); }
   supportToken() { return this.call<{ token: string; exp: number }>('POST', '/support/chat-token', {}); }
   async assistant(body: object): Promise<Response> {
     const response = await this.send('POST', '/assistant', { type: 'application/json', bytes: JSON.stringify(body) }, 300_000);
     return response.ok ? response : this.read<never>(response);
   }
+  wake(body: object) { return this.call<WakeSaid>('POST', '/wake', body); }
   inbox() { return this.call<InboxView>('GET', '/inbox'); }
   putInboxKey(body: { ark_version: number; cert: string; ik: string }) { return this.call<{ ark_version: number }>('PUT', '/inbox/key', body); }
   newInboxAddress() { return this.call<{ address: string }>('POST', '/inbox/address', {}); }

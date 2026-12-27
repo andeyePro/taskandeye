@@ -13,7 +13,7 @@ const mocks={
  './state':`const h=globalThis.editorHarness;export let selected='${A}';h.select=id=>{selected=id;};export const local=h.state,workspaceView='editor-test',searchQuery='',taskEditDisplay=new Map(),completionIntent=null,saveFailure=null,saveQueue=Promise.resolve();export let taskEditorSaving=false;export const setTaskEditorSaving=v=>{taskEditorSaving=v;h.saving.push(v);},render=()=>h.renders++,backgroundRender=()=>h.backgroundRenders++,requireWorkspaceView=()=>{},taskEditToken=()=>h.token??'',commit=async(transform,_publish,options)=>{if(h.gate){const g=h.gate;h.gate=null;await g;}const next=transform(structuredClone(h.state));h.state.workspace=next.workspace;h.commits.push(options.taskEdit.value.drafts.map(d=>d.taskId));return next;};`,
  '../storage':`export class SaveConflict extends Error{};export const readTaskEditRecord=async()=>null,writeTaskEditRecord=async(scope,value,generation)=>generation+1;`,
  './dom':`export const noticeVersion=0,message=()=>{},error=e=>globalThis.editorHarness.errors.push(e.message);`,
- './outline':`export const refreshBreadcrumb=()=>{},refreshSearch=()=>{};`,
+ './outline':`export const refreshBreadcrumb=()=>{},refreshSearch=()=>{},listSoon=()=>{};`,
  './native-owner':`export const inNativeMode=()=>false,nativeNodeHead=()=>'',submitNativeCommand=()=>{throw Error('Unexpected Native command')};`,
  './native-control':`export const submitNativeControl=()=>{throw Error('Unexpected Native control')};`
 };

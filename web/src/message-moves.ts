@@ -15,8 +15,8 @@ export const validMovedFrom=(x:unknown,taskId:string):boolean=>record(x)&&Object
 // copied into the workspace, each on the task it shows on) in theirs.
 type Item={id:string;taskId:string;replyTo:string|null;createdAt:number};
 export function wholeConversations(w:Workspace,ids:readonly string[],posts:readonly Item[]=[]):string[]{
- const kept=new Set((w.messages??[]).map(m=>m.id)),items:Item[]=[...w.messages??[],...posts.filter(p=>!kept.has(p.id))];
- const tasks=new Set(items.filter(m=>ids.includes(m.id)).map(m=>m.taskId)),rootOf=new Map<string,string>();
+ const kept=new Set(posts.length?(w.messages??[]).map(m=>m.id):[]),items:readonly Item[]=posts.length?[...w.messages??[],...posts.filter(p=>!kept.has(p.id))]:w.messages??[],asked=new Set(ids);
+ const tasks=new Set(items.filter(m=>asked.has(m.id)).map(m=>m.taskId)),rootOf=new Map<string,string>();
  for(const task of tasks)for(const [id,root] of threadRoots(items.filter(m=>m.taskId===task)))rootOf.set(id,root);
  const roots=new Set(ids.map(id=>rootOf.get(id)).filter(x=>x!==undefined));
  return items.filter(m=>roots.has(rootOf.get(m.id)!)).map(m=>m.id);

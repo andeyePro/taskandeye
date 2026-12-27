@@ -11,12 +11,14 @@ import type { Workspace } from '../model';
 import { postHome } from '../message-moves';
 import { branchIds } from '../agent-exchange';
 import type { HostedSession } from './account';
-import { type Journal, type JournalDelta, type OwnDevice, type Row, ExchangeError, TIME_PERSONA, connectionPersonas, keepsTime, timeProjection, timerTakes, agentClosings, agentSnapshot, applyAgentCall, applyDelta, connectRefusal, emptyJournal, exchangeState, journalDelta, journalThreadMarks, namesSeen, ownerCall, recordRefusal, reviewerView } from './agent-journal';
+import { type Journal, type JournalDelta, type OwnDevice, type Row, ExchangeError, TIME_PERSONA, connectionPersonas, keepsTime, timeProjection, timerTakes, agentClosings, agentSnapshot, primeSnapshot, applyAgentCall, applyDelta, connectRefusal, emptyJournal, exchangeState, journalDelta, journalThreadMarks, namesSeen, ownerCall, recordRefusal, reviewerView } from './agent-journal';
 import { live, sealLabel, signerKey } from './directory';
 import { HostedApiError, HostedFlowError, transientFailure } from './errors';
 import { type ExchangeRequest, type Fold, type Pending, type Place, checkpointGone, emptyFold, openCheckpoint, putCheckpoint, sameFold } from './exchange-checkpoint';
 import { withSigners } from './sync-adapter';
 import type { ExchangePage, ExchangePost, GrantModel, GrantTransport, PairingTransport, PairingView, TicketTransport, WorkspaceTransport } from './transport';
+import { breathe, whenQuiet } from '../pace';
+import { utf8InPieces } from '../e2ee/canonical';
 
 export type AgentGrant = { gid: string; device: string; ds: string; personas: string[]; root: string | null; gk: Bytes; label: string; created: string };
 const agentLabel = (personas: string[]) => personas.map(p => connectionPersonas[p]).join(' and ');
@@ -217,7 +219,7 @@ function boundProjection<S extends Record<string, unknown>>(whole: S, now: numbe
 }
 async function projectionContent(gk: Uint8Array, text: string): Promise<string> {
   const key = await crypto.subtle.importKey('raw', await hkdfLabel(gk, new Uint8Array(0), 'taskandeye-e2ee-v1/projection-content', 32) as Uint8Array<ArrayBuffer>, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return [...new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', key, await utf8InPieces(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 const WORDS_ONLY: ReadonlySet<string> = new Set(['comment', 'reply', 'status', 'usage', 'no_reply', 'answered']);
@@ -442,7 +444,7 @@ export class AgentHost {
   private view(s: State): Listed {
     const x = this.context(s.journal, () => 0), c = this.grantContext(s);
     if (keepsTime(s.grant)) return timeProjection(x, c) as Listed;
-    return { ...agentSnapshot(x, c), places: this.o.workspace().places ?? [] } as unknown as Listed;
+    return Object.assign(agentSnapshot(x, c), { places: this.o.workspace().places ?? [] }) as unknown as Listed;
   }
   private about(p: Pending, latest: Latest | undefined): Set<string> {
     const seen = latest && latest !== 'unread' ? latest.value : null, r = p.request, ids = new Set(r ? namedIn(r) : []), w = this.o.workspace();
@@ -465,7 +467,7 @@ export class AgentHost {
     const asked = [...new Set(queue.flatMap(unknown))];
     const fresh = asked.length && this.o.rereadDevices ? await this.o.rereadDevices(asked).catch(() => false) : true;
     const behind: Set<string>[] = [];
-    let seen: Latest | undefined;
+    let seen: Latest | undefined, letGo = (): void => {};
     for (const p of queue.sort((a, b) => a.seq - b.seq)) {
       const reapply = s.stale.get(p.request_id) === p;
       if (reapply ? s.settled.has(p.request_id) : s.answered.has(p.eid)) continue;
@@ -481,6 +483,8 @@ export class AgentHost {
         if (this.now() - since < HOLD_MS) { this.holds.add(gid); continue; }
       }
       if (behind.length) { const about = this.about(p, seen); if (behind.some(ids => [...about].some(id => ids.has(id)))) { behind.push(about); this.holds.add(gid); continue; } }
+      await whenQuiet();
+      letGo(); letGo = await primeSnapshot(this.context(s.journal, () => 0), this.grantContext(s));
       let journal!: Journal, outcome!: { result: Row } | { error: string; detail?: Record<string, unknown> };
       const attempt = () => {
         journal = structuredClone(s.journal);
@@ -526,6 +530,7 @@ export class AgentHost {
       }
     }
     for (const [eid, x] of this.waiting) if (x.gid === gid && !s.pending.has(eid) && !s.stale.has(x.request)) this.waiting.delete(eid);
+    letGo();
     return applied;
   }
 
@@ -665,10 +670,17 @@ export class AgentHost {
     const latest = await this.latest(s), was = latest && latest !== 'unread' ? latest.value.running as Running | undefined : undefined;
     return { since, at: was?.since === since && was.until !== undefined && typeof was.told === 'number' ? was.told : this.now() };
   }
+  shows(gid: string, message: string): boolean { return this.states.get(gid)?.published?.text.includes(message) === true; }
   async publish(gid: string): Promise<boolean> {
+    await whenQuiet();
     const s = this.states.get(gid);
     if (!s || this.o.behind?.()) return false;
-    const start = performance.now(), payload = await this.projection(gid), text = JSON.stringify({ ...payload, version: null });
+    const letGo = keepsTime(s.grant) ? null : await primeSnapshot(this.context(s.journal, () => 0), this.grantContext(s));
+    await breathe();
+    const start = performance.now(), payload = await this.projection(gid);
+    letGo?.();
+    await breathe();
+    const text = JSON.stringify({ ...payload, version: null });
     spent(performance.now() - start);
     if (s.published?.text === text) return false;
     for (const id of idsListed(payload as Listed)) s.shown.add(id);

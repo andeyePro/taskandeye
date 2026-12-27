@@ -1,5 +1,5 @@
 import{orderGlyph}from'./bar-glyphs';
-import{COMMANDS,PLACES,PLACE_NAMES,chordCaps,chordKey,chordText,commandFor,commandKey,commandPins,eventChord,searchCommands,setCommandPinned,shownPrefs,type Command,type Place}from'../commands';
+import{COMMANDS,PLACES,PLACE_NAMES,chordCaps,chordKey,chordText,commandFor,commandKey,commandPins,commandShown,eventChord,searchCommands,setCommandPinned,shownPrefs,type Command,type Place}from'../commands';
 import{afterPaint}from'../after-paint';
 import{validate,type Workspace}from'../model';
 import{applePlatform}from'../keyboard-shortcuts';
@@ -7,6 +7,7 @@ import{escapeHtml as esc}from'../plain-links';
 import{focusField}from'./scroll-keeper';
 import{canGoBack,stepBack}from'./task-history';
 import{error,message}from'./dom';
+import{pressedNow}from'./refused';
 import{showList,toggleSidePanel}from'./native-sidebar';
 import{reveal,togglePanel}from'./panels';
 import{pressing,showPressed}from'./key-press';
@@ -19,7 +20,7 @@ const caps=(chord:string|null)=>chord?chordCaps(chord,apple).map(k=>`<kbd>${esc(
 // aria-keyshortcuts names keys as the event does: Meta and Control.
 const ariaKeys=(chord:string)=>chord.split('+').map(p=>p==='Mod'?(apple?'Meta':'Control'):p==='Ctrl'?'Control':p.replace(/^Key|^Digit/,'')).join('+');
 const keysOf=(c:Command):string|null=>local?.workspace?commandKey(local.workspace,c):c.key;
-const shown=(c:Command)=>c.when!=='hosted'||!!globalThis.TASKANDEYE_HOSTED;
+const shown=commandShown;
 const visible=(e:Element)=>e.getClientRects().length>0;
 
 // The control a command presses: of the selectors given, the first one shown, else the first there.
@@ -40,6 +41,8 @@ export function available(c:Command):boolean{
  if(c.run.act==='expand-steps'||c.run.act==='collapse-steps')return !!selected&&local.workspace.tasks.some(t=>t.parent===selected);
  if(c.run.act==='back')return canGoBack();
  if(c.run.act==='to-diary')return !!document.querySelector('#message-to>option[value=diary]');
+ if(c.run.act==='to-me')return !!document.querySelector('.reply-recipient:not([data-alone])>#message-to');
+ if(c.run.act==='deny')return !!document.querySelector('#deny-chip,[data-reply-choice=deny]');
  if(c.run.act==='connect-subtree')return !!selected&&!!document.getElementById('native-project-connect');
  return true;
 }
@@ -71,7 +74,7 @@ function openFlag(part:string):void{
  const first=panel?.querySelector<HTMLElement>(`[data-flag="${part}"] ${part==='importance'?'li:last-child ':''}button`);first?.focus({preventScroll:true});first?.scrollIntoView({block:'nearest'});
 }
 export function runCommand(c:Command):void{
- if(!available(c)){if(shown(c))message(`${c.name}: ${whyNot(c).replace(/^./,x=>x.toLowerCase())}.`);return;}
+ if(!available(c)){if(shown(c))message(`${c.name}: ${whyNot(c).replace(/^./,x=>x.toLowerCase())}.`,{at:pressedNow()});return;}
  // Its rows are drawn once it has a size, so what the command does to them waits for that.
  if(c.list&&showList()){requestAnimationFrame(()=>requestAnimationFrame(()=>runCommand(c)));return;}
  // The message box's own commands bring hidden messages back for this task.
@@ -101,7 +104,7 @@ export function runCommand(c:Command):void{
  else if(run.act==='expand-steps'||run.act==='collapse-steps'){const id=selected!,open=run.act==='expand-steps';void import('./outline').then(m=>m.openBranch(id,open)).catch(error);}
  else if(run.act==='connect-subtree'){const id=selected!;void import('./native-project').then(m=>m.openNativeProject(id,true)).catch(error);}
  // Heard by app/diary.ts and app/conversation.ts: importing them here, even later, would move their stylesheets in the cascade.
- else if(run.act==='diary'||run.act==='to-diary')document.dispatchEvent(new Event('command-'+run.act));
+ else if(run.act==='diary'||run.act==='to-diary'||run.act==='to-me'||run.act==='deny'||run.act==='new-task')document.dispatchEvent(new Event('command-'+run.act));
  else if(run.act==='panel-side')toggleSidePanel();
  else if(run.act==='panel-notes'||run.act==='panel-messages')togglePanel(run.act==='panel-notes'?'notes':'messages');
  else if(run.act==='wont-fit')void import('./wont-fit').then(m=>m.openWontFit()).catch(error);

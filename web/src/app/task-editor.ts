@@ -6,6 +6,7 @@ import{inNativeMode,nativeNodeHead,submitNativeCommand}from'./native-owner';
 import{bindTextareaField}from'../textarea-fields';
 import{textareaText}from'../textarea-source';
 import{COPY_ICON,notesHtml}from'../native-inline';
+import{guideHtml}from'./guide';
 import{orderedJSON}from'../ordered-json';
 import{isPrimaryShortcut}from'../keyboard-shortcuts';
 import{advanceDeviceCapture,applyDeviceCapture,captureWasCommitted,prepareDeviceCapture,updateDeviceCapture,type DeviceCaptureDraft}from'../device-capture';
@@ -19,7 +20,7 @@ import{AGENT_PERSONAS,agentOf,personaName,taskAssignee}from'../agent-exchange';
 import{connectedPersonas}from'./agent-connections';
 import{backgroundRender,commit,completionIntent,local,render,requireWorkspaceView,saveFailure,saveQueue,searchQuery,selected,setTaskEditorSaving,taskEditorSaving,taskEditDisplay,taskEditToken,workspaceView}from'./state';
 import{error,message,noticeVersion}from'./dom';
-import{refreshBreadcrumb,refreshSearch}from'./outline';
+import{listSoon,refreshBreadcrumb}from'./outline';
 import{searchNeedle}from'../search-occurrences';
 
 type Session={scope:string;workspaceId:string;store:TaskEditStore;loaded:boolean;seen:boolean;raw:unknown;readError:string;writeError:string;queue:Promise<void>;ready:Promise<void>;saving:boolean};
@@ -59,7 +60,12 @@ function bufferKey(s:Session,id:string):string{return JSON.stringify([s.scope,id
 // The beta's typed draft is stale only when a field it saves changed under it (taskEditStale), so it also skips the token,
 // which moves with any change to the task or its conversation.
 const fieldsOnly=(d:TaskEditDraft):boolean=>d.nativeRevision===undefined;
-function stale(s:Session,d:TaskEditDraft):boolean {const base=bases.get(bufferKey(s,d.taskId));return taskEditStale(local.workspace,d,fieldsOnly(d))||!fieldsOnly(d)&&!!(base&&base.view===workspaceView&&base.token!==taskEditToken(d.taskId));}
+let baseKept:{of:Workspace;id:string;base:string}|null=null;
+function baseNow(id:string):string{
+  if(baseKept?.of!==local.workspace||baseKept.id!==id)baseKept={of:local.workspace,id,base:taskEditBase(local.workspace,id)};
+  return baseKept.base;
+}
+function stale(s:Session,d:TaskEditDraft):boolean {const base=bases.get(bufferKey(s,d.taskId));return taskEditStale(local.workspace,d,fieldsOnly(d),baseNow)||!fieldsOnly(d)&&!!(base&&base.view===workspaceView&&base.token!==taskEditToken(d.taskId));}
 function storedDraft(s:Session,id:string):TaskEditDraft|undefined{return s.store.drafts.find(d=>d.taskId===id);}
 export function taskEditorValue(w:Workspace,t:Task):{title:string;context:string;disabled:boolean} {
   const s=session(),native=w.nativeTaskDrafts?.find(n=>n.key===t.id);let d=storedDraft(s,t.id);
@@ -80,7 +86,7 @@ const others=new Map<string,string>();
 function deletedUnder(text:string):void{
   const actions=document.createElement('div'),copy=document.createElement('button');actions.className='next-prompt-actions';copy.type='button';copy.textContent='Copy';actions.append(copy);
   copy.onclick=()=>void navigator.clipboard.writeText(text).then(()=>message('Copied.'),error);
-  message(`This task was deleted in another tab or on another device, so this was not saved: “${text}”`,{sticky:true,actions});
+  message(`This task was deleted in another tab or on another device, so this was not saved: “${text}”`,{sticky:true,actions,at:null});
 }
 function putDraft(s:Session,d:TaskEditDraft):void {const key=bufferKey(s,d.taskId);if(!bases.has(key)||bases.get(key)!.view!==workspaceView)bases.set(key,{view:workspaceView,token:taskEditToken(d.taskId)});const index=s.store.drafts.findIndex(x=>x.taskId===d.taskId);if(index<0)s.store.drafts.push(d);else s.store.drafts[index]=d;taskEditBuffers.set(bufferKey(s,d.taskId),{scope:s.scope,workspaceId:s.workspaceId,draft:structuredClone(d)});}
 const same=(a:unknown,b:unknown):boolean=>JSON.stringify(a)===JSON.stringify(b);
@@ -188,7 +194,7 @@ export function taskTitleField(title:string,disabled=false,actions='',lead=''):s
 // page stays as it is (app.ts, app/notes-view.ts bindNotes): a long note drawn again took longer than all the rest.
 export const notesDrawn=new WeakMap<Element,string>();
 export function taskNotesField(context:string,disabled=false,inline=false):string {
- if(inline){const text=textareaText(context),html=notesHtml(text,local.workspace.id,local.workspace.tasks,!disabled),on=globalThis.document?.querySelector?.('.notes-view'),same=!!on&&notesDrawn.get(on)===html;return `<div class="notes-field"${globalThis.document?.activeElement?.id==='edit-context'?' data-editing':''}${text.trim()?'':' data-empty'}><button type="button" class="notes-copy" data-copy-notes aria-label="Copy notes" title="Copy notes">${COPY_ICON}</button><div class="notes-view"${same?' data-same':''} role="group" aria-label="Notes" tabindex="-1">${same?'':html}</div><label><span class="visually-hidden">Notes</span><textarea id="edit-context" rows="2" placeholder="Notes" ${disabled?'disabled':''}>${esc(context)}</textarea><span class="message-look" aria-hidden="true"></span></label></div>`;}
+ if(inline){const text=textareaText(context),html=guideHtml(text)||notesHtml(text,local.workspace.id,local.workspace.tasks,!disabled),on=globalThis.document?.querySelector?.('.notes-view'),same=!!on&&notesDrawn.get(on)===html;return `<div class="notes-field"${globalThis.document?.activeElement?.id==='edit-context'?' data-editing':''}${text.trim()?'':' data-empty'}><button type="button" class="notes-copy" data-copy-notes aria-label="Copy notes" title="Copy notes">${COPY_ICON}</button><div class="notes-view"${same?' data-same':''} role="group" aria-label="Notes" tabindex="-1">${same?'':html}</div><label><span class="visually-hidden">Notes</span><textarea id="edit-context" rows="2" placeholder="Notes" ${disabled?'disabled':''}>${esc(context)}</textarea><span class="message-look" aria-hidden="true"></span></label></div>`;}
  return `<label>Notes<textarea id="edit-context" rows="6" ${disabled?'disabled':''}>${esc(context)}</textarea></label>`;
 }
 function assigneeSelect(t:Task):string {
@@ -250,7 +256,7 @@ async function saveTask(expected?:{view:string;scope:string;id:string},{quiet=fa
       refreshBreadcrumb();
       const activeTimer=document.getElementById('active-timer-task');if(activeTimer&&local.workspace.timer?.taskId===id)activeTimer.textContent=t.title;
       
-      refreshSearch();bindTaskEditor();
+      listSoon();bindTaskEditor();
       if(active==='save-task')document.getElementById(active)?.focus({preventScroll:true});
     }else if(selected===id)render();else backgroundRender();
     refreshControls();
@@ -336,9 +342,6 @@ function rebaseShown(s:Session,id:string):void{
   aim({s,view:workspaceView,id});
   void persist(s).then(()=>{refreshControls();return autosave(typingPause(local.workspace,800));}).catch(error);
 }
-// The list says the title as typed, but goes over every task to: it waits for a pause between letters, which show at once.
-let listTimer:ReturnType<typeof setTimeout>|undefined;
-const listSoon=():void=>{clearTimeout(listTimer);listTimer=setTimeout(()=>{if(selected)refreshSearch();},150);};
 export function bindTaskEditor():void {
   if(document.getElementById('outline-birth'))return;
   const s=session(),id=selected,view=workspaceView;if(!id)return;
@@ -531,10 +534,11 @@ export async function positionCaptureRecord(scope:string,parent:string|null,birt
  const positioned={...d,parent,...(birth?{outlineBirth:birth}:{}),revision:d.revision+1};putCapture(s,positioned);await persist(s);
 }
 
-export function prepareOutlineCaptureRecord(anchor:string,open=false):Promise<void>{
- const s=session(),view=workspaceView,t=local.workspace.tasks.find(t=>t.id===anchor);
- if(!t||!s.loaded||s.readError||s.saving||taskEditorSaving)throw Error(s.readError||'Wait for device drafts to load before creating a sibling.');
- const prior=s.store.capture&&captureWasCommitted(local.workspace,s.store.capture,true)?undefined:s.store.capture,place=enterPlace(local.workspace,anchor,open);
+// Where a new row goes: directly below a task, or a place of its own (row-naming.ts).
+export function prepareOutlineCaptureRecord(at:string|Pick<ReturnType<typeof enterPlace>,'parent'|'to'>,open=false):Promise<void>{
+ const s=session(),view=workspaceView;
+ if(typeof at==='string'&&!local.workspace.tasks.some(t=>t.id===at)||!s.loaded||s.readError||s.saving||taskEditorSaving)throw Error(s.readError||'Wait for device drafts to load before creating a sibling.');
+ const prior=s.store.capture&&captureWasCommitted(local.workspace,s.store.capture,true)?undefined:s.store.capture,place=typeof at==='string'?enterPlace(local.workspace,at,open):at;
  const d=prepareDeviceCapture(prior,place.parent);
  if(d.title!==''||d.context!=='')throw Error('Resume or discard the existing draft before creating a sibling.');
  if(d.revision===Number.MAX_SAFE_INTEGER)throw Error('Capture revision is exhausted. Download your draft before continuing.');

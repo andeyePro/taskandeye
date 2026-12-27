@@ -34,8 +34,6 @@
     "Press one of these when the open task is too much for you just now.",
     "Next then offers something lighter.",
     "**Time available** limits Next to tasks that fit the time you have.",
-    "**New task** adds a task.",
-    "It shows here once you switch on **New task button** in **Settings**, under **This device**.",
     "The search box looks through your tasks.",
     "The five views of your tasks: **Tree**, **Priority**, **Importance**, **Urgency** and **Blocked**.",
     "The view menu button chooses which tasks the outline shows.",
@@ -53,7 +51,6 @@
     "#**Tired brain**",
     "+Press one of these when the open task is too much for you just now. Next then offers something lighter. See The Next button.",
     "#**Time available** limits Next to tasks that fit the time you have.",
-    "#**New task** adds a task. It shows here once you switch on **New task button** in **Settings**, under **This device**.",
     "#The search box looks through your tasks. See Views, search and filters.",
     "#The five views of your tasks: **Tree**, **Priority**, **Importance**, **Urgency** and **Blocked**.",
     "#The view menu button chooses which tasks the outline shows.",
@@ -144,16 +141,16 @@
    "url": "getting-started/start-free/#open-it",
    "says": [
     "Go to the Task&I web app, or choose **Start free** on the Task&I home page.",
-    "The app opens with eight short first steps, \"Learn to use Task&I\".",
-    "Most take under a minute, and doing them shows you how the app works.",
+    "The app opens with a few short first steps, \"Learn to use Task&I\", and doing them shows you how the app works.",
+    "When you have done the last, they move to the archive.",
     "A **First steps** tag shows above the open task.",
-    "Add your first task: select a task in the list and press **Enter**, or right-click it and choose **New root task**.",
-    "On a phone, clear the sample first and choose **New task**."
+    "Add your first task: select a task in the list, press **Enter** and type its name.",
+    "On a phone, hold the task until buttons come up at the bottom, then press **New task below**."
    ],
    "text": [
     "#Go to the Task&I web app, or choose **Start free** on the Task&I home page.",
-    "#The app opens with eight short first steps, \"Learn to use Task&I\". Most take under a minute, and doing them shows you how the app works. A **First steps** tag shows above the open task.",
-    "#Add your first task: select a task in the list and press **Enter**, or right-click it and choose **New root task**. On a phone, clear the sample first and choose **New task**."
+    "#The app opens with a few short first steps, \"Learn to use Task&I\", and doing them shows you how the app works. When you have done the last, they move to the archive. A **First steps** tag shows above the open task.",
+    "#Add your first task: select a task in the list, press **Enter** and type its name. On a phone, hold the task until buttons come up at the bottom, then press **New task below**."
    ]
   },
   {
@@ -164,13 +161,14 @@
     "Choose the **×** on the **First steps** tag.",
     "Its tooltip reads **Start empty**.",
     "Your outline is then empty.",
-    "An empty outline shows two buttons: **New task** and **Show the first steps**.",
+    "An empty outline has its first row ready.",
+    "**Show the first steps** brings them back.",
     "You can also go to **Settings**, then **Start again**, and choose **Empty** or **First steps**.",
     "Task&I asks you to confirm first, because this replaces your tasks."
    ],
    "text": [
     "-Choose the **×** on the **First steps** tag. Its tooltip reads **Start empty**. Your outline is then empty.",
-    "-An empty outline shows two buttons: **New task** and **Show the first steps**.",
+    "-An empty outline has its first row ready. **Show the first steps** brings them back.",
     "-You can also go to **Settings**, then **Start again**, and choose **Empty** or **First steps**. Task&I asks you to confirm first, because this replaces your tasks."
    ]
   },
@@ -263,20 +261,19 @@
    "url": "getting-started/on-a-phone/#differences-from-a-computer",
    "says": [
     "**Tired body**, **Tired brain**, **Next** and **Time available** are in the toolbar.",
-    "To have **New task** there too, switch on **New task button** in **Settings**, under **This device**.",
+    "**New task** is under **More toolbar commands**.",
     "If the screen is too narrow for the tired buttons, press and hold **Next**: its menu then has **Too tired in the body for this** and **Too tired in the mind for this**.",
     "Where a computer uses a right-click, press and hold instead.",
     "This works on **Next**, **Tired body** and **Tired brain**.",
     "To work with notes only, or messages only, choose **Hide messages** or **Hide notes** under **More toolbar commands**.",
-    "**Settings** has a switch only phones and tablets see: **Return adds the next task**.",
-    "With it on, Return in a new task adds another task instead of opening the one you typed.",
+    "**Settings** has a switch only phones see: **Back and forward buttons**, for the task before and the one after, if you cannot swipe.",
     "**Idle and screen lock** and the panels’ widths are only in Settings on a wider screen."
    ],
    "text": [
-    "-**Tired body**, **Tired brain**, **Next** and **Time available** are in the toolbar. To have **New task** there too, switch on **New task button** in **Settings**, under **This device**. If the screen is too narrow for the tired buttons, press and hold **Next**: its menu then has **Too tired in the body for this** and **Too tired in the mind for this**.",
+    "-**Tired body**, **Tired brain**, **Next** and **Time available** are in the toolbar. **New task** is under **More toolbar commands**. If the screen is too narrow for the tired buttons, press and hold **Next**: its menu then has **Too tired in the body for this** and **Too tired in the mind for this**.",
     "-Where a computer uses a right-click, press and hold instead. This works on **Next**, **Tired body** and **Tired brain**.",
     "-To work with notes only, or messages only, choose **Hide messages** or **Hide notes** under **More toolbar commands**.",
-    "-**Settings** has a switch only phones and tablets see: **Return adds the next task**. With it on, Return in a new task adds another task instead of opening the one you typed.",
+    "-**Settings** has a switch only phones see: **Back and forward buttons**, for the task before and the one after, if you cannot swipe.",
     "-**Idle and screen lock** and the panels’ widths are only in Settings on a wider screen."
    ]
   },
@@ -321,11 +318,14 @@
     "A different browser, or a different device, starts with the first steps.",
     "Clearing your browser's site data for Task&I removes your tasks.",
     "Make a backup first.",
+    "In a private window, your tasks go when you close it, unless Sync has a copy.",
+    "Use an ordinary window.",
     "To use the same tasks on several devices, use Sync."
    ],
    "text": [
     " Your tasks stay in the browser you used. A different browser, or a different device, starts with the first steps.",
     " Clearing your browser's site data for Task&I removes your tasks. Make a backup first. See Back up and restore.",
+    " In a private window, your tasks go when you close it, unless Sync has a copy. Use an ordinary window.",
     " To use the same tasks on several devices, use Sync."
    ]
   },
@@ -346,7 +346,7 @@
     "Any one of these keeps your tasks safe:",
     "Put Task&I on your Home Screen or in your Dock, as below.",
     "Safari does not clear those for being unused.",
-    "Download a backup now and then.",
+    "Have a backup made every day or week.",
     "Use Plus: Sync keeps an encrypted copy."
    ],
    "text": [
@@ -354,7 +354,7 @@
     " Other browsers can clear a site's data when the disk is nearly full. Task&I asks the browser to keep your tasks. Firefox asks you first, so there it waits until you press **Ask Firefox** in Settings. Safari agrees only for an app on your Home Screen or in your Dock.",
     " Any one of these keeps your tasks safe:",
     "-Put Task&I on your Home Screen or in your Dock, as below. Safari does not clear those for being unused.",
-    "-Download a backup now and then. See Back up and restore.",
+    "-Have a backup made every day or week. See Back up and restore.",
     "-Use Plus: Sync keeps an encrypted copy. See What Plus adds."
    ]
   },
@@ -391,7 +391,7 @@
    "says": [
     "Your tasks live in your browser, and a browser can clear them.",
     "In a Safari tab that can happen after about a month without using Task&I.",
-    "Download a backup now and then, so you can get them back.",
+    "Have backups made every day or week, so you can get them back.",
     "Open **Settings**, go to **Backups** and choose **Download, restore and import**.",
     "The **Backups** window opens.",
     "**Download** downloads a backup file.",
@@ -403,7 +403,7 @@
     "Items 3 to 6 are under **More options**."
    ],
    "text": [
-    " Your tasks live in your browser, and a browser can clear them. In a Safari tab that can happen after about a month without using Task&I. See Your data stays on your device. Download a backup now and then, so you can get them back.",
+    " Your tasks live in your browser, and a browser can clear them. In a Safari tab that can happen after about a month without using Task&I. See Your data stays on your device. Have backups made every day or week, so you can get them back.",
     " Open **Settings**, go to **Backups** and choose **Download, restore and import**. The **Backups** window opens.",
     "#**Download** downloads a backup file.",
     "#**Restore** adds the tasks, messages and time in backup files to the tasks you have.",
@@ -542,13 +542,24 @@
    "head": "Automatic backups",
    "url": "getting-started/backups/#automatic-backups",
    "says": [
-    "**Automatic backups**, in Settings under **Backups**, makes a backup every day or week while Task&I is open.",
-    "It goes to a folder you choose, or to your downloads in a browser that cannot save to a folder, such as Safari.",
-    "If a download did not save, press **Didn't save** and it asks again.",
-    "It needs you to be signed in to a Task&I account."
+    "**Automatic backups**, in Settings under **Backups**, backs up every day or week.",
+    "It is free, and needs no account.",
+    "In Chrome or Edge on a computer, press **Choose a folder and start** and pick a folder.",
+    "Task&I then saves there by itself whenever it is open and a backup is due.",
+    "If the browser asks again on another day, choose **Allow on every visit**.",
+    "Safari, Firefox and every browser on an iPhone or iPad don't let a web page save files by itself.",
+    "There, press **Start, and back up now**.",
+    "When the next one is due, Task&I asks as you open it: press **Back up**, and the copy goes to your downloads.",
+    "If it did not save, press **Didn't save** and it asks again.",
+    "Task&I can't back up while it is closed.",
+    "The **Backups** window shows when the last one was made.",
+    "Each backup is complete, so you need only the newest one to restore, with any image files that came with it."
    ],
    "text": [
-    " **Automatic backups**, in Settings under **Backups**, makes a backup every day or week while Task&I is open. It goes to a folder you choose, or to your downloads in a browser that cannot save to a folder, such as Safari. If a download did not save, press **Didn't save** and it asks again. It needs you to be signed in to a Task&I account."
+    " **Automatic backups**, in Settings under **Backups**, backs up every day or week. It is free, and needs no account.",
+    " In Chrome or Edge on a computer, press **Choose a folder and start** and pick a folder. Task&I then saves there by itself whenever it is open and a backup is due. If the browser asks again on another day, choose **Allow on every visit**.",
+    " Safari, Firefox and every browser on an iPhone or iPad don't let a web page save files by itself. There, press **Start, and back up now**. When the next one is due, Task&I asks as you open it: press **Back up**, and the copy goes to your downloads. If it did not save, press **Didn't save** and it asks again.",
+    " Task&I can't back up while it is closed. The **Backups** window shows when the last one was made. Each backup is complete, so you need only the newest one to restore, with any image files that came with it."
    ]
   },
   {
@@ -570,32 +581,10 @@
    "head": "Add a task",
    "url": "tasks/adding-and-nesting/#add-a-task",
    "says": [
-    "Press **Option+Shift+N** (**Alt+Shift+N** on Windows), or right-click a task in the outline and choose **New root task**.",
-    "The **New task** window opens.",
-    "An empty outline has a **New task** button.",
-    "To keep a **New task** button in the toolbar, switch on **New task button** in **Settings**, under **This device**.",
-    "That is the easy way on a phone.",
-    "**Task title**: what the task is.",
-    "**Notes**: anything you want to keep with it.",
-    "Optional.",
-    "The list under the notes sets where the task goes.",
-    "**Top level** makes a task of its own.",
-    "Choose another task to put this one under it.",
-    "**Save** adds the task and opens it.",
-    "Pressing **Enter** in the title does the same.",
-    "**Close and keep the draft** closes the window.",
-    "Your text is kept for the next time you choose **New task**.",
-    "To throw it away, choose **Discard**.",
-    "**Undo** brings it back."
+    "**New task** (**Option+Shift+N**, or **Alt+Shift+N** on Windows, or under the three dots at the top right on a phone) goes to the tree from anywhere, with a new row at the end of the list."
    ],
    "text": [
-    " Press **Option+Shift+N** (**Alt+Shift+N** on Windows), or right-click a task in the outline and choose **New root task**. The **New task** window opens. An empty outline has a **New task** button.",
-    " To keep a **New task** button in the toolbar, switch on **New task button** in **Settings**, under **This device**. That is the easy way on a phone.",
-    "#**Task title**: what the task is.",
-    "#**Notes**: anything you want to keep with it. Optional.",
-    "#The list under the notes sets where the task goes. **Top level** makes a task of its own. Choose another task to put this one under it.",
-    "#**Save** adds the task and opens it. Pressing **Enter** in the title does the same.",
-    "#**Close and keep the draft** closes the window. Your text is kept for the next time you choose **New task**. To throw it away, choose **Discard**. **Undo** brings it back."
+    " **New task** (**Option+Shift+N**, or **Alt+Shift+N** on Windows, or under the three dots at the top right on a phone) goes to the tree from anywhere, with a new row at the end of the list."
    ]
   },
   {
@@ -603,17 +592,28 @@
    "head": "Add a task in the outline",
    "url": "tasks/adding-and-nesting/#add-a-task-in-the-outline",
    "says": [
-    "Select a task in the outline and press **Enter**.",
-    "A new, untitled task appears just below it, at the same level.",
-    "Type its title and press **Enter** to save it and open it.",
-    "Press **Shift+Enter** instead to save it and start another one below.",
-    "Press **Escape** on an empty one to drop it."
+    "In the tree, select a task and press **Enter**.",
+    "A new row opens just below it, at the same level, with the cursor in it.",
+    "Type its name and press **Enter**.",
+    "Press **Enter** again to start the next one below.",
+    "To use the buttons instead, select a task without opening it: press its left edge, before its triangle.",
+    "On a phone you can also press and hold it.",
+    "Four buttons come up at the foot of the list.",
+    "The first is **New task below**.",
+    "The second is **New child task**, a step of the one selected.",
+    "On a phone, **Return** ends the name, and **Return** again starts the next one.",
+    "**Tab** moves the new row in a level while you type its name.",
+    "**Shift+Tab** moves it out.",
+    "**Escape** on an empty row drops it.",
+    "With a name typed, it is kept.",
+    "An empty outline has its first row ready."
    ],
    "text": [
-    " Select a task in the outline and press **Enter**. A new, untitled task appears just below it, at the same level.",
-    "-Type its title and press **Enter** to save it and open it.",
-    "-Press **Shift+Enter** instead to save it and start another one below.",
-    "-Press **Escape** on an empty one to drop it."
+    " In the tree, select a task and press **Enter**. A new row opens just below it, at the same level, with the cursor in it. Type its name and press **Enter**. Press **Enter** again to start the next one below.",
+    " To use the buttons instead, select a task without opening it: press its left edge, before its triangle. On a phone you can also press and hold it. Four buttons come up at the foot of the list. The first is **New task below**. The second is **New child task**, a step of the one selected. On a phone, **Return** ends the name, and **Return** again starts the next one.",
+    "-**Tab** moves the new row in a level while you type its name. **Shift+Tab** moves it out.",
+    "-**Escape** on an empty row drops it. With a name typed, it is kept.",
+    "-An empty outline has its first row ready."
    ]
   },
   {
@@ -622,10 +622,10 @@
    "url": "tasks/adding-and-nesting/#add-a-step-to-a-task",
    "says": [
     "Open the task and choose the **+** under its notes, named **Add step**.",
-    "The **New task** window opens with that task already chosen as the place to put it."
+    "A new row opens in the tree, inside that task."
    ],
    "text": [
-    " Open the task and choose the **+** under its notes, named **Add step**. The **New task** window opens with that task already chosen as the place to put it."
+    " Open the task and choose the **+** under its notes, named **Add step**. A new row opens in the tree, inside that task."
    ]
   },
   {
@@ -701,12 +701,18 @@
    "says": [
     "In the **Tree** view, drag a task up or down and drop it between two others.",
     "Drop it on a task to put it inside.",
-    "To do it without dragging, right-click the task and choose **Move to**.",
+    "On a phone, press and hold a task, then drag it: up or down for its place, sideways for its level.",
+    "A line shows where it will go.",
+    "Its steps go with it, and **Undo** puts it back.",
+    "To do it without dragging, on a phone or a computer, press its left edge, then **Move**, the four arrows: up, down, out a level and in a level.",
+    "On a computer, **Option+Up** and **Option+Down** (**Alt+Up**, **Alt+Down**) move the selected task too.",
+    "On a computer, to do it without dragging, right-click the task and choose **Move to**.",
     "Set **Position** to **Before sibling** or **After sibling**, then pick the task it goes next to."
    ],
    "text": [
     " In the **Tree** view, drag a task up or down and drop it between two others. Drop it on a task to put it inside.",
-    " To do it without dragging, right-click the task and choose **Move to**. Set **Position** to **Before sibling** or **After sibling**, then pick the task it goes next to."
+    " On a phone, press and hold a task, then drag it: up or down for its place, sideways for its level. A line shows where it will go. Its steps go with it, and **Undo** puts it back. To do it without dragging, on a phone or a computer, press its left edge, then **Move**, the four arrows: up, down, out a level and in a level. On a computer, **Option+Up** and **Option+Down** (**Alt+Up**, **Alt+Down**) move the selected task too.",
+    " On a computer, to do it without dragging, right-click the task and choose **Move to**. Set **Position** to **Before sibling** or **After sibling**, then pick the task it goes next to."
    ]
   },
   {
@@ -1535,14 +1541,15 @@
    "under": "The time you have",
    "says": [
     "To clear a few small tasks, open the clock and switch on **Quick wins first**.",
-    "Tasks under 2 minutes then come before others, whatever their Priority.",
-    "Change the length beside the switch.",
-    "The clock shows a bolt while it is on.",
-    "It goes off by itself after an hour, so you can't forget it."
+    "The next 3 tasks of up to 3 minutes then come before others, whatever their Priority.",
+    "Beside the switch, choose how many tasks or for how long, and how short they must be.",
+    "The clock shows a bolt while it is on, and its panel says what is left.",
+    "It goes off by itself when they are done, when none are left, or when the time is up.",
+    "A number of tasks also ends after an hour with none done, so you can't forget it."
    ],
    "text": [
-    " To clear a few small tasks, open the clock and switch on **Quick wins first**. Tasks under 2 minutes then come before others, whatever their Priority. Change the length beside the switch.",
-    " The clock shows a bolt while it is on. It goes off by itself after an hour, so you can't forget it."
+    " To clear a few small tasks, open the clock and switch on **Quick wins first**. The next 3 tasks of up to 3 minutes then come before others, whatever their Priority. Beside the switch, choose how many tasks or for how long, and how short they must be.",
+    " The clock shows a bolt while it is on, and its panel says what is left. It goes off by itself when they are done, when none are left, or when the time is up. A number of tasks also ends after an hour with none done, so you can't forget it."
    ]
   },
   {
@@ -1833,10 +1840,10 @@
    "url": "tasks/conversation/#with-agents",
    "says": [
     "When you have connected agents, you can choose who a message is for: **Myself**, **Diary**, or one of your agents.",
-    "Without them, see Using messages without Plus."
+    "Without them, see Messages to yourself and to Help."
    ],
    "text": [
-    " When you have connected agents, you can choose who a message is for: **Myself**, **Diary**, or one of your agents. See Bring your own AI agents. Without them, see Using messages without Plus."
+    " When you have connected agents, you can choose who a message is for: **Myself**, **Diary**, or one of your agents. See Bring your own AI agents. Without them, see Messages to yourself and to Help."
    ]
   },
   {
@@ -1844,7 +1851,7 @@
    "head": "Say what you want back",
    "url": "tasks/conversation/#say-what-you-want-back",
    "says": [
-    "Under a message to an agent, the button beside **Deny** shows what you want back.",
+    "Under a message to an agent, the button beside who it is for shows what you want back.",
     "Press it to change it, for that message only:",
     "**Wait for the reply**: the Next button skips the task until the agent answers.",
     "**Reply, but don’t wait**: the agent answers, and the task stays in Next.",
@@ -1854,7 +1861,7 @@
     "A message to **Myself** is **Just a note**, or **Wait for this**, which keeps the task out of Next until you choose **Unblock** under its flag."
    ],
    "text": [
-    " Under a message to an agent, the button beside **Deny** shows what you want back. Press it to change it, for that message only:",
+    " Under a message to an agent, the button beside who it is for shows what you want back. Press it to change it, for that message only:",
     "-**Wait for the reply**: the Next button skips the task until the agent answers.",
     "-**Reply, but don’t wait**: the agent answers, and the task stays in Next.",
     "-**Deny if wrong**: you say what you believe. You get a tick if it is right, and a reply only if it is wrong.",
@@ -1953,20 +1960,20 @@
    ]
   },
   {
-   "page": "Using messages without Plus",
-   "head": "Using messages without Plus",
+   "page": "Messages to yourself and to Help",
+   "head": "Messages to yourself and to Help",
    "url": "tasks/messages-without-plus/",
    "opening": true,
    "says": [
-    "Every task has messages, with or without Plus, and you need no account.",
+    "Every task has messages, and you need no account.",
     "Under the **Message** box you choose who a message is to: **Myself**, **Help** or **Diary**."
    ],
    "text": [
-    " Every task has messages, with or without Plus, and you need no account. Under the **Message** box you choose who a message is to: **Myself**, **Help** or **Diary**."
+    " Every task has messages, and you need no account. Under the **Message** box you choose who a message is to: **Myself**, **Help** or **Diary**."
    ]
   },
   {
-   "page": "Using messages without Plus",
+   "page": "Messages to yourself and to Help",
    "head": "Write to Myself",
    "url": "tasks/messages-without-plus/#write-to-myself",
    "says": [
@@ -1981,7 +1988,7 @@
    ]
   },
   {
-   "page": "Using messages without Plus",
+   "page": "Messages to yourself and to Help",
    "head": "Ask Help",
    "url": "tasks/messages-without-plus/#ask-help",
    "says": [
@@ -2009,7 +2016,7 @@
    ]
   },
   {
-   "page": "Using messages without Plus",
+   "page": "Messages to yourself and to Help",
    "head": "Keep a diary",
    "url": "tasks/messages-without-plus/#keep-a-diary",
    "says": [
@@ -2019,17 +2026,17 @@
     "You can write there too, for things that are about no task.",
     "Find entries by words, task, tag or dates, and **Copy** or **Save** what is shown.",
     "Your first entry asks who can read your diary: only you, or anyone who can see the task an entry is on.",
-    "Without Plus nobody else can see your tasks, so either way only you can read it.",
+    "If nobody else can see your tasks, only you can read it either way.",
     "You can change this in **Settings**, **Workspace**, **Readable diary**."
    ],
    "text": [
     " Choose **Diary** on any task and write what you want to remember. The entry stays on that task, and never brings it up in **Next**.",
     " Press **Command+/** (**Ctrl+/** on Windows) anywhere, or choose **Diary** in the view menu, to read every entry by date. You can write there too, for things that are about no task. Find entries by words, task, tag or dates, and **Copy** or **Save** what is shown.",
-    " Your first entry asks who can read your diary: only you, or anyone who can see the task an entry is on. Without Plus nobody else can see your tasks, so either way only you can read it. You can change this in **Settings**, **Workspace**, **Readable diary**."
+    " Your first entry asks who can read your diary: only you, or anyone who can see the task an entry is on. If nobody else can see your tasks, only you can read it either way. You can change this in **Settings**, **Workspace**, **Readable diary**."
    ]
   },
   {
-   "page": "Using messages without Plus",
+   "page": "Messages to yourself and to Help",
    "head": "Have only messages on screen",
    "url": "tasks/messages-without-plus/#only-messages-on-screen",
    "says": [
@@ -2041,7 +2048,7 @@
    ]
   },
   {
-   "page": "Using messages without Plus",
+   "page": "Messages to yourself and to Help",
    "head": "What Plus adds",
    "url": "tasks/messages-without-plus/#what-plus-adds",
    "says": [
@@ -2088,7 +2095,7 @@
    "says": [
     "These shape what **Next** offers.",
     "**Quick wins**: how short a task counts as one.",
-    "**2m** (the default), **5m**, **10m** or **15m**.",
+    "**2m**, **3m** (the default), **5m**, **10m** or **15m**.",
     "They come before other tasks only while you switch on **Quick wins first**, in the clock at the top.",
     "**Start early**: how early a deadline brings its task back to Next.",
     "It also sets when an agent's question becomes urgent.",
@@ -2109,7 +2116,7 @@
    ],
    "text": [
     " These shape what **Next** offers. See The Next button.",
-    "-**Quick wins**: how short a task counts as one. **2m** (the default), **5m**, **10m** or **15m**. They come before other tasks only while you switch on **Quick wins first**, in the clock at the top.",
+    "-**Quick wins**: how short a task counts as one. **2m**, **3m** (the default), **5m**, **10m** or **15m**. They come before other tasks only while you switch on **Quick wins first**, in the clock at the top.",
     "-**Start early**: how early a deadline brings its task back to Next. It also sets when an agent's question becomes urgent. **Auto** (the default) allows for the work left. Or choose **0**, **30m**, **2h** or **1d**.",
     "-**Working hours**: when you work, in one or more ranges. Next counts only this time before a deadline when it judges how urgent the work is. The default is 08:00 to 22:00, every day. Choose **Add working hours** for another range.",
     "-**Rank by**: **Multiply** (the default) counts a task's importance times the importance of every task above it. **Own** counts each task by its own importance only.",
@@ -2123,9 +2130,9 @@
    "url": "settings/#agents",
    "says": [
     "For AI agents you connect.",
-    "Connecting one needs Plus.",
+    "Connecting one needs Plus, the paid plan.",
     "**Connected agents**: connect Claude or Codex, and choose what each can see.",
-    "Connecting one needs Plus and a Task&I account.",
+    "Connecting one needs Plus, the paid plan and a Task&I account.",
     "**How to connect an agent**: every step, from Help.",
     "**Allowed without asking**: what more each kind of agent may change without asking you first.",
     "**Ask for an ETA**: when Task&I asks a working agent how long it will be.",
@@ -2136,8 +2143,8 @@
     "It shows while Task&I is open in a browser tab."
    ],
    "text": [
-    " For AI agents you connect. Connecting one needs Plus. See Bring your own AI agents.",
-    "-**Connected agents**: connect Claude or Codex, and choose what each can see. Connecting one needs Plus and a Task&I account.",
+    " For AI agents you connect. Connecting one needs Plus, the paid plan. See Bring your own AI agents.",
+    "-**Connected agents**: connect Claude or Codex, and choose what each can see. Connecting one needs Plus, the paid plan and a Task&I account.",
     "-**How to connect an agent**: every step, from Help.",
     "-**Allowed without asking**: what more each kind of agent may change without asking you first. For what it can always do, see Connecting an agent.",
     "-**Ask for an ETA**: when Task&I asks a working agent how long it will be.",
@@ -2218,13 +2225,12 @@
    "head": "Backups",
    "url": "settings/#backups",
    "says": [
-    "**Automatic backups**: a backup every day or week.",
-    "Needs an account.",
+    "**Automatic backups**: a backup every day or week, and when the last one was.",
     "**Download, restore and import**: opens the Backups window.",
     "**Keep your tasks safe**: where your browser can clear your tasks, how to stop that."
    ],
    "text": [
-    "-**Automatic backups**: a backup every day or week. Needs an account.",
+    "-**Automatic backups**: a backup every day or week, and when the last one was.",
     "-**Download, restore and import**: opens the Backups window. See Back up and restore.",
     "-**Keep your tasks safe**: where your browser can clear your tasks, how to stop that. See Your data stays on your device."
    ]
@@ -2248,8 +2254,6 @@
    "head": "This device",
    "url": "settings/#this-device",
    "says": [
-    "**New task button**: a + in the toolbar that adds a task.",
-    "Off to start with.",
     "**Show importance**: each task's importance beside its name and in the line of parent tasks above it.",
     "**Window title names the task**: time trackers can then see which task you are on.",
     "**Log focused time**: the open task gathers time while this window is in front and in use.",
@@ -2266,14 +2270,14 @@
     "Notes or messages always shows.",
     "**Side panel width**: **Reset** makes the outline grow with the window again.",
     "**Notes and messages width**: **Reset** makes them share the window again.",
-    "**Return adds the next task**: on phones and tablets.",
-    "In a new task, Return adds another instead of opening it.",
+    "**Back and forward buttons**: on phones, beside the task's name, for the task before and the one after.",
+    "A swipe does the same.",
+    "Off to start with.",
     "**Scroll log**: for reporting a scrolling fault.",
     "It records sizes and times, never any text.",
     "Some of these show only on a wide screen, or only on a touch screen."
    ],
    "text": [
-    "-**New task button**: a + in the toolbar that adds a task. Off to start with.",
     "-**Show importance**: each task's importance beside its name and in the line of parent tasks above it.",
     "-**Window title names the task**: time trackers can then see which task you are on.",
     "-**Log focused time**: the open task gathers time while this window is in front and in use. On to start with. Switch it off to stop time being logged automatically on this device. See Time tracking.",
@@ -2283,7 +2287,7 @@
     "-**Show side panel**, **Show notes** and **Show messages**: which panels show, on every task. Notes or messages always shows. See Notes and messages on screen.",
     "-**Side panel width**: **Reset** makes the outline grow with the window again.",
     "-**Notes and messages width**: **Reset** makes them share the window again.",
-    "-**Return adds the next task**: on phones and tablets. In a new task, Return adds another instead of opening it.",
+    "-**Back and forward buttons**: on phones, beside the task's name, for the task before and the one after. A swipe does the same. Off to start with.",
     "-**Scroll log**: for reporting a scrolling fault. It records sizes and times, never any text.",
     " Some of these show only on a wide screen, or only on a touch screen."
    ]
@@ -2373,26 +2377,33 @@
     "**Up**, **Down**: Move between tasks.",
     "**Left**: Fold a task, or go up to its parent.",
     "**Right**: Go into a task's steps.",
-    "**Enter**: Add a task just below.",
+    "**Enter**: Add a task just below, in the tree.",
     "**Option+]**: Indent: make the task a step of the one above.",
-    "**Option+[**: Outdent: move the task out a level.",
-    "When you add a task in the outline, type its title, then:",
-    "**Enter**: Save it and open it.",
-    "**Shift+Enter**: Save it and add another.",
-    "**Escape**: Drop it, if it is still empty."
+    "**Option+[**: Outdent: move the task out a level."
    ],
    "text": [
     " |---|---|",
     "-**Up**, **Down**: Move between tasks",
     "-**Left**: Fold a task, or go up to its parent",
     "-**Right**: Go into a task's steps",
-    "-**Enter**: Add a task just below",
+    "-**Enter**: Add a task just below, in the tree",
     "-**Option+]**: Indent: make the task a step of the one above",
-    "-**Option+[**: Outdent: move the task out a level",
-    " When you add a task in the outline, type its title, then:",
+    "-**Option+[**: Outdent: move the task out a level"
+   ]
+  },
+  {
+   "page": "Keyboard shortcuts",
+   "head": "While you name a new task",
+   "url": "keyboard-shortcuts/#new-task-window",
+   "says": [
+    "**Enter**: End the name. **Enter** again starts another below.",
+    "**Tab**, **Shift+Tab**: Move it in or out a level.",
+    "**Escape**: Drop it, if it is still empty."
+   ],
+   "text": [
     " |---|---|",
-    "-**Enter**: Save it and open it",
-    "-**Shift+Enter**: Save it and add another",
+    "-**Enter**: End the name. **Enter** again starts another below",
+    "-**Tab**, **Shift+Tab**: Move it in or out a level",
     "-**Escape**: Drop it, if it is still empty"
    ]
   },
@@ -2408,18 +2419,6 @@
     " |---|---|",
     "-**Command+D**: Complete the task, or reopen it",
     "-**Command+S**: Save"
-   ]
-  },
-  {
-   "page": "Keyboard shortcuts",
-   "head": "New task window",
-   "url": "keyboard-shortcuts/#new-task-window",
-   "says": [
-    "**Enter**: Save the task and open it."
-   ],
-   "text": [
-    " |---|---|",
-    "-**Enter**: Save the task and open it"
    ]
   },
   {
@@ -3458,6 +3457,88 @@
    ]
   },
   {
+   "page": "Task&I with Vibe&I",
+   "head": "Task&I with Vibe&I",
+   "url": "agents/vibe-and-i/",
+   "opening": true,
+   "says": [
+    "Vibe&I runs an AI coding agent, Claude Code or Codex, in a container of its own on your computer, one for each project.",
+    "Connected to Task&I, each of those agents takes its work from your tasks and answers you there.",
+    "It is how Task&I itself is made.",
+    "You can see all of it, and install it, on GitHub."
+   ],
+   "text": [
+    " Vibe&I runs an AI coding agent, Claude Code or Codex, in a container of its own on your computer, one for each project. Connected to Task&I, each of those agents takes its work from your tasks and answers you there. It is how Task&I itself is made. You can see all of it, and install it, on GitHub."
+   ]
+  },
+  {
+   "page": "Task&I with Vibe&I",
+   "head": "What you get from the two together",
+   "url": "agents/vibe-and-i/#what-you-get",
+   "says": [
+    "One list for all of it.",
+    "What an agent asks you waits in Task&I beside your own work, and **Next** brings you to it in its turn.",
+    "One place to talk.",
+    "You write to an agent on the task it is about, and its answer stays there.",
+    "An agent for each project, which sees only the task you choose for it.",
+    "Your phone.",
+    "You can answer an agent from wherever you have Task&I, while its work goes on at the computer."
+   ],
+   "text": [
+    "-One list for all of it. What an agent asks you waits in Task&I beside your own work, and **Next** brings you to it in its turn.",
+    "-One place to talk. You write to an agent on the task it is about, and its answer stays there.",
+    "-An agent for each project, which sees only the task you choose for it.",
+    "-Your phone. You can answer an agent from wherever you have Task&I, while its work goes on at the computer."
+   ]
+  },
+  {
+   "page": "Task&I with Vibe&I",
+   "head": "What you need for Vibe&I",
+   "url": "agents/vibe-and-i/#what-you-need",
+   "says": [
+    "A Mac or Linux computer that can stay on, with Vibe&I installed and working in your project.",
+    "A paid Claude plan, such as Pro, or a ChatGPT account for Codex.",
+    "Plus, and to be signed in to Task&I."
+   ],
+   "text": [
+    "-A Mac or Linux computer that can stay on, with Vibe&I installed and working in your project.",
+    "-A paid Claude plan, such as Pro, or a ChatGPT account for Codex.",
+    "-Plus, and to be signed in to Task&I."
+   ]
+  },
+  {
+   "page": "Task&I with Vibe&I",
+   "head": "Connect Vibe&I to Task&I",
+   "url": "agents/vibe-and-i/#steps",
+   "says": [
+    "These steps come from what each app says of itself.",
+    "We have not yet tried them together from start to finish.",
+    "If one does not work, tell us through Help.",
+    "Vibe&I's containers reach only the addresses they are given.",
+    "Open the file ~/.vibe/config on your computer and add this line.",
+    "If it has VIBE_EXTRA_DOMAINS already, add the address to that line.",
+    "Open Terminal in the project's folder, paste this and press Return:",
+    "**In Task&I, open Settings, then Agents, then Connected agents, and choose Connect Claude**, or **Connect Codex**.",
+    "Under **What Claude can see**, choose the task that holds this project.",
+    "Task&I copies a command.",
+    "Within a minute Task&I shows **Connect**: press it, then **Done**.",
+    "The connection is kept in the project's folder, so each project has its own.",
+    "**Tell it to listen**, as in Connect Claude or Connect OpenAI.",
+    "Open a task it can see, choose it under the **Message** box, and say what you want done."
+   ],
+   "text": [
+    " These steps come from what each app says of itself. We have not yet tried them together from start to finish. If one does not work, tell us through Help.",
+    "#**Let the container reach Task&I.** Vibe&I's containers reach only the addresses they are given. Open the file ~/.vibe/config on your computer and add this line. If it has VIBE_EXTRA_DOMAINS already, add the address to that line.",
+    "$VIBE_EXTRA_DOMAINS=\"task.andeye.com\"",
+    "#**Start Vibe&I in your project.** Open Terminal in the project's folder, paste this and press Return:",
+    "$vibe",
+    "#**In Task&I, open Settings, then Agents, then Connected agents, and choose Connect Claude**, or **Connect Codex**. Under **What Claude can see**, choose the task that holds this project. Task&I copies a command.",
+    "#**Paste the command into the agent's box and press Return.** Within a minute Task&I shows **Connect**: press it, then **Done**. The connection is kept in the project's folder, so each project has its own.",
+    "#**Tell it to listen**, as in Connect Claude or Connect OpenAI.",
+    "#**Send it a message.** Open a task it can see, choose it under the **Message** box, and say what you want done."
+   ]
+  },
+  {
    "page": "What Plus adds",
    "head": "What Plus adds",
    "url": "plus/what-plus-adds/",
@@ -3484,14 +3565,14 @@
     "The one-button next task.",
     "Nesting as deep as you like.",
     "Time tracking.",
-    "Backups you download yourself."
+    "A backup every day or week."
    ],
    "text": [
     "-Everything on one device.",
     "-The one-button next task.",
     "-Nesting as deep as you like.",
     "-Time tracking.",
-    "-Backups you download yourself."
+    "-A backup every day or week."
    ]
   },
   {
@@ -4095,12 +4176,11 @@
    "url": "billing/giving-plus/",
    "opening": true,
    "says": [
-    "You can give someone a year of Plus, for £39 in the UK.",
-    "The price in your currency is on the pricing page.",
-    "It is on sale until 26 December 2026, 23:59 UK time."
+    "You can give someone a year of Plus.",
+    "The price is on the pricing page while it is on sale."
    ],
    "text": [
-    " You can give someone a year of Plus, for £39 in the UK. The price in your currency is on the pricing page. It is on sale until 26 December 2026, 23:59 UK time."
+    " You can give someone a year of Plus. The price is on the pricing page while it is on sale."
    ]
   },
   {
@@ -4111,7 +4191,7 @@
     "After you buy, you get a code and a link.",
     "Share them with the person however you like.",
     "Plus turns on for a single year when they use it.",
-    "A code bought by 26 December 2026 works until 26 December 2027.",
+    "Use a code within a year of buying it.",
     "You do not need a Task&I account to buy.",
     "Before or after you pay, you can make a card for it, with your own words, colours and photo; they stay in your browser.",
     "After you pay, the card has the code and the link, to share or print.",
@@ -4125,7 +4205,7 @@
     "It does not renew."
    ],
    "text": [
-    " After you buy, you get a code and a link. Share them with the person however you like. Plus turns on for a single year when they use it. A code bought by 26 December 2026 works until 26 December 2027.",
+    " After you buy, you get a code and a link. Share them with the person however you like. Plus turns on for a single year when they use it. Use a code within a year of buying it.",
     " You do not need a Task&I account to buy. Before or after you pay, you can make a card for it, with your own words, colours and photo; they stay in your browser. After you pay, the card has the code and the link, to share or print. That browser remembers your presents: open task.andeye.com/present to see them again, or keep the private link the page gives you. You can send presents, or the free plan, to several people: paste a list, write one card, and the page gives each person their own link to send from your own email or messages. The list never leaves your device. We do not email the recipient.",
     " The person you give it to opens the link, makes an account or signs in, and the year is added. They can also type the code: cloud icon, then **Gift code**.",
     " A present is a one-off purchase, not a subscription. It does not renew."
@@ -4201,10 +4281,10 @@
     "An agent sees only the tasks you choose for it, the places and devices they use or you name to it, and your time zone.",
     "What it reads goes to the company that runs it.",
     "A task an agent adds shows its picture.",
-    "Connecting one needs Plus and a Task&I account."
+    "Connecting one needs Plus, the paid plan and a Task&I account."
    ],
    "text": [
-    " An agent sees only the tasks you choose for it, the places and devices they use or you name to it, and your time zone. What it reads goes to the company that runs it. A task an agent adds shows its picture. Connecting one needs Plus and a Task&I account. See Bring your own AI agents."
+    " An agent sees only the tasks you choose for it, the places and devices they use or you name to it, and your time zone. What it reads goes to the company that runs it. A task an agent adds shows its picture. Connecting one needs Plus, the paid plan and a Task&I account. See Bring your own AI agents."
    ]
   },
   {
@@ -5971,6 +6051,30 @@
   [
    "vibe stopped",
    "@agents/connect-mistral/#stopped"
+  ],
+  [
+   "vibe&i",
+   "@agents/vibe-and-i/#steps"
+  ],
+  [
+   "vibe and i",
+   "@agents/vibe-and-i/#steps"
+  ],
+  [
+   "vibeandi",
+   "@agents/vibe-and-i/#steps"
+  ],
+  [
+   "connect vibe&i",
+   "@agents/vibe-and-i/#steps"
+  ],
+  [
+   "use vibe&i",
+   "@agents/vibe-and-i/#steps"
+  ],
+  [
+   "with vibe&i",
+   "@agents/vibe-and-i/#steps"
   ],
   [
    "gemini",

@@ -1,6 +1,7 @@
 import{discardTimer}from'./timer-run-schema';
 import { equalRecord, newestCopies, type Local, type Recovery } from './storage';
-import { answered, begunAgain, landed, lastRestore, prepareSync, restoreTaken, type SyncResult } from './sync';
+import { ownToJoin } from './sample';
+import { answered, begunAgain, landed, lastRestore, neverAgreed, prepareSync, restoreTaken, type SyncResult } from './sync';
 import { timestamp, validate, type Task, type Workspace } from './model';
 import { keepPrivate } from './diary';
 import { type AgentChange, type Kind, type Settled, left, mergeWorkspaces, unionBase, withAdditions } from './merge';
@@ -114,13 +115,17 @@ function commonBase(l:Local,remote:SyncResult,sent:ReadonlySet<string>,reused:Re
 export function mergeStale(input: Local, remote: SyncResult, sent: ReadonlySet<string> = answered, agent: readonly AgentChange[] = [], settled: Settled[] = [], now = Date.now(), reused: ReadonlySet<string> = landed, fell: string[] = [], refused: string[] = []): Local | null {
   const current=asBegunAgain(input,remote),theirs=remote.workspace,mine=current.workspace;
   if(!theirs||remote.version<=current.syncVersion||theirs.id!==mine.id)return null;
+  // Two workspaces made apart share nothing, so nothing is missing from either: everything in both stays.
+  // The format is the newer of the two, which holds what either has.
+  if(theirs.id!==input.workspace.id&&neverAgreed(input))return mergeOnto(current,remote,theirs,{version:0,workspace:{...unionBase(mine,theirs),version:Math.min(mine.version,theirs.version) as Workspace['version']}},null,'',agent,settled,now,fell,refused);
   const known=commonBase(current,remote,sent,reused),last=current.base?.workspace.id===mine.id?current.base:null;
   return mergeOnto(current,remote,theirs,known,last,'',agent,settled,now,fell,refused);
 }
 function asBegunAgain(local:Local,remote:SyncResult):Local{
-  if(!remote.workspace||remote.workspace.id===local.workspace.id||!begunAgain(local,remote.restores))return local;
+  if(!remote.workspace||remote.workspace.id===local.workspace.id)return local;
+  const joins=neverAgreed(local);if(!joins&&!begunAgain(local,remote.restores))return local;
   const {parentReviewQueue:_,...rest}=local;
-  return {...rest,workspace:{...local.workspace,id:remote.workspace.id},base:undefined,outgoing:null};
+  return {...rest,workspace:joins?ownToJoin(local.workspace,remote.workspace):{...local.workspace,id:remote.workspace.id},base:undefined,outgoing:null};
 }
 export function mergeRestored(input: Local, remote: SyncResult, shared: {version:number;workspace:Workspace}|null, agent: readonly AgentChange[] = [], settled: Settled[] = [], now = Date.now(), fell: string[] = [], refused: string[] = []): Local | null {
   const current=asBegunAgain(input,remote),theirs=remote.workspace;
